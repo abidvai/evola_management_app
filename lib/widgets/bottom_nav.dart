@@ -19,14 +19,23 @@ class CustomBottomNav extends StatefulWidget {
 class CustomBottomNavState extends State<CustomBottomNav> {
   late int _selectedTab = widget.selectedTab;
 
-  final List<String> _tabs = ['Home', 'Order', 'Wishlist', 'Cart', 'Profile'];
+  final List<String> _tabs = [
+    'Home',
+    'Notification',
+    'Favorite',
+    'Order',
+    'Profile',
+  ];
 
   @override
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
       padding: EdgeInsets.only(top: 12.h),
-      decoration: BoxDecoration(color: Color(0xff000A08)),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        border: Border(top: BorderSide(color: AppColors.border)),
+      ),
       child: SafeArea(
         top: false,
         bottom: true,
@@ -36,8 +45,6 @@ class CustomBottomNavState extends State<CustomBottomNav> {
             final item = entry.value;
             final index = entry.key;
 
-            final image =
-                'assets/icons/bottom_nav/${item.toLowerCase()}${widget.selectedTab == item ? '_fill' : ''}.svg';
             return GestureDetector(
               onTap: () {
                 setState(() {
@@ -45,31 +52,33 @@ class CustomBottomNavState extends State<CustomBottomNav> {
                 });
                 widget.onTabChange?.call(index);
               },
-              child: Container(
-                color: Colors.transparent,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    SvgPicture.asset(
-                      image,
-                      width: 24.w,
-                      height: 24.w,
-                      color: widget.selectedTab == index
-                          ? AppColors.secondary
-                          : AppColors.white,
+              child: AnimatedContainer(
+                duration: Duration(milliseconds: 272),
+                decoration: BoxDecoration(
+                  color: _selectedTab == index
+                      ? Color(0xffEFEEF9)
+                      : AppColors.surface,
+                  shape: BoxShape.circle,
+                ),
+                width: 40.w,
+                height: 40.w,
+                child: Center(
+                  child: AnimatedCrossFade(
+                    firstChild: SvgPicture.asset(
+                      'assets/icons/bottom_nav/${item.toLowerCase()}.svg',
+                      width: 20.w,
+                      height: 20.w,
                     ),
-                    SizedBox(height: 4.h),
-                    Text(
-                      item,
-                      style: TextStyle(
-                        color: widget.selectedTab == index
-                            ? AppColors.secondary
-                            : AppColors.white,
-                        fontSize: 12.sp,
-                        fontWeight: FontWeight.w500,
-                      ),
+                    secondChild: SvgPicture.asset(
+                      'assets/icons/bottom_nav/${item.toLowerCase()}_fill.svg',
+                      width: 20.w,
+                      height: 20.w,
                     ),
-                  ],
+                    crossFadeState: _selectedTab == index
+                        ? CrossFadeState.showSecond
+                        : CrossFadeState.showFirst,
+                    duration: Duration(milliseconds: 272),
+                  ),
                 ),
               ),
             );

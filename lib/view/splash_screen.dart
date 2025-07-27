@@ -23,7 +23,8 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   void _initRedirect() async {
-    final localStorage = await SharedPreferences.getInstance();
+    // final localStorage = await SharedPreferences.getInstance();
+    myRoutes.go(CustomRouts.signIn);
 
     // final accessToken = localStorage.getString('access_token');
     // if (accessToken != null) {
@@ -36,41 +37,19 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.primary,
+      backgroundColor: AppColors.surface,
       body: SizedBox(
         width: double.infinity,
         height: double.infinity,
-        child: Stack(
-          children: [
-            Image.asset(
-              'assets/images/splash_bg.jpg',
-              width: double.infinity,
-              height: double.infinity,
-              fit: BoxFit.cover,
-            ),
-            Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  SvgPicture.asset(
-                    'assets/icons/logo.svg',
-                    width: 75.w,
-                    height: 75.w,
-                    color: AppColors.surface,
-                  ),
-                  SizedBox(height: 20.h),
-                  Text(
-                    'evola',
-                    style: TextStyle(
-                      color: AppColors.surface,
-                      fontSize: 24.sp,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Image.asset('assets/images/logo.png', width: 56.w),
+              SizedBox(height: 20.h),
+              Image.asset('assets/images/logo_name.png', width: 136.w),
+            ],
+          ),
         ),
       ),
     );

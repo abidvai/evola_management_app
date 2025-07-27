@@ -41,22 +41,15 @@ class _PrimaryButtonState extends State<PrimaryButton> {
       },
       child: Container(
         width: widget.width ?? double.infinity,
-        height: widget.height ?? 50.h,
+        height: widget.height ?? 56.h,
         decoration: BoxDecoration(
           color: widget.backgroundColor ?? AppColors.primary,
-          borderRadius: widget.borderRadius ?? BorderRadius.circular(8.r),
-          boxShadow: widget.shadow
-              ? [
-                  BoxShadow(
-                    color: widget.backgroundColor != null
-                        ? widget.backgroundColor!.withAlpha(20)
-                        : AppColors.primary.withAlpha(20),
-                    blurRadius: 24,
-                    spreadRadius: 0,
-                    offset: Offset(4.w, 8.h),
-                  ),
-                ]
-              : [],
+          gradient: LinearGradient(
+            begin: Alignment.bottomLeft,
+            end: Alignment.topRight,
+            colors: [Color(0xff842AC8), Color(0xffB95DFF)],
+          ),
+          borderRadius: widget.borderRadius ?? BorderRadius.circular(28.r),
         ),
         child: Center(
           child: widget.loading
@@ -70,7 +63,7 @@ class _PrimaryButtonState extends State<PrimaryButton> {
                       widget.textStyle ??
                       TextStyle(
                         color: AppColors.white,
-                        fontSize: 14.sp,
+                        fontSize: 18.sp,
                         fontWeight: FontWeight.w500,
                       ),
                   textAlign: TextAlign.center,

@@ -55,12 +55,12 @@ class _InputFieldVOneState extends State<InputFieldVOne> {
   late final _border =
       widget.border ??
       OutlineInputBorder(
-        gapPadding: 4,
+        // gapPadding: 2,
         borderSide: BorderSide(
           color: widget.borderColor ?? AppColors.border,
           width: 1,
         ),
-        borderRadius: BorderRadius.circular(8.r),
+        borderRadius: BorderRadius.circular(12.r),
       );
 
   @override
@@ -89,9 +89,8 @@ class _InputFieldVOneState extends State<InputFieldVOne> {
                 Text(
                   widget.title!,
                   style: TextStyle(
-                    color: AppColors.text,
+                    color: AppColors.deselected,
                     fontSize: 16.sp,
-                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 if (widget.optional)
@@ -110,6 +109,7 @@ class _InputFieldVOneState extends State<InputFieldVOne> {
           alignment: Alignment.topRight,
           children: [
             TextField(
+              
               cursorColor: AppColors.primary,
               obscureText: _obscureText,
               focusNode: _focusNode,
@@ -117,6 +117,7 @@ class _InputFieldVOneState extends State<InputFieldVOne> {
               minLines: widget.minLines,
               maxLines: widget.maxLines,
               decoration: InputDecoration(
+                isDense: true,
                 alignLabelWithHint: true,
                 errorText: widget.error,
                 errorBorder: OutlineInputBorder(
@@ -132,11 +133,14 @@ class _InputFieldVOneState extends State<InputFieldVOne> {
                 hintText: _hasFocus ? '' : widget.hintText,
                 border: _border,
                 focusedBorder: _border,
-                hintStyle: TextStyle(color: AppColors.hintText, fontSize: 16),
+                hintStyle: TextStyle(color: AppColors.deselected, fontSize: 16),
                 labelText: widget.hintText,
                 floatingLabelBehavior: FloatingLabelBehavior.never,
                 enabledBorder: _border,
-                labelStyle: TextStyle(color: AppColors.hintText, fontSize: 16),
+                labelStyle: TextStyle(
+                  color: AppColors.deselected,
+                  fontSize: 16,
+                ),
               ),
               style: TextStyle(color: AppColors.text, fontSize: 16),
             ),
