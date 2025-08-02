@@ -1,4 +1,5 @@
 import 'package:evola/view/auth/sign_in.dart';
+import 'package:evola/view/auth/sign_up.dart';
 import 'package:evola/view/home.dart';
 import 'package:evola/view/splash_screen.dart';
 import 'package:go_router/go_router.dart';
@@ -20,6 +21,7 @@ class CustomRouts {
 
   //Auth
   static final String signIn = '/sign-in';
+  static final String signUp = '/sign-up';
 
   static final String home = '/home';
 }
@@ -36,6 +38,12 @@ final myRoutes = GoRouter(
       path: CustomRouts.signIn,
       builder: (context, state) {
         return const SignInScreen();
+      },
+    ),
+    GoRoute(
+      path: CustomRouts.signUp,
+      builder: (context, state) {
+        return const SignUpScreen();
       },
     ),
     GoRoute(

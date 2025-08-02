@@ -49,7 +49,7 @@ class _PrimaryButtonState extends State<PrimaryButton> {
             end: Alignment.topRight,
             colors: [Color(0xff842AC8), Color(0xffB95DFF)],
           ),
-          borderRadius: widget.borderRadius ?? BorderRadius.circular(28.r),
+          borderRadius: widget.borderRadius ?? BorderRadius.circular(14.r),
         ),
         child: Center(
           child: widget.loading

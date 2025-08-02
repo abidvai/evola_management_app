@@ -1,4 +1,5 @@
 import 'package:evola/constants/app_colors.dart';
+import 'package:evola/routes.dart';
 import 'package:evola/widgets/input_field_v_one.dart';
 import 'package:evola/widgets/primary_button.dart';
 import 'package:flutter/material.dart';
@@ -141,7 +142,7 @@ class _SignInScreenState extends State<SignInScreen> {
               ),
               SizedBox(height: 18.h),
               Row(
-                spacing: 12.w,
+                spacing: 10.w,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
@@ -151,55 +152,19 @@ class _SignInScreenState extends State<SignInScreen> {
                       fontSize: 14.sp,
                     ),
                   ),
-                  Text(
-                    'Sign Up',
-                    style: TextStyle(color: AppColors.primary, fontSize: 14.sp),
+                  GestureDetector(
+                    onTap: () {
+                      myRoutes.push(CustomRouts.signUp);
+                    },
+                    child: Text(
+                      'Sign Up',
+                      style: TextStyle(
+                        color: AppColors.primary,
+                        fontSize: 14.sp,
+                      ),
+                    ),
                   ),
                 ],
-              ),
-              SizedBox(height: 72.h),
-              SizedBox(
-                width: .8.sw,
-                child: RichText(
-                  textAlign: TextAlign.center,
-                  text: TextSpan(
-                    children: [
-                      TextSpan(
-                        text: 'By using the Evola app you agree to our',
-                        style: TextStyle(
-                          color: AppColors.deselected,
-                          fontSize: 12.sp,
-                        ),
-                      ),
-                      WidgetSpan(child: SizedBox(width: 4.w)),
-                      TextSpan(
-                        text: 'Terms of Use',
-                        style: TextStyle(
-                          color: AppColors.text,
-                          fontSize: 12.sp,
-                          decoration: TextDecoration.underline,
-                        ),
-                      ),
-                      WidgetSpan(child: SizedBox(width: 4.w)),
-                      TextSpan(
-                        text: 'and ',
-                        style: TextStyle(
-                          color: AppColors.deselected,
-                          fontSize: 12.sp,
-                        ),
-                      ),
-                      WidgetSpan(child: SizedBox(width: 4.w)),
-                      TextSpan(
-                        text: 'Privacy-Notice',
-                        style: TextStyle(
-                          decoration: TextDecoration.underline,
-                          color: AppColors.text,
-                          fontSize: 12.sp,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
               ),
             ],
           ),
