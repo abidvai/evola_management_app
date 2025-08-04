@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:evola/constants/app_colors.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 class InputFieldVOne extends StatefulWidget {
   final String hintText;
@@ -89,8 +90,9 @@ class _InputFieldVOneState extends State<InputFieldVOne> {
                 Text(
                   widget.title!,
                   style: TextStyle(
-                    color: AppColors.deselected,
+                    color: Color(0xff4A4A4A),
                     fontSize: 16.sp,
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
                 if (widget.optional)
@@ -109,7 +111,6 @@ class _InputFieldVOneState extends State<InputFieldVOne> {
           alignment: Alignment.topRight,
           children: [
             TextField(
-              
               cursorColor: AppColors.primary,
               obscureText: _obscureText,
               focusNode: _focusNode,
@@ -120,6 +121,7 @@ class _InputFieldVOneState extends State<InputFieldVOne> {
                 isDense: true,
                 alignLabelWithHint: true,
                 errorText: widget.error,
+
                 errorBorder: OutlineInputBorder(
                   borderSide: BorderSide(
                     color: Theme.of(context).colorScheme.error,
@@ -132,7 +134,11 @@ class _InputFieldVOneState extends State<InputFieldVOne> {
                 ),
                 hintText: _hasFocus ? '' : widget.hintText,
                 border: _border,
-                focusedBorder: _border,
+                focusedBorder: OutlineInputBorder(
+                  // gapPadding: 2,
+                  borderSide: BorderSide(color: AppColors.primary, width: 2),
+                  borderRadius: BorderRadius.circular(12.r),
+                ),
                 hintStyle: TextStyle(color: AppColors.deselected, fontSize: 16),
                 labelText: widget.hintText,
                 floatingLabelBehavior: FloatingLabelBehavior.never,
@@ -153,9 +159,9 @@ class _InputFieldVOneState extends State<InputFieldVOne> {
                       _obscureText = !_obscureText;
                     });
                   },
-                  icon: Icon(
-                    _obscureText ? Icons.remove_red_eye : Icons.visibility_off,
-                    color: AppColors.hintText,
+                  icon: SvgPicture.asset(
+                    'assets/icons/eye${_obscureText ? '_hidden' : ''}.svg',
+                    width: 20.w,
                   ),
                 ),
               ),

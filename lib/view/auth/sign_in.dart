@@ -14,6 +14,85 @@ class SignInScreen extends StatefulWidget {
 }
 
 class _SignInScreenState extends State<SignInScreen> {
+  final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
+
+  String? _emailError;
+  String? _passwordError;
+  bool _isLoading = false;
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  void _signIn() async {
+    if (_emailController.text.isEmpty) {
+      setState(() {
+        _emailError = '* Please enter your email address';
+      });
+
+      Future.delayed(const Duration(seconds: 2), () {
+        setState(() {
+          _emailError = null;
+        });
+      });
+
+      return;
+    }
+
+    if (_passwordController.text.isEmpty) {
+      setState(() {
+        _passwordError = '* Please enter your password';
+      });
+
+      Future.delayed(const Duration(seconds: 2), () {
+        setState(() {
+          _passwordError = null;
+        });
+      });
+
+      return;
+    }
+
+    setState(() {
+      _isLoading = true;
+    });
+
+    // final response = await utils.CustomHttp.post(
+    //   endpoint: '/auth/login',
+    //   needAuth: false,
+    //   body: {
+    //     "email": _emailController.text,
+    //     "password": _passwordController.text,
+    //   },
+    // );
+
+    // if (response.statusCode == 200) {
+    //   SharedPreferences localStorage = await SharedPreferences.getInstance();
+    //   final Map<String, dynamic> data = response.data;
+
+    //   localStorage.setString('access_token', data['accessToken']);
+    //   localStorage.setString('refresh_token', data['refreshToken']);
+    //   localStorage.setInt(
+    //     'access_token_valid_till',
+    //     data['decodedData']['exp'],
+    //   );
+    //   final role = data['decodedData']['userRole'];
+    //   localStorage.setString('role', role);
+    //   localStorage.setString('user_id', data['decodedData']['userId']);
+
+    //   myRoutes.push(CustomRouts.home);
+    // }
+    myRoutes.push(CustomRouts.home);
+
+    setState(() {
+      _isLoading = false;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -45,14 +124,16 @@ class _SignInScreenState extends State<SignInScreen> {
               InputFieldVOne(
                 title: 'Email',
                 hintText: 'Enter you email.',
-                controller: TextEditingController(),
+                controller: _emailController,
+                error: _emailError,
               ),
               SizedBox(height: 20.h),
               InputFieldVOne(
                 isPasswordField: true,
                 title: 'Password',
                 hintText: 'Enter your password.',
-                controller: TextEditingController(),
+                controller: _passwordController,
+                error: _passwordError,
               ),
               SizedBox(height: 16.h),
               Row(
@@ -65,7 +146,7 @@ class _SignInScreenState extends State<SignInScreen> {
                 ],
               ),
               SizedBox(height: 40.h),
-              PrimaryButton(text: 'Login'),
+              PrimaryButton(text: 'Sign In'),
               SizedBox(height: 12.h),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -161,6 +242,7 @@ class _SignInScreenState extends State<SignInScreen> {
                       style: TextStyle(
                         color: AppColors.primary,
                         fontSize: 14.sp,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                   ),

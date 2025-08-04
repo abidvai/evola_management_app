@@ -9,7 +9,7 @@ class AppColors {
   static const Color deselected = Color(0xFFA2A0AE);
 
   static const Color border = Color(0xffE8E8EB);
-  static const Color hintText = Color(0xFF9CA3AF);
+  static const Color hintText = Color(0xFFA6A6A6);
   static const Color white = Color(0xFFFFFFFF);
   static const Color containerBg = Color(0xFFE5EFED);
   static const Color containerBgSecondary = Color(0xFFF5F5F5);

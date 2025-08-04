@@ -1,0 +1,190 @@
+import 'package:evola/constants/app_colors.dart';
+import 'package:evola/widgets/image_uploader_v_one.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/svg.dart';
+
+class ProfileScreen extends StatefulWidget {
+  const ProfileScreen({super.key});
+
+  @override
+  State<ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<ProfileScreen> {
+  Widget _sellerPromptWidget() {
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 18.w),
+      decoration: BoxDecoration(
+        border: Border.all(color: AppColors.border),
+        borderRadius: BorderRadius.circular(12.r),
+      ),
+      child: Row(
+        children: [
+          Image.asset('assets/images/plane.png', width: 50.w, height: 50.w),
+          SizedBox(width: 12.w),
+          Column(
+            mainAxisAlignment: MainAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Become a service provider',
+                style: TextStyle(
+                  color: AppColors.text,
+                  fontSize: 16.sp,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              Text(
+                'Sell your service here!',
+                style: TextStyle(color: AppColors.hintText, fontSize: 14.sp),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _settingsOption({
+    required String image,
+    required String name,
+    Gradient? background,
+    bool showArrow = true,
+    bool showBorder = true,
+  }) {
+    return Container(
+      width: double.infinity,
+      margin: EdgeInsets.only(bottom: 12.h),
+      padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 18.w),
+      decoration: BoxDecoration(
+        border: showBorder ? Border.all(color: AppColors.border) : null,
+        borderRadius: BorderRadius.circular(12.r),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 32.w,
+            height: 32.w,
+            decoration: BoxDecoration(
+              gradient:
+                  background ??
+                  LinearGradient(
+                    colors: [Color(0xffB95DFF), Color(0xff842AC8)],
+                    begin: Alignment.topRight,
+                    end: Alignment.bottomLeft,
+                  ),
+              shape: BoxShape.circle,
+            ),
+            child: Center(child: SvgPicture.asset(image, width: 16.w)),
+          ),
+          SizedBox(width: 16.w),
+          Text(
+            name,
+            style: TextStyle(
+              color: AppColors.text,
+              fontWeight: FontWeight.w600,
+              fontSize: 16.sp,
+            ),
+          ),
+          Spacer(),
+          if (showArrow)
+            Icon(
+              Icons.arrow_forward_ios_rounded,
+              size: 16.w,
+              color: AppColors.deselected,
+            ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      height: double.infinity,
+      padding: EdgeInsets.symmetric(horizontal: 16.w),
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SafeArea(
+              bottom: false,
+              child: Padding(
+                padding: EdgeInsetsGeometry.only(top: 12.h, bottom: 12.h),
+                child: Text(
+                  'Profile',
+                  style: TextStyle(
+                    color: AppColors.textSecondary,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 27.sp,
+                  ),
+                ),
+              ),
+            ),
+            Container(
+              width: double.infinity,
+              padding: EdgeInsets.all(28.w),
+              decoration: BoxDecoration(
+                border: Border.all(color: AppColors.border),
+                borderRadius: BorderRadius.circular(16.r),
+              ),
+              child: Column(
+                children: [
+                  ImageUploaderVOne(
+                    defaultImage: 'assets/icons/user.svg',
+                    height: 124.w,
+                  ),
+                  SizedBox(height: 12.h),
+                  Text(
+                    'Sabbir Hassan',
+                    style: TextStyle(
+                      color: AppColors.text,
+                      fontSize: 24.sp,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  Text(
+                    '1901 Thornridge Cir. Shiloh',
+                    style: TextStyle(
+                      color: AppColors.hintText,
+                      fontSize: 16.sp,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(height: 18.h),
+            _sellerPromptWidget(),
+            SizedBox(height: 12.h),
+            _settingsOption(
+              image: 'assets/icons/profile/account.svg',
+              name: 'Account Settings',
+            ),
+            _settingsOption(
+              image: 'assets/icons/profile/notification.svg',
+              name: 'Notifications',
+            ),
+            _settingsOption(
+              image: 'assets/icons/profile/privacy.svg',
+              name: 'Privacy & Policy',
+            ),
+            _settingsOption(
+              image: 'assets/icons/profile/logout.svg',
+              name: 'Logout',
+              showArrow: false,
+              background: LinearGradient(
+                colors: [Color(0xffFF5D8B), Color(0xffC82AA0)],
+                begin: Alignment.topRight,
+                end: Alignment.bottomLeft,
+              ),
+            ),
+            SizedBox(height: 100.h),
+          ],
+        ),
+      ),
+    );
+  }
+}

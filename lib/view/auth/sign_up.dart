@@ -5,6 +5,7 @@ import 'package:evola/widgets/primary_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:evola/utils.dart' as utils;
 
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
@@ -14,6 +15,117 @@ class SignUpScreen extends StatefulWidget {
 }
 
 class _SignUpScreenState extends State<SignUpScreen> {
+  final TextEditingController _nameController = TextEditingController();
+  final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
+
+  bool _termsAgreed = false;
+
+  bool _signingUp = false;
+  String? _nameError;
+  String? _emailError;
+  String? _passwordError;
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  void _signUp() async {
+    if (_nameController.text.isEmpty) {
+      setState(() {
+        _nameError = '* Please enter your name';
+      });
+
+      Future.delayed(const Duration(seconds: 2), () {
+        setState(() {
+          _nameError = null;
+        });
+      });
+
+      return;
+    }
+
+    if (_emailController.text.isEmpty) {
+      setState(() {
+        _emailError = '* Please enter your email address';
+      });
+
+      Future.delayed(const Duration(seconds: 2), () {
+        setState(() {
+          _emailError = null;
+        });
+      });
+
+      return;
+    }
+
+    if (!utils.isValidEmail(_emailController.text)) {
+      setState(() {
+        _emailError = '* Please enter a valid email address';
+      });
+
+      Future.delayed(const Duration(seconds: 2), () {
+        setState(() {
+          _emailError = null;
+        });
+      });
+
+      return;
+    }
+
+    if (_passwordController.text.isEmpty) {
+      setState(() {
+        _passwordError = '* Please enter your password';
+      });
+
+      Future.delayed(const Duration(seconds: 2), () {
+        setState(() {
+          _passwordError = null;
+        });
+      });
+
+      return;
+    }
+
+    if (!_termsAgreed) {
+      utils.showCustomToast(
+        text: 'Please agree to the terms and conditions to continue',
+      );
+      return;
+    }
+
+    setState(() {
+      _signingUp = true;
+    });
+
+    // final response = await utils.CustomHttp.post(
+    //   endpoint: '/auth/signup',
+    //   needAuth: false,
+    //   body: {
+    //     "email": _emailController.text,
+    //     "password": _passwordController.text,
+    //     "fullName": _nameController.text,
+    //   },
+    // );
+
+    // if (response.statusCode == 200) {
+    //   myRoutes.push(
+    //     '${CustomRouts.signUpVerification}?email=${_emailController.text}',
+    //   );
+    // }
+    myRoutes.push(
+      '${CustomRouts.signUpVerification}?email=${_emailController.text}',
+    );
+
+    setState(() {
+      _signingUp = false;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -43,30 +155,108 @@ class _SignUpScreenState extends State<SignUpScreen> {
               ),
               SizedBox(height: 20.h),
               InputFieldVOne(
+                title: 'Full Name',
+                hintText: 'Enter you name.',
+                controller: _nameController,
+                error: _nameError,
+              ),
+              SizedBox(height: 20.h),
+              InputFieldVOne(
                 title: 'Email',
                 hintText: 'Enter you email.',
-                controller: TextEditingController(),
+                controller: _emailController,
+                error: _emailError,
               ),
               SizedBox(height: 20.h),
               InputFieldVOne(
                 isPasswordField: true,
                 title: 'Password',
                 hintText: 'Enter your password.',
-                controller: TextEditingController(),
+                controller: _passwordController,
+                error: _passwordError,
               ),
-              SizedBox(height: 16.h),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  Text(
-                    'Forgot Password?',
-                    style: TextStyle(color: AppColors.primary, fontSize: 16.sp),
-                  ),
-                ],
-              ),
-              SizedBox(height: 40.h),
-              PrimaryButton(text: 'Login'),
               SizedBox(height: 12.h),
+              SizedBox(
+                width: double.infinity,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      width: 24.w,
+                      height: 24.w,
+                      child: Checkbox(
+                        splashRadius: 0,
+                        visualDensity: VisualDensity(
+                          horizontal: 0,
+                          vertical: 0,
+                        ),
+                        activeColor: AppColors.primary,
+                        side: BorderSide(color: AppColors.primary, width: 1.5),
+                        value: _termsAgreed,
+                        onChanged: (value) {
+                          setState(() {
+                            _termsAgreed = value!;
+                          });
+                        },
+                      ),
+                    ),
+                    SizedBox(width: 8.w),
+                    Expanded(
+                      child: RichText(
+                        textAlign: TextAlign.start,
+                        text: TextSpan(
+                          children: [
+                            TextSpan(
+                              text: 'By using the Evola app you agree to our',
+                              style: TextStyle(
+                                color: AppColors.deselected,
+                                fontSize: 12.sp,
+                                height: 1.5,
+                              ),
+                            ),
+                            WidgetSpan(child: SizedBox(width: 4.w)),
+                            TextSpan(
+                              text: 'Terms of Use',
+                              style: TextStyle(
+                                color: AppColors.text,
+                                fontSize: 12.sp,
+                                decoration: TextDecoration.underline,
+                                height: 1.5,
+                              ),
+                            ),
+                            WidgetSpan(child: SizedBox(width: 4.w)),
+                            TextSpan(
+                              text: 'and ',
+                              style: TextStyle(
+                                color: AppColors.deselected,
+                                fontSize: 12.sp,
+                                height: 1.5,
+                              ),
+                            ),
+                            WidgetSpan(child: SizedBox(width: 4.w)),
+                            TextSpan(
+                              text: 'Privacy-Notice',
+                              style: TextStyle(
+                                decoration: TextDecoration.underline,
+                                color: AppColors.text,
+                                fontSize: 12.sp,
+                                height: 1.5,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(height: 24.h),
+              PrimaryButton(
+                text: 'Sign Up',
+                onTap: _signUp,
+                loading: _signingUp,
+              ),
+              SizedBox(height: 24.h),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
@@ -140,9 +330,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   ),
                 ],
               ),
-              SizedBox(height: 18.h),
+              SizedBox(height: 24.h),
               Row(
-                spacing: 12.w,
+                spacing: 8.w,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
@@ -154,60 +344,18 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   ),
                   GestureDetector(
                     onTap: () {
-                      myRoutes.push(CustomRouts.signUp);
+                      myRoutes.push(CustomRouts.signIn);
                     },
                     child: Text(
-                      'Sign Up',
+                      'Sign In',
                       style: TextStyle(
                         color: AppColors.primary,
                         fontSize: 14.sp,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
                 ],
-              ),
-              SizedBox(
-                width: .8.sw,
-                child: RichText(
-                  textAlign: TextAlign.center,
-                  text: TextSpan(
-                    children: [
-                      TextSpan(
-                        text: 'By using the Evola app you agree to our',
-                        style: TextStyle(
-                          color: AppColors.deselected,
-                          fontSize: 12.sp,
-                        ),
-                      ),
-                      WidgetSpan(child: SizedBox(width: 4.w)),
-                      TextSpan(
-                        text: 'Terms of Use',
-                        style: TextStyle(
-                          color: AppColors.text,
-                          fontSize: 12.sp,
-                          decoration: TextDecoration.underline,
-                        ),
-                      ),
-                      WidgetSpan(child: SizedBox(width: 4.w)),
-                      TextSpan(
-                        text: 'and ',
-                        style: TextStyle(
-                          color: AppColors.deselected,
-                          fontSize: 12.sp,
-                        ),
-                      ),
-                      WidgetSpan(child: SizedBox(width: 4.w)),
-                      TextSpan(
-                        text: 'Privacy-Notice',
-                        style: TextStyle(
-                          decoration: TextDecoration.underline,
-                          color: AppColors.text,
-                          fontSize: 12.sp,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
               ),
             ],
           ),

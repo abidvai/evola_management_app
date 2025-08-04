@@ -1,0 +1,54 @@
+import 'dart:ui';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+
+class GlassContainer extends StatelessWidget {
+  final double? width;
+  final double? height;
+  final double? borderRadius;
+  final Widget? child;
+  final EdgeInsetsGeometry? padding;
+
+  const GlassContainer({
+    super.key,
+    this.width,
+    this.height,
+    this.borderRadius,
+    this.child,
+    this.padding,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(
+        borderRadius ?? 20.r,
+      ), // Rounded corners
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6), // Glass blur
+        child: Container(
+          width: width,
+          height: height,
+          padding: padding,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            gradient: LinearGradient(
+              colors: [
+                const Color.fromARGB(255, 83, 83, 83).withOpacity(0.4),
+                const Color.fromARGB(255, 83, 83, 83).withOpacity(0.1),
+              ],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            border: Border.all(
+              color: Colors.white.withOpacity(0.2),
+              width: 1,
+            ),
+          ),
+          child: child,
+        ),
+      ),
+    );
+  }
+}

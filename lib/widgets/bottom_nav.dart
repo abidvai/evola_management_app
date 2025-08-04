@@ -31,7 +31,7 @@ class CustomBottomNavState extends State<CustomBottomNav> {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.only(top: 12.h),
+      padding: EdgeInsets.only(top: 12.h, bottom: 12.h),
       decoration: BoxDecoration(
         color: AppColors.surface,
         border: Border(top: BorderSide(color: AppColors.border)),
