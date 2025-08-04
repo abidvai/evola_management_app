@@ -111,23 +111,34 @@ class _ServiceDetailsState extends State<ServiceDetails> {
                   SizedBox(width: 16.w),
                 ],
               ),
-              SizedBox(height: 18.h),
-              Container(
-                width: double.infinity,
-                height: 36.h,
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(24.r),
-                    topRight: Radius.circular(24.r),
-                  ),
-                ),
-              ),
+              SizedBox(width: double.infinity, height: 54.h),
             ],
           ),
         ),
       ],
     );
+  }
+
+  ScrollController _scrollController = ScrollController();
+
+  double coverOpacity = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(() {
+      if (_scrollController.offset > 320) return;
+
+      setState(() {
+        coverOpacity = calculateScrollFactor(_scrollController.offset) * 1.1;
+      });
+    });
+  }
+
+  double calculateScrollFactor(double a) {
+    if (a <= 0) return 0;
+    if (a >= 320) return 1;
+    return a / 320;
   }
 
   @override
@@ -137,30 +148,65 @@ class _ServiceDetailsState extends State<ServiceDetails> {
         width: double.infinity,
         height: double.infinity,
         color: AppColors.surface,
-        child: SingleChildScrollView(
-          child: Column(
-            children: [
-              _topContainer(),
-              Container(
-                width: double.infinity,
-                padding: EdgeInsets.symmetric(horizontal: 16.w),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: [
-                    Text(
-                      widget.model.title,
-                      style: TextStyle(
-                        color: AppColors.text,
-                        fontSize: 28.sp,
-                        fontWeight: FontWeight.w600,
-                      ),
+        child: Stack(
+          children: [
+            _topContainer(),
+            SingleChildScrollView(
+              controller: _scrollController,
+              child: Column(
+                children: [
+                  IgnorePointer(
+                    child: Container(
+                      width: double.infinity,
+                      height: 320.h - 36.h,
+                      color: AppColors.white.withOpacity(coverOpacity),
                     ),
-                  ],
-                ),
+                  ),
+                  Container(
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.only(
+                        topLeft: Radius.circular(24.r),
+                        topRight: Radius.circular(24.r),
+                      ),
+                      color: AppColors.surface,
+                    ),
+                    padding: EdgeInsets.only(
+                      left: 16.w,
+                      right: 16.w,
+                      top: 36.h,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.spaceAround,
+                      children: [
+                        Text(
+                          widget.model.title,
+                          style: TextStyle(
+                            color: AppColors.text,
+                            fontSize: 28.sp,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        SizedBox(height: 18.h),
+                        ...List.generate(100, (index) {
+                          return Text(
+                            'Location: ul. Generała Ziętka Jerzego Mysłowice 41-412, New York',
+                            style: TextStyle(
+                              color: AppColors.hintText,
+                              fontSize: 14.sp,
+                              fontWeight: FontWeight.w400,
+                              height: 1.5,
+                            ),
+                          );
+                        }),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
