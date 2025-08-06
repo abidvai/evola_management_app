@@ -29,7 +29,7 @@ class _ReviewWidgetState extends State<ReviewWidget> {
               ClipRRect(
                 borderRadius: BorderRadius.circular(20.r),
                 child: Image.asset(
-                  'assets/images/temp/service_5.png',
+                  'assets/images/temp/user_2.jpg',
                   width: 40.w,
                   height: 40.w,
                   fit: BoxFit.cover,

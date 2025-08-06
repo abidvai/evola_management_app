@@ -34,15 +34,7 @@ class _ServiceDetailsState extends State<ServiceDetails> {
     super.initState();
     _scrollController.addListener(() {
       if (_scrollController.offset > 50) {
-        print('');
-        print('Called here');
-        print('');
-        print('');
         if (_showControls) {
-          print('');
-          print('Called here to');
-          print('');
-          print('');
           setState(() {
             _showControls = false;
           });
@@ -265,7 +257,7 @@ class _ServiceDetailsState extends State<ServiceDetails> {
           ClipRRect(
             borderRadius: BorderRadiusGeometry.circular(24.r),
             child: Image.asset(
-              'assets/images/temp/service_2.png',
+              'assets/images/temp/user_1.jpg',
               width: 48.w,
               height: 48.w,
               fit: BoxFit.cover,

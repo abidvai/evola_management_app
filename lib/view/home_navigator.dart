@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:evola/constants/app_colors.dart';
 import 'package:evola/view/home/home_screen.dart';
+import 'package:evola/view/notification/notification_screnn.dart';
 import 'package:evola/view/profile/profile_screen.dart';
 import 'package:evola/widgets/bottom_nav.dart';
 import 'package:flutter/material.dart';
@@ -21,12 +22,7 @@ class _HomeNavigatorState extends State<HomeNavigator> {
 
   List<Widget> _pages = [
     HomeScreen(),
-    Container(
-      width: double.infinity,
-      height: double.infinity,
-      color: Colors.green,
-      child: Center(child: Text('Notification')),
-    ),
+    NotificationScreen(),
     Container(
       width: double.infinity,
       height: double.infinity,
@@ -41,8 +37,6 @@ class _HomeNavigatorState extends State<HomeNavigator> {
     ),
     ProfileScreen(),
   ];
-
-  Timer? _navDelayTimer;
 
   @override
   Widget build(BuildContext context) {
