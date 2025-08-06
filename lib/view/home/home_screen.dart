@@ -166,7 +166,10 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Column(
                 children: [
                   SafeArea(child: SizedBox(height: 16.h), bottom: false),
-                  SearchPlaceholder(),
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16.w),
+                    child: SearchPlaceholder(),
+                  ),
                   SizedBox(height: 24.h),
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 16.w),

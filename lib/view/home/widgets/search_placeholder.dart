@@ -1,4 +1,5 @@
 import 'package:evola/constants/app_colors.dart';
+import 'package:evola/view/search/search.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -7,8 +8,7 @@ class SearchPlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: EdgeInsets.symmetric(horizontal: 16.w),
+    final child = Container(
       width: double.infinity,
       height: 50.h,
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
@@ -25,12 +25,34 @@ class SearchPlaceholder extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Image.asset('assets/images/search.png', width: 28.w,),
-          SizedBox(width: 12.w,),
-          Text('Search ...', style: TextStyle(
-            color: AppColors.hintText,
-          ),)
+          Image.asset('assets/images/search.png', width: 28.w),
+          SizedBox(width: 12.w),
+          Text(
+            'Search ...',
+            style: TextStyle(color: AppColors.hintText, fontSize: 14.sp),
+          ),
         ],
+      ),
+    );
+
+    return GestureDetector(
+      onTap: () {
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (context) {
+              return SearchScreen();
+            },
+          ),
+        );
+      },
+      child: Material(
+        color: Colors.transparent,
+        textStyle: TextStyle(color: AppColors.hintText, fontSize: 14.sp),
+        child: Hero(
+          tag: 'home_search_bar',
+          placeholderBuilder: (context, heroSize, child) => child,
+          child: child,
+        ),
       ),
     );
   }

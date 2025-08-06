@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:evola/constants/app_colors.dart';
 import 'package:evola/view/home/home_screen.dart';
 import 'package:evola/view/profile/profile_screen.dart';
@@ -41,6 +42,8 @@ class _HomeNavigatorState extends State<HomeNavigator> {
     ProfileScreen(),
   ];
 
+  Timer? _navDelayTimer;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -58,7 +61,7 @@ class _HomeNavigatorState extends State<HomeNavigator> {
                 child: PageView(
                   controller: _pageController,
                   pageSnapping: true,
-                  onPageChanged: (value) {
+                  onPageChanged: (value) async {
                     setState(() {
                       _selectedTab = value;
                     });
@@ -69,15 +72,16 @@ class _HomeNavigatorState extends State<HomeNavigator> {
             ),
             CustomBottomNav(
               selectedTab: _selectedTab,
-              onTabChange: (index) {
-                setState(() {
-                  _selectedTab = index;
-                });
+              onTabChange: (index) async {
                 _pageController.animateToPage(
                   index,
                   duration: Duration(milliseconds: 372),
                   curve: Curves.easeInOut,
                 );
+
+                setState(() {
+                  _selectedTab = index;
+                });
               },
             ),
           ],

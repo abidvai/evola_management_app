@@ -17,8 +17,6 @@ class CustomBottomNav extends StatefulWidget {
 }
 
 class CustomBottomNavState extends State<CustomBottomNav> {
-  late int _selectedTab = widget.selectedTab;
-
   final List<String> _tabs = [
     'Home',
     'Notification',
@@ -47,15 +45,12 @@ class CustomBottomNavState extends State<CustomBottomNav> {
 
             return GestureDetector(
               onTap: () {
-                setState(() {
-                  _selectedTab = index;
-                });
                 widget.onTabChange?.call(index);
               },
               child: AnimatedContainer(
                 duration: Duration(milliseconds: 272),
                 decoration: BoxDecoration(
-                  color: _selectedTab == index
+                  color: widget.selectedTab == index
                       ? Color(0xffEFEEF9)
                       : AppColors.surface,
                   shape: BoxShape.circle,
@@ -74,7 +69,7 @@ class CustomBottomNavState extends State<CustomBottomNav> {
                       width: 20.w,
                       height: 20.w,
                     ),
-                    crossFadeState: _selectedTab == index
+                    crossFadeState: widget.selectedTab == index
                         ? CrossFadeState.showSecond
                         : CrossFadeState.showFirst,
                     duration: Duration(milliseconds: 272),

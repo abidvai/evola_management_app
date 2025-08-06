@@ -27,10 +27,34 @@ class _ServiceDetailsState extends State<ServiceDetails> {
 
   double coverOpacity = 0;
 
+  bool _showControls = true;
+
   @override
   void initState() {
     super.initState();
     _scrollController.addListener(() {
+      if (_scrollController.offset > 50) {
+        print('');
+        print('Called here');
+        print('');
+        print('');
+        if (_showControls) {
+          print('');
+          print('Called here to');
+          print('');
+          print('');
+          setState(() {
+            _showControls = false;
+          });
+        }
+      } else {
+        if (!_showControls) {
+          setState(() {
+            _showControls = true;
+          });
+        }
+      }
+
       if (_scrollController.offset > 320) return;
 
       setState(() {
@@ -147,75 +171,83 @@ class _ServiceDetailsState extends State<ServiceDetails> {
     return Container(
       width: double.infinity,
       height: 302.h,
-      child: Column(
-        children: [
-          SafeArea(
-            bottom: false,
-            child: Row(
+      child: _showControls
+          ? Column(
               children: [
-                SizedBox(width: 16.w),
-                GestureDetector(
-                  onTap: () {
-                    Navigator.of(context).pop();
-                  },
-                  child: GlassContainer(
-                    width: 40.w,
-                    height: 40.w,
-                    borderRadius: 20.r,
-                    child: Icon(
-                      Icons.arrow_back_ios_new_rounded,
-                      size: 16.w,
-                      color: AppColors.surface,
-                    ),
+                SafeArea(
+                  bottom: false,
+                  child: Row(
+                    children: [
+                      SizedBox(width: 16.w),
+                      GestureDetector(
+                        onTap: () {
+                          Navigator.of(context).pop();
+                        },
+                        child: GlassContainer(
+                          width: 40.w,
+                          height: 40.w,
+                          borderRadius: 20.r,
+                          child: Icon(
+                            Icons.arrow_back_ios_new_rounded,
+                            size: 16.w,
+                            color: AppColors.surface,
+                          ),
+                        ),
+                      ),
+                      Spacer(),
+                      GlassContainer(
+                        width: 40.w,
+                        height: 40.w,
+                        borderRadius: 20.r,
+                        child: Center(
+                          child: HeartBeatAnimation(
+                            selected: _favorite,
+                            selectedChild: SvgPicture.asset(
+                              'assets/icons/heart_fill.svg',
+                              width: 20.w,
+                            ),
+                            unselectedChild: SvgPicture.asset(
+                              'assets/icons/heart.svg',
+                              width: 20.w,
+                            ),
+                            duration: Duration(milliseconds: 212),
+                            scale: 1.3,
+                            onChange: () {
+                              setState(() {
+                                _favorite = !_favorite;
+                              });
+                            },
+                          ),
+                        ),
+                      ),
+                      SizedBox(width: 16.w),
+                    ],
                   ),
                 ),
                 Spacer(),
-                GlassContainer(
-                  width: 40.w,
-                  height: 40.w,
-                  borderRadius: 20.r,
-                  child: Center(
-                    child: HeartBeatAnimation(
-                      selected: _favorite,
-                      selectedChild: SvgPicture.asset(
-                        'assets/icons/heart_fill.svg',
-                        width: 20.w,
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    GlassContainer(
+                      padding: EdgeInsets.symmetric(
+                        vertical: 4.w,
+                        horizontal: 12.w,
                       ),
-                      unselectedChild: SvgPicture.asset(
-                        'assets/icons/heart.svg',
-                        width: 20.w,
+                      child: Text(
+                        '1 / 20',
+                        style: TextStyle(
+                          color: AppColors.surface,
+                          fontSize: 12.sp,
+                        ),
                       ),
-                      duration: Duration(milliseconds: 212),
-                      scale: 1.3,
-                      onChange: () {
-                        setState(() {
-                          _favorite = !_favorite;
-                        });
-                      },
                     ),
-                  ),
+                    SizedBox(width: 16.w),
+                  ],
                 ),
-                SizedBox(width: 16.w),
+                SizedBox(width: double.infinity, height: 36.h),
               ],
-            ),
-          ),
-          Spacer(),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              GlassContainer(
-                padding: EdgeInsets.symmetric(vertical: 4.w, horizontal: 12.w),
-                child: Text(
-                  '1 / 20',
-                  style: TextStyle(color: AppColors.surface, fontSize: 12.sp),
-                ),
-              ),
-              SizedBox(width: 16.w),
-            ],
-          ),
-          SizedBox(width: double.infinity, height: 36.h),
-        ],
-      ),
+            )
+          : null,
     );
   }
 
