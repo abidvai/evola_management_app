@@ -9,6 +9,7 @@ class GlassContainer extends StatelessWidget {
   final double? borderRadius;
   final Widget? child;
   final EdgeInsetsGeometry? padding;
+  final EdgeInsetsGeometry? margin;
 
   const GlassContainer({
     super.key,
@@ -17,6 +18,7 @@ class GlassContainer extends StatelessWidget {
     this.borderRadius,
     this.child,
     this.padding,
+    this.margin,
   });
 
   @override
@@ -31,6 +33,7 @@ class GlassContainer extends StatelessWidget {
           width: width,
           height: height,
           padding: padding,
+          margin: margin,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(20),
             gradient: LinearGradient(

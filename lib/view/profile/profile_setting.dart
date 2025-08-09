@@ -1,17 +1,19 @@
 import 'package:evola/constants/app_colors.dart';
+import 'package:evola/routes.dart';
+import 'package:evola/view/profile/account_setting.dart';
 import 'package:evola/widgets/image_uploader_v_one.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 
-class ProfileScreen extends StatefulWidget {
-  const ProfileScreen({super.key});
+class ProfileSetting extends StatefulWidget {
+  const ProfileSetting({super.key});
 
   @override
-  State<ProfileScreen> createState() => _ProfileScreenState();
+  State<ProfileSetting> createState() => _ProfileSettingState();
 }
 
-class _ProfileScreenState extends State<ProfileScreen> {
+class _ProfileSettingState extends State<ProfileSetting> {
   Widget _sellerPromptWidget() {
     return Container(
       width: double.infinity,
@@ -53,49 +55,53 @@ class _ProfileScreenState extends State<ProfileScreen> {
     Gradient? background,
     bool showArrow = true,
     bool showBorder = true,
+    VoidCallback? onTap,
   }) {
-    return Container(
-      width: double.infinity,
-      margin: EdgeInsets.only(bottom: 12.h),
-      padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 18.w),
-      decoration: BoxDecoration(
-        border: showBorder ? Border.all(color: AppColors.border) : null,
-        borderRadius: BorderRadius.circular(12.r),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 32.w,
-            height: 32.w,
-            decoration: BoxDecoration(
-              gradient:
-                  background ??
-                  LinearGradient(
-                    colors: [Color(0xffB95DFF), Color(0xff842AC8)],
-                    begin: Alignment.topRight,
-                    end: Alignment.bottomLeft,
-                  ),
-              shape: BoxShape.circle,
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: double.infinity,
+        margin: EdgeInsets.only(bottom: 12.h),
+        padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 18.w),
+        decoration: BoxDecoration(
+          border: showBorder ? Border.all(color: AppColors.border) : null,
+          borderRadius: BorderRadius.circular(12.r),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 32.w,
+              height: 32.w,
+              decoration: BoxDecoration(
+                gradient:
+                    background ??
+                    LinearGradient(
+                      colors: [Color(0xffB95DFF), Color(0xff842AC8)],
+                      begin: Alignment.topRight,
+                      end: Alignment.bottomLeft,
+                    ),
+                shape: BoxShape.circle,
+              ),
+              child: Center(child: SvgPicture.asset(image, width: 16.w)),
             ),
-            child: Center(child: SvgPicture.asset(image, width: 16.w)),
-          ),
-          SizedBox(width: 16.w),
-          Text(
-            name,
-            style: TextStyle(
-              color: AppColors.text,
-              fontWeight: FontWeight.w600,
-              fontSize: 16.sp,
+            SizedBox(width: 16.w),
+            Text(
+              name,
+              style: TextStyle(
+                color: AppColors.text,
+                fontWeight: FontWeight.w600,
+                fontSize: 16.sp,
+              ),
             ),
-          ),
-          Spacer(),
-          if (showArrow)
-            Icon(
-              Icons.arrow_forward_ios_rounded,
-              size: 16.w,
-              color: AppColors.deselected,
-            ),
-        ],
+            Spacer(),
+            if (showArrow)
+              Icon(
+                Icons.arrow_forward_ios_rounded,
+                size: 16.w,
+                color: AppColors.deselected,
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -124,36 +130,41 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ),
             ),
-            Container(
-              width: double.infinity,
-              padding: EdgeInsets.all(28.w),
-              decoration: BoxDecoration(
-                border: Border.all(color: AppColors.border),
-                borderRadius: BorderRadius.circular(16.r),
-              ),
-              child: Column(
-                children: [
-                  ImageUploaderVOne(
-                    defaultImage: 'assets/icons/user.svg',
-                    height: 124.w,
-                  ),
-                  SizedBox(height: 12.h),
-                  Text(
-                    'Sabbir Hassan',
-                    style: TextStyle(
-                      color: AppColors.text,
-                      fontSize: 24.sp,
-                      fontWeight: FontWeight.w600,
+            GestureDetector(
+              onTap: () {
+                myRoutes.push(CustomRouts.profile);
+              },
+              child: Container(
+                width: double.infinity,
+                padding: EdgeInsets.all(28.w),
+                decoration: BoxDecoration(
+                  border: Border.all(color: AppColors.border),
+                  borderRadius: BorderRadius.circular(16.r),
+                ),
+                child: Column(
+                  children: [
+                    ImageUploaderVOne(
+                      defaultImage: 'assets/icons/user.svg',
+                      height: 124.w,
                     ),
-                  ),
-                  Text(
-                    '1901 Thornridge Cir. Shiloh',
-                    style: TextStyle(
-                      color: AppColors.hintText,
-                      fontSize: 16.sp,
+                    SizedBox(height: 12.h),
+                    Text(
+                      'Sabbir Hassan',
+                      style: TextStyle(
+                        color: AppColors.text,
+                        fontSize: 24.sp,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                  ),
-                ],
+                    Text(
+                      '1901 Thornridge Cir. Shiloh',
+                      style: TextStyle(
+                        color: AppColors.hintText,
+                        fontSize: 16.sp,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
             SizedBox(height: 18.h),
@@ -162,6 +173,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
             _settingsOption(
               image: 'assets/icons/profile/account.svg',
               name: 'Account Settings',
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (context) {
+                      return AccountSetting();
+                    },
+                  ),
+                );
+              },
             ),
             _settingsOption(
               image: 'assets/icons/profile/notification.svg',

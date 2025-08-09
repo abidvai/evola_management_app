@@ -12,7 +12,7 @@ class ImageUploaderVOne extends StatefulWidget {
   final ImageProvider? currentImage;
   final bool enable;
   final bool loading;
-  final bool showGradientBorder;
+  final bool showBorder;
   final void Function(Uint8List)? onImageSelected;
 
   const ImageUploaderVOne({
@@ -23,7 +23,7 @@ class ImageUploaderVOne extends StatefulWidget {
     this.onImageSelected,
     this.height = 84,
     this.loading = false,
-    this.showGradientBorder = false,
+    this.showBorder = false,
   });
 
   @override
@@ -80,22 +80,13 @@ class _ImageUploaderVOneState extends State<ImageUploaderVOne> {
               width: double.infinity,
               height: double.infinity,
               decoration: BoxDecoration(
-                color: widget.showGradientBorder ? null : Color(0xffEFEEF9),
+                color: Color(0xffEFEEF9),
+                border: widget.showBorder
+                    ? Border.all(color: AppColors.surface, width: 3)
+                    : null,
                 borderRadius: BorderRadius.all(
                   Radius.circular(widget.height / 2),
                 ),
-                gradient: widget.showGradientBorder
-                    ? LinearGradient(
-                        colors: [
-                          const Color.fromARGB(255, 129, 76, 252),
-                          const Color.fromARGB(255, 246, 148, 255),
-                          const Color.fromARGB(255, 245, 132, 67),
-                          AppColors.primary,
-                        ],
-                        begin: Alignment.topRight,
-                        end: Alignment.bottomLeft,
-                      )
-                    : null,
               ),
               child: image == null && widget.currentImage == null
                   ? Center(
@@ -115,20 +106,11 @@ class _ImageUploaderVOneState extends State<ImageUploaderVOne> {
                   : Center(
                       child: ClipRRect(
                         borderRadius: BorderRadius.all(
-                          Radius.circular(
-                            (widget.showGradientBorder
-                                    ? widget.height * 0.9
-                                    : widget.height) /
-                                2,
-                          ),
+                          Radius.circular(widget.height / 2),
                         ),
                         child: Image(
-                          width: widget.showGradientBorder
-                              ? widget.height * 0.9
-                              : widget.height,
-                          height: widget.showGradientBorder
-                              ? widget.height * 0.9
-                              : widget.height,
+                          width: widget.height,
+                          height: widget.height,
                           fit: BoxFit.cover,
                           image: image != null
                               ? MemoryImage(image!)

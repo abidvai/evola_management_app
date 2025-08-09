@@ -2,11 +2,13 @@ import 'dart:ui';
 
 import 'package:evola/constants/app_colors.dart';
 import 'package:evola/model/service.dart';
+import 'package:evola/routes.dart';
 import 'package:evola/view/service/widgets/description_hide.dart';
 import 'package:evola/view/service/widgets/glass_container.dart';
 import 'package:evola/view/service/widgets/review.dart';
 import 'package:evola/view/service/widgets/service_sub_option.dart';
 import 'package:evola/widgets/heart_beat_animation.dart';
+import 'package:evola/widgets/primary_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
@@ -286,6 +288,64 @@ class _ServiceDetailsState extends State<ServiceDetails> {
     );
   }
 
+  Widget _orderWidget() {
+    return Align(
+      alignment: Alignment.bottomCenter,
+      child: Container(
+        width: double.infinity,
+        padding: EdgeInsets.only(top: 18.h, left: 20.w, right: 20.w),
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: AppColors.border)),
+          color: AppColors.surface,
+        ),
+        child: SafeArea(
+          top: false,
+          child: Row(
+            children: [
+              Text(
+                '\$49',
+                style: TextStyle(
+                  color: AppColors.hintText,
+
+                  fontSize: 21.sp,
+                  decoration: TextDecoration.lineThrough,
+                ),
+              ),
+              SizedBox(width: 12.w),
+              Text(
+                '\$32',
+                style: TextStyle(
+                  color: AppColors.text,
+                  fontSize: 21.sp,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              SizedBox(width: 4.w),
+              Text(
+                'USD',
+                style: TextStyle(color: AppColors.hintText, fontSize: 16.sp),
+              ),
+              Spacer(),
+              PrimaryButton(
+                text: 'Book Now',
+                width: 156.w,
+                height: 48.h,
+                onTap: () {
+                  myRoutes.push(CustomRouts.orderPreview);
+                },
+                textStyle: TextStyle(
+                  color: AppColors.surface,
+                  fontSize: 16.sp,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -439,6 +499,7 @@ class _ServiceDetailsState extends State<ServiceDetails> {
                 ],
               ),
             ),
+            _orderWidget(),
           ],
         ),
       ),

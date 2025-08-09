@@ -1,8 +1,9 @@
-import 'dart:async';
 import 'package:evola/constants/app_colors.dart';
+import 'package:evola/view/favorite/favorite.dart';
 import 'package:evola/view/home/home_screen.dart';
-import 'package:evola/view/notification/notification_screnn.dart';
-import 'package:evola/view/profile/profile_screen.dart';
+import 'package:evola/view/notification/notification_screen.dart';
+import 'package:evola/view/order/order_screen.dart';
+import 'package:evola/view/profile/profile_setting.dart';
 import 'package:evola/widgets/bottom_nav.dart';
 import 'package:flutter/material.dart';
 
@@ -23,19 +24,9 @@ class _HomeNavigatorState extends State<HomeNavigator> {
   List<Widget> _pages = [
     HomeScreen(),
     NotificationScreen(),
-    Container(
-      width: double.infinity,
-      height: double.infinity,
-      color: Colors.amber,
-      child: Center(child: Text('Favorite')),
-    ),
-    Container(
-      width: double.infinity,
-      height: double.infinity,
-      color: Colors.pink,
-      child: Center(child: Text('Order')),
-    ),
-    ProfileScreen(),
+    FavoriteScreen(),
+    OrderScreen(),
+    ProfileSetting(),
   ];
 
   @override

@@ -62,7 +62,7 @@ class _MyAppState extends State<MyApp> {
       child: MaterialApp.router(
         title: 'evola',
         scaffoldMessengerKey: rootScaffoldMessengerKey,
-        themeMode: ThemeMode.dark,
+        themeMode: ThemeMode.light,
         theme: ThemeData(fontFamily: 'poppins'),
         darkTheme: ThemeData(fontFamily: 'poppins'),
         routerConfig: routes.myRoutes,

@@ -2,6 +2,8 @@ import 'package:evola/view/auth/sign_in.dart';
 import 'package:evola/view/auth/sign_up.dart';
 import 'package:evola/view/auth/verification.dart';
 import 'package:evola/view/home_navigator.dart';
+import 'package:evola/view/profile/profile.dart';
+import 'package:evola/view/service/order_preview.dart';
 import 'package:evola/view/splash_screen.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -26,6 +28,10 @@ class CustomRouts {
   static final String signUpVerification = '/sign-up-verification';
 
   static final String home = '/home';
+
+  static final String profile = '/profile';
+
+  static final String orderPreview = '/order-preview';
 }
 
 final myRoutes = GoRouter(
@@ -59,6 +65,18 @@ final myRoutes = GoRouter(
       path: CustomRouts.home,
       builder: (context, state) {
         return const HomeNavigator(selectedPage: 0);
+      },
+    ),
+    GoRoute(
+      path: CustomRouts.orderPreview,
+      builder: (context, state) {
+        return const OrderPreviewScreen();
+      },
+    ),
+    GoRoute(
+      path: CustomRouts.profile,
+      builder: (context, state) {
+        return const ProfileScreen();
       },
     ),
   ],
