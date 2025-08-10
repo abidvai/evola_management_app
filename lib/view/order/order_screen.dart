@@ -1,4 +1,5 @@
 import 'package:evola/constants/app_colors.dart';
+import 'package:evola/routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -56,6 +57,87 @@ class _OrderScreenState extends State<OrderScreen> {
     );
   }
 
+  Widget _orderItem() {
+    return GestureDetector(
+      onTap: () {
+        myRoutes.push(CustomRouts.orderDetails);
+      },
+      child: Container(
+        width: double.infinity,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16.r),
+          color: AppColors.surface,
+          border: Border.all(color: AppColors.border),
+        ),
+        padding: EdgeInsets.all(6.w),
+        child: Column(
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(12.r),
+              child: Image.asset(
+                'assets/images/temp/service_6.png',
+                width: double.infinity,
+                height: 160.h,
+                fit: BoxFit.cover,
+              ),
+            ),
+            SizedBox(height: 12.h),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 12.w),
+              child: Column(
+                children: [
+                  Text(
+                    'Open destination engagement and wedding hall, California',
+                    style: TextStyle(
+                      color: AppColors.text,
+                      fontSize: 16.sp,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  SizedBox(height: 12.h),
+                  Row(
+                    children: [
+                      SvgPicture.asset(
+                        'assets/icons/calender.svg',
+                        width: 16.w,
+                        height: 16.w,
+                        color: AppColors.hintText,
+                      ),
+                      SizedBox(width: 4.w),
+                      Text(
+                        'Mar 25',
+                        style: TextStyle(
+                          color: AppColors.hintText,
+                          fontSize: 14.sp,
+                        ),
+                      ),
+                      SizedBox(width: 12.w),
+                      SvgPicture.asset(
+                        'assets/icons/clock.svg',
+                        width: 16.w,
+                        height: 16.w,
+                        color: AppColors.hintText,
+                      ),
+                      SizedBox(width: 4.w),
+                      Text(
+                        '3:00 PM',
+                        style: TextStyle(
+                          color: AppColors.hintText,
+                          fontSize: 14.sp,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(height: 12.h),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -85,82 +167,7 @@ class _OrderScreenState extends State<OrderScreen> {
             SizedBox(height: 24.h),
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 16.w),
-              child: Column(
-                children: [
-                  Container(
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(16.r),
-                      color: AppColors.surface,
-                      border: Border.all(color: AppColors.border),
-                    ),
-                    padding: EdgeInsets.all(6.w),
-                    child: Column(
-                      children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(12.r),
-                          child: Image.asset(
-                            'assets/images/temp/service_6.png',
-                            width: double.infinity,
-                            height: 160.h,
-                            fit: BoxFit.cover,
-                          ),
-                        ),
-                        SizedBox(height: 12.h),
-                        Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 12.w),
-                          child: Column(
-                            children: [
-                              Text(
-                                'Open destination engagement and wedding hall, California',
-                                style: TextStyle(
-                                  color: AppColors.text,
-                                  fontSize: 16.sp,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              SizedBox(height: 12.h),
-                              Row(
-                                children: [
-                                  SvgPicture.asset(
-                                    'assets/icons/calender.svg',
-                                    width: 16.w,
-                                    height: 16.w,
-                                    color: AppColors.hintText,
-                                  ),
-                                  SizedBox(width: 4.w),
-                                  Text(
-                                    'Mar 25',
-                                    style: TextStyle(
-                                      color: AppColors.hintText,
-                                      fontSize: 14.sp,
-                                    ),
-                                  ),
-                                  SizedBox(width: 12.w),
-                                  SvgPicture.asset(
-                                    'assets/icons/clock.svg',
-                                    width: 16.w,
-                                    height: 16.w,
-                                    color: AppColors.hintText,
-                                  ),
-                                  SizedBox(width: 4.w),
-                                  Text(
-                                    '3:00 PM',
-                                    style: TextStyle(
-                                      color: AppColors.hintText,
-                                      fontSize: 14.sp,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
+              child: Column(children: [_orderItem()]),
             ),
           ],
         ),

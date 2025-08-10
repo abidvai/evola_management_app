@@ -43,12 +43,14 @@ class _PrimaryButtonState extends State<PrimaryButton> {
         width: widget.width ?? double.infinity,
         height: widget.height ?? 56.h,
         decoration: BoxDecoration(
-          color: widget.backgroundColor ?? AppColors.primary,
-          gradient: LinearGradient(
-            begin: Alignment.bottomLeft,
-            end: Alignment.topRight,
-            colors: [Color(0xff842AC8), Color(0xffB95DFF)],
-          ),
+          color: widget.backgroundColor,
+          gradient: widget.backgroundColor == null
+              ? LinearGradient(
+                  begin: Alignment.bottomLeft,
+                  end: Alignment.topRight,
+                  colors: [Color(0xff842AC8), Color(0xffB95DFF)],
+                )
+              : null,
           borderRadius: widget.borderRadius ?? BorderRadius.circular(14.r),
         ),
         child: Center(

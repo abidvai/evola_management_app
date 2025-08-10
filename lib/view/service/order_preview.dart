@@ -1,8 +1,14 @@
 import 'package:evola/constants/app_colors.dart';
+import 'package:evola/env.dart';
 import 'package:evola/routes.dart';
+import 'package:evola/view/service/payment_method.dart';
+import 'package:evola/widgets/google_map.dart';
+import 'package:evola/widgets/primary_button.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:evola/utils.dart' as utils;
 
 class OrderPreviewScreen extends StatefulWidget {
   const OrderPreviewScreen({super.key});
@@ -112,11 +118,14 @@ class _OrderPreviewScreenState extends State<OrderPreviewScreen> {
     required String text,
     Function()? onTap,
   }) {
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: 12.h),
-      child: GestureDetector(
-        onTap: onTap,
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        color: Colors.transparent,
+        padding: EdgeInsets.symmetric(vertical: 12.h),
         child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.start,
           children: [
             SvgPicture.asset(
               image,
@@ -126,12 +135,14 @@ class _OrderPreviewScreenState extends State<OrderPreviewScreen> {
               color: AppColors.text,
             ),
             SizedBox(width: 12.w),
-            Text(
-              text,
-              style: TextStyle(
-                color: AppColors.text,
-                fontSize: 14.sp,
-                fontWeight: FontWeight.w500,
+            Expanded(
+              child: Text(
+                text,
+                style: TextStyle(
+                  color: AppColors.text,
+                  fontSize: 14.sp,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ),
           ],
@@ -167,6 +178,10 @@ class _OrderPreviewScreenState extends State<OrderPreviewScreen> {
     );
   }
 
+  int? _selectedDate;
+  String? _selectedTime;
+  GoogleMapLocation? _selectedLocation;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -175,64 +190,150 @@ class _OrderPreviewScreenState extends State<OrderPreviewScreen> {
         height: double.infinity,
         color: AppColors.surface,
         padding: EdgeInsets.symmetric(horizontal: 20.w),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _header,
-            SizedBox(height: 18.h),
-            _serviceInfo(),
-            SizedBox(height: 36.h),
-            Text(
-              'Booking Info',
-              style: TextStyle(
-                color: AppColors.text,
-                fontSize: 24.sp,
-                fontWeight: FontWeight.w600,
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _header,
+              SizedBox(height: 18.h),
+              _serviceInfo(),
+              SizedBox(height: 36.h),
+              Text(
+                'Booking Info',
+                style: TextStyle(
+                  color: AppColors.text,
+                  fontSize: 24.sp,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
-            ),
-            SizedBox(height: 12.h),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 12.w),
-              child: Column(
-                children: [
-                  _bookInfoWidget(
-                    image: 'assets/icons/calender.svg',
-                    text: 'Select Date',
-                  ),
-                  _bookInfoWidget(
-                    image: 'assets/icons/clock.svg',
-                    text: 'Select Time',
-                  ),
-                  _bookInfoWidget(
-                    image: 'assets/icons/location.svg',
-                    text: 'Select Location',
-                  ),
-                ],
+              SizedBox(height: 12.h),
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 12.w),
+                child: Column(
+                  children: [
+                    _bookInfoWidget(
+                      image: 'assets/icons/calender.svg',
+                      text: _selectedDate == null
+                          ? 'Select Date'
+                          : utils.prettyDate(_selectedDate!),
+                      onTap: () async {
+                        final pickedDate = await showDatePicker(
+                          context: context,
+                          firstDate: DateTime(1975),
+                          lastDate: DateTime(2050),
+                        );
+
+                        if (pickedDate != null) {
+                          setState(() {
+                            _selectedDate = pickedDate.millisecondsSinceEpoch;
+                          });
+                        }
+                      },
+                    ),
+                    _bookInfoWidget(
+                      image: 'assets/icons/clock.svg',
+                      text: _selectedTime ?? 'Select Time',
+                      onTap: () async {
+                        final pickedTime = await showTimePicker(
+                          context: context,
+                          initialTime: TimeOfDay(hour: 9, minute: 0),
+                        );
+
+                        if (pickedTime != null) {
+                          setState(() {
+                            _selectedTime = pickedTime.format(context);
+                          });
+                        }
+                      },
+                    ),
+                    _bookInfoWidget(
+                      image: 'assets/icons/location.svg',
+                      text: _selectedLocation == null
+                          ? 'Select Location'
+                          : _selectedLocation!.name,
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) {
+                              return GoogleMapScreen(
+                                apiKey: EnvHandler.load().googleMapApiKey,
+                                initialPosition: _selectedLocation == null
+                                    ? null
+                                    : _selectedLocation!.position,
+                                onLocationSelect: (location) {
+                                  setState(() {
+                                    _selectedLocation = location;
+                                  });
+                                  Navigator.of(context).pop();
+                                },
+                              );
+                            },
+                          ),
+                        );
+                      },
+                    ),
+                  ],
+                ),
               ),
-            ),
-            SizedBox(height: 12.h),
-            Text(
-              'Pricing',
-              style: TextStyle(
-                color: AppColors.text,
-                fontSize: 24.sp,
-                fontWeight: FontWeight.w600,
+              SizedBox(height: 12.h),
+              Text(
+                'Pricing',
+                style: TextStyle(
+                  color: AppColors.text,
+                  fontSize: 24.sp,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
-            ),
-            SizedBox(height: 18.h),
-            _priceOption(feature: '20+ Videos', price: 80),
-            _priceOption(feature: 'Shorts', price: 20),
-            _priceOption(feature: 'Unlimited Photos', price: 60),
-            _priceOption(feature: 'Editing', price: 40),
-            _priceOption(feature: 'Hourly charge', price: 99),
-            Container(
-              width: double.infinity,
-              height: 1,
-              color: AppColors.border,
-            ),
-            SizedBox(height: 12.h),
-            _priceOption(feature: 'Total', price: 200), 
-          ],
+              SizedBox(height: 18.h),
+              _priceOption(feature: '20+ Videos', price: 80),
+              _priceOption(feature: 'Shorts', price: 20),
+              _priceOption(feature: 'Unlimited Photos', price: 60),
+              _priceOption(feature: 'Editing', price: 40),
+              _priceOption(feature: 'Hourly charge', price: 99),
+              Container(
+                width: double.infinity,
+                height: 1,
+                color: AppColors.border,
+              ),
+              SizedBox(height: 12.h),
+              _priceOption(feature: 'Total', price: 200),
+              SizedBox(height: 56.h),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                spacing: 6.w,
+                children: List.generate(3, (index) {
+                  return Container(
+                    width: 24.w,
+                    height: 6.w,
+                    decoration: BoxDecoration(
+                      color: index == 0 ? AppColors.primary : AppColors.border,
+                      borderRadius: BorderRadius.circular(4.r),
+                    ),
+                  );
+                }),
+              ),
+              SizedBox(height: 12.h),
+              PrimaryButton(
+                text: 'Next',
+                backgroundColor: AppColors.text,
+                textStyle: TextStyle(
+                  color: AppColors.surface,
+                  fontSize: 18.sp,
+                  fontWeight: FontWeight.w500,
+                ),
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) {
+                        return SelectPaymentMethod();
+                      },
+                    ),
+                  );
+                },
+              ),
+              SizedBox(height: 56.h),
+            ],
+          ),
         ),
       ),
     );

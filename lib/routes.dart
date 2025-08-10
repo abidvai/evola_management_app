@@ -2,6 +2,7 @@ import 'package:evola/view/auth/sign_in.dart';
 import 'package:evola/view/auth/sign_up.dart';
 import 'package:evola/view/auth/verification.dart';
 import 'package:evola/view/home_navigator.dart';
+import 'package:evola/view/order/order_details.dart';
 import 'package:evola/view/profile/profile.dart';
 import 'package:evola/view/service/order_preview.dart';
 import 'package:evola/view/splash_screen.dart';
@@ -32,6 +33,7 @@ class CustomRouts {
   static final String profile = '/profile';
 
   static final String orderPreview = '/order-preview';
+  static final String orderDetails = '/order-details';
 }
 
 final myRoutes = GoRouter(
@@ -77,6 +79,12 @@ final myRoutes = GoRouter(
       path: CustomRouts.profile,
       builder: (context, state) {
         return const ProfileScreen();
+      },
+    ),
+    GoRoute(
+      path: CustomRouts.orderDetails,
+      builder: (context, state) {
+        return const OrderDetailsScreen();
       },
     ),
   ],
