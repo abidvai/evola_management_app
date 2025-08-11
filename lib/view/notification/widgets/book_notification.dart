@@ -39,10 +39,10 @@ class BookNotificationItemState extends State<BookNotificationItem> {
                   shape: BoxShape.circle,
                 ),
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(20.r),
+                  borderRadius: BorderRadius.circular(24.r),
                   child: Image.asset(
                     'assets/images/temp/user_3.jpg',
-                    width: 40,
+                    width: 40.h,
                     height: 40.h,
                     fit: BoxFit.cover,
                   ),

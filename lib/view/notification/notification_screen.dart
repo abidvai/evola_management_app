@@ -52,6 +52,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
 
   @override
   Widget build(BuildContext context) {
+    
     return Container(
       width: double.infinity,
       height: double.infinity,
