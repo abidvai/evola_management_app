@@ -1,5 +1,7 @@
 import 'package:evola/constants/app_colors.dart';
 import 'package:evola/routes.dart';
+import 'package:evola/view/chat/widgets/custom_offer_accept.dart';
+import 'package:evola/view/chat/widgets/text_item.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -183,6 +185,51 @@ class _ChatDetailsScreenState extends State<ChatDetailsScreen> {
                 width: double.infinity,
                 height: double.infinity,
                 color: Colors.white,
+                padding: EdgeInsets.symmetric(horizontal: 20.w),
+                child: SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      SizedBox(height: 36.h),
+                      TextItemWidget(
+                        text:
+                            'Hey Dnial, I need photographer for a wedding event, do you have time to discuss?',
+                        myText: true,
+                      ),
+                      TextItemWidget(
+                        text: 'Yes I\'m available!',
+                        myText: false,
+                      ),
+                      TextItemWidget(
+                        text:
+                            'Okay then send me a custom offer but the price should be around under 1k',
+                        myText: true,
+                      ),
+                      TextItemWidget(
+                        text: 'Well I think i can send you a custom offer!',
+                        myText: false,
+                      ),
+                      TextItemWidget(
+                        text:
+                            'Hey Dnial, I need photographer for a wedding event, do you have time to discuss?',
+                        myText: true,
+                      ),
+                      TextItemWidget(
+                        text: 'Yes I\'m available!',
+                        myText: false,
+                      ),
+                      TextItemWidget(
+                        text:
+                            'Okay then send me a custom offer but the price should be around under 1k',
+                        myText: true,
+                      ),
+                      TextItemWidget(
+                        text: 'Well I think i can send you a custom offer!',
+                        myText: false,
+                      ),
+                      CustomOfferAccept(),
+                    ],
+                  ),
+                ),
               ),
             ),
             _bottomBar,
