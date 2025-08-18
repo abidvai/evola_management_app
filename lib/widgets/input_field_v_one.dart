@@ -13,6 +13,7 @@ class InputFieldVOne extends StatefulWidget {
   final int? minLines;
   final int? maxLines;
   final Color? borderColor;
+  final bool? isDense;
   final InputBorder? border;
 
   const InputFieldVOne({
@@ -24,6 +25,7 @@ class InputFieldVOne extends StatefulWidget {
     this.borderColor,
     this.border,
     this.title,
+    this.isDense,
     this.error,
     this.minLines,
     this.maxLines = 1,
@@ -139,13 +141,16 @@ class _InputFieldVOneState extends State<InputFieldVOne> {
                   borderSide: BorderSide(color: AppColors.primary, width: 2),
                   borderRadius: BorderRadius.circular(12.r),
                 ),
-                hintStyle: TextStyle(color: AppColors.deselected, fontSize: 16),
+                hintStyle: TextStyle(
+                  color: AppColors.deselected,
+                  fontSize: 14.sp,
+                ),
                 labelText: widget.hintText,
                 floatingLabelBehavior: FloatingLabelBehavior.never,
                 enabledBorder: _border,
                 labelStyle: TextStyle(
                   color: AppColors.deselected,
-                  fontSize: 16,
+                  fontSize: 16.sp,
                 ),
               ),
               style: TextStyle(color: AppColors.text, fontSize: 16),

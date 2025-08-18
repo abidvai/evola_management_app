@@ -2,6 +2,7 @@ import 'package:evola/constants/app_colors.dart';
 import 'package:evola/routes.dart';
 import 'package:evola/view/profile/account_setting.dart';
 import 'package:evola/widgets/image_uploader_v_one.dart';
+import 'package:evola/widgets/primary_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
@@ -106,6 +107,75 @@ class _ProfileSettingState extends State<ProfileSetting> {
     );
   }
 
+  Widget _customModal() {
+    return Center(
+      child: Container(
+        width: 1.sw - 40.w,
+        padding: EdgeInsets.all(20.w),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(18.r),
+          color: AppColors.surface,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(height: 18.h),
+            SvgPicture.asset('assets/icons/logout_modal.svg', width: 108.w),
+            SizedBox(height: 12.h),
+            SizedBox(
+              width: .7.sw,
+              child: Text(
+                'Are you sure, you want to log out?',
+                style: TextStyle(
+                  fontSize: 18.sp,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.text,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ),
+            SizedBox(height: 36.h),
+            Row(
+              children: [
+                Expanded(
+                  child: PrimaryButton(
+                    text: 'Log out',
+                    height: 48.h,
+                    onTap: () {
+                      myRoutes.go(CustomRouts.splash);
+                    },
+                    backgroundColor: AppColors.text,
+                    textStyle: TextStyle(
+                      color: AppColors.surface,
+                      fontSize: 14.sp,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                SizedBox(width: 12.w),
+                Expanded(
+                  child: PrimaryButton(
+                    text: 'Cancel',
+                    height: 48.h,
+                    onTap: () {
+                      Navigator.of(context).pop();
+                    },
+                    backgroundColor: AppColors.border,
+                    textStyle: TextStyle(
+                      color: AppColors.text,
+                      fontSize: 14.sp,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -174,27 +244,39 @@ class _ProfileSettingState extends State<ProfileSetting> {
               image: 'assets/icons/profile/account.svg',
               name: 'Account Settings',
               onTap: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (context) {
-                      return AccountSetting();
-                    },
-                  ),
-                );
+                myRoutes.push(CustomRouts.accountSettings);
               },
             ),
             _settingsOption(
               image: 'assets/icons/profile/notification.svg',
               name: 'Notifications',
+              onTap: () {
+                myRoutes.push(CustomRouts.notificationSettings);
+              },
             ),
             _settingsOption(
               image: 'assets/icons/profile/privacy.svg',
               name: 'Privacy & Policy',
+              onTap: () {
+                myRoutes.push(CustomRouts.privacyPolicy);
+              },
+            ),
+            _settingsOption(
+              image: 'assets/icons/profile/clock.svg',
+              name: 'Payment History',
             ),
             _settingsOption(
               image: 'assets/icons/profile/logout.svg',
               name: 'Logout',
               showArrow: false,
+              onTap: () {
+                showDialog(
+                  context: context,
+                  builder: (context) {
+                    return _customModal();
+                  },
+                );
+              },
               background: LinearGradient(
                 colors: [Color(0xffFF5D8B), Color(0xffC82AA0)],
                 begin: Alignment.topRight,

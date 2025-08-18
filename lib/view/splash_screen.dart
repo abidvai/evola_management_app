@@ -24,7 +24,7 @@ class _SplashScreenState extends State<SplashScreen> {
 
   void _initRedirect() async {
     // final localStorage = await SharedPreferences.getInstance();
-    myRoutes.go(CustomRouts.signIn);
+    myRoutes.go(CustomRouts.selectRole);
 
     // final accessToken = localStorage.getString('access_token');
     // if (accessToken != null) {

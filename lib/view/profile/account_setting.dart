@@ -1,4 +1,7 @@
 import 'package:evola/constants/app_colors.dart';
+import 'package:evola/routes.dart';
+import 'package:evola/widgets/input_field_v_one.dart';
+import 'package:evola/widgets/primary_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -16,6 +19,7 @@ class _AccountSettingState extends State<AccountSetting> {
     required String text,
     bool showEditOption = true,
     String editText = 'Edit',
+    VoidCallback? onEditClick,
   }) {
     return Container(
       width: double.infinity,
@@ -52,13 +56,16 @@ class _AccountSettingState extends State<AccountSetting> {
             ),
           SizedBox(width: 6.w),
           if (showEditOption)
-            Text(
-              editText,
-              style: TextStyle(
-                color: AppColors.text,
-                fontSize: 14.sp,
-                fontWeight: FontWeight.w600,
-                decoration: TextDecoration.underline,
+            GestureDetector(
+              onTap: onEditClick,
+              child: Text(
+                editText,
+                style: TextStyle(
+                  color: AppColors.text,
+                  fontSize: 14.sp,
+                  fontWeight: FontWeight.w600,
+                  decoration: TextDecoration.underline,
+                ),
               ),
             ),
         ],
@@ -119,18 +126,169 @@ class _AccountSettingState extends State<AccountSetting> {
             _settingsItem(
               title: 'Full name',
               text: 'Danial Pagla Smith',
-
+              onEditClick: () {
+                showDialog(
+                  context: context,
+                  builder: (context) {
+                    return CustomModal(
+                      title: 'Full name',
+                      text: 'Danial Pagla Smith',
+                      limit: 32,
+                    );
+                  },
+                );
+              },
             ),
             _settingsItem(
               title: 'Phone Number',
               text: '+1 25556 5585 99',
+              onEditClick: () {
+                showDialog(
+                  context: context,
+                  builder: (context) {
+                    return CustomModal(
+                      title: 'Phone Number',
+                      text: '+1 25556 5585 99',
+                      limit: 18,
+                    );
+                  },
+                );
+              },
             ),
             _settingsItem(
               title: 'Password',
               text: '●●●●●●●●●●●●',
-              editText: 'Change'
+              editText: 'Change',
+              onEditClick: () {
+                myRoutes.push(CustomRouts.updatePassword);
+              },
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class CustomModal extends StatefulWidget {
+  final String title;
+  final String text;
+  final int limit;
+
+  const CustomModal({
+    super.key,
+    required this.limit,
+    required this.text,
+    required this.title,
+  });
+
+  @override
+  State<CustomModal> createState() => _CustomModalState();
+}
+
+class _CustomModalState extends State<CustomModal> {
+  final TextEditingController _textController = TextEditingController();
+  int _textCharCount = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _textController.text = widget.text;
+
+    setState(() {
+      _textCharCount = _textController.text.length;
+    });
+
+    _textController.addListener(() {
+      setState(() {
+        _textCharCount = _textController.text.length;
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _textController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: Center(
+        child: Container(
+          width: 1.sw - 40.w,
+          padding: EdgeInsets.all(20.w),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18.r),
+            color: AppColors.surface,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                widget.title,
+                style: TextStyle(
+                  color: AppColors.hintText,
+                  fontSize: 16.sp,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              SizedBox(height: 6.h),
+              InputFieldVOne(hintText: 'text', controller: _textController),
+              SizedBox(height: 6.h),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  Text(
+                    '${_textCharCount}/${widget.limit}',
+                    style: TextStyle(
+                      color: AppColors.hintText,
+                      fontSize: 14.sp,
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: 36.h),
+              Row(
+                children: [
+                  Expanded(
+                    child: PrimaryButton(
+                      text: 'Cancel',
+                      height: 48.h,
+                      onTap: () {
+                        Navigator.of(context).pop();
+                      },
+                      backgroundColor: AppColors.border,
+                      textStyle: TextStyle(
+                        color: AppColors.text,
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  SizedBox(width: 12.w),
+                  Expanded(
+                    child: PrimaryButton(
+                      text: 'Save',
+                      height: 48.h,
+                      onTap: () {
+                        Navigator.of(context).pop();
+                      },
+                      backgroundColor: AppColors.text,
+                      textStyle: TextStyle(
+                        color: AppColors.surface,
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

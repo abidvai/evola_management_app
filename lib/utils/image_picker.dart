@@ -94,12 +94,12 @@ Future<Uint8List?> pickSingleImage({
   return image;
 }
 
-Future<List<Uint8List>?> pickImageFromGallery({
+Future<List<File>?> pickImageFromGallery({
   required BuildContext context,
   int? limit,
   bool compress = true,
 }) async {
-  List<Uint8List> images = [];
+  List<File> images = [];
 
   final List<AssetEntity>? result = await AssetPicker.pickAssets(
     context,
@@ -115,17 +115,7 @@ Future<List<Uint8List>?> pickImageFromGallery({
   for (final asset in result) {
     final file = await asset.file;
     if (file == null) continue;
-
-    final Uint8List actualImage = await file.readAsBytes();
-    if (compress) {
-      final Uint8List compressedImage = await compressImage(
-        await actualImage,
-        400,
-      );
-      images.add(compressedImage);
-    } else {
-      images.add(actualImage);
-    }
+    images.add(file);
   }
   return images;
 }

@@ -1,29 +1,29 @@
 import 'package:evola/constants/app_colors.dart';
-import 'package:evola/view/favorite/favorite.dart';
-import 'package:evola/view/home/home_screen.dart';
-import 'package:evola/view/notification/notification_screen.dart';
-import 'package:evola/view/order/order_screen.dart';
+import 'package:evola/view/customer/favorite/favorite.dart';
+import 'package:evola/view/customer/home/home_screen.dart';
+import 'package:evola/view/customer/notification/notification_screen.dart';
+import 'package:evola/view/customer/order/order_screen.dart';
 import 'package:evola/view/profile/profile_setting.dart';
 import 'package:evola/widgets/bottom_nav.dart';
 import 'package:flutter/material.dart';
 
-class HomeNavigator extends StatefulWidget {
+class CustomerHomeNavigator extends StatefulWidget {
   final int selectedPage;
-  const HomeNavigator({super.key, required this.selectedPage});
+  const CustomerHomeNavigator({super.key, required this.selectedPage});
 
   @override
-  State<HomeNavigator> createState() => _HomeNavigatorState();
+  State<CustomerHomeNavigator> createState() => _CustomerHomeNavigatorState();
 }
 
-class _HomeNavigatorState extends State<HomeNavigator> {
+class _CustomerHomeNavigatorState extends State<CustomerHomeNavigator> {
   late int _selectedTab = widget.selectedPage;
   late PageController _pageController = PageController(
     initialPage: _selectedTab,
   );
 
   List<Widget> _pages = [
-    HomeScreen(),
-    NotificationScreen(),
+    CustomerHomeScreen(),
+    CustomerNotificationScreen(),
     FavoriteScreen(),
     OrderScreen(),
     ProfileSetting(),
@@ -56,6 +56,7 @@ class _HomeNavigatorState extends State<HomeNavigator> {
               ),
             ),
             CustomBottomNav(
+              navType: NavType.Customer,
               selectedTab: _selectedTab,
               onTabChange: (index) async {
                 _pageController.animateToPage(

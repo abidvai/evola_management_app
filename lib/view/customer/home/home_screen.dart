@@ -1,21 +1,21 @@
 import 'package:evola/constants/app_colors.dart';
 import 'package:evola/model/service.dart';
-import 'package:evola/view/home/widgets/popular_destination_card.dart';
-import 'package:evola/view/home/widgets/resent_review_card.dart';
-import 'package:evola/view/home/widgets/option_selector.dart';
-import 'package:evola/view/home/widgets/search_placeholder.dart';
+import 'package:evola/view/customer/home/widgets/popular_destination_card.dart';
+import 'package:evola/view/customer/home/widgets/resent_review_card.dart';
+import 'package:evola/view/customer/home/widgets/option_selector.dart';
+import 'package:evola/view/customer/home/widgets/search_placeholder.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:liquid_pull_to_refresh/liquid_pull_to_refresh.dart';
 
-class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+class CustomerHomeScreen extends StatefulWidget {
+  const CustomerHomeScreen({super.key});
 
   @override
-  State<HomeScreen> createState() => _HomeScreenState();
+  State<CustomerHomeScreen> createState() => _CustomerHomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
   String _selectedOption = 'home';
 
   Widget _sectionHeader({required String name}) {

@@ -320,13 +320,33 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                         Container(
                           width: 56.w,
                           height: 56.w,
-                          decoration: BoxDecoration(color: Color(0xffF6EFFF)),
+                          decoration: BoxDecoration(
+                            color: Color(0xffF6EFFF),
+                            borderRadius: BorderRadius.circular(14.r),
+                          ),
+                          child: Center(
+                            child: SvgPicture.asset(
+                              'assets/icons/phone.svg',
+                              width: 24.w,
+                              height: 24.w,
+                            ),
+                          ),
                         ),
                         SizedBox(width: 8.w),
                         Container(
                           width: 56.w,
                           height: 56.w,
-                          decoration: BoxDecoration(color: Color(0xffF6EFFF)),
+                          decoration: BoxDecoration(
+                            color: Color(0xffF6EFFF),
+                            borderRadius: BorderRadius.circular(14.r),
+                          ),
+                          child: Center(
+                            child: SvgPicture.asset(
+                              'assets/icons/support.svg',
+                              width: 24.w,
+                              height: 24.w,
+                            ),
+                          ),
                         ),
                       ],
                     ),

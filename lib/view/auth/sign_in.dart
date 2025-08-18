@@ -86,7 +86,7 @@ class _SignInScreenState extends State<SignInScreen> {
 
     //   myRoutes.push(CustomRouts.home);
     // }
-    myRoutes.push(CustomRouts.home);
+    myRoutes.push(CustomRouts.customerHome);
 
     setState(() {
       _isLoading = false;
@@ -146,7 +146,12 @@ class _SignInScreenState extends State<SignInScreen> {
                 ],
               ),
               SizedBox(height: 40.h),
-              PrimaryButton(text: 'Sign In'),
+              PrimaryButton(
+                text: 'Sign In',
+                onTap: () {
+                  myRoutes.push(CustomRouts.signIn);
+                },
+              ),
               SizedBox(height: 12.h),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,

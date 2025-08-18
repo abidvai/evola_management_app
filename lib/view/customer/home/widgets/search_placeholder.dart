@@ -1,5 +1,5 @@
 import 'package:evola/constants/app_colors.dart';
-import 'package:evola/view/search/search.dart';
+import 'package:evola/view/customer/search/search.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 

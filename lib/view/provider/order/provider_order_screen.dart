@@ -4,15 +4,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-class OrderScreen extends StatefulWidget {
-  const OrderScreen({super.key});
+class ProviderOrderScreen extends StatefulWidget {
+  const ProviderOrderScreen({super.key});
 
   @override
-  State<OrderScreen> createState() => _OrderScreenState();
+  State<ProviderOrderScreen> createState() => _ProviderOrderScreenState();
 }
 
-class _OrderScreenState extends State<OrderScreen> {
-  List<String> _options = ['Active', 'Pending', 'Completed', 'Canceled'];
+class _ProviderOrderScreenState extends State<ProviderOrderScreen> {
+  List<String> _options = ['Active', 'Req. Pending', 'Completed', 'Canceled'];
   String _selectedOption = 'Active';
 
   Widget _optionSelectorWidget() {
@@ -57,73 +57,68 @@ class _OrderScreenState extends State<OrderScreen> {
     );
   }
 
-  Widget _orderItem() {
+  Widget _orderItem({required String image, required String name}) {
     return GestureDetector(
       onTap: () {
         myRoutes.push(CustomRouts.orderDetails);
       },
       child: Container(
         width: double.infinity,
+        margin: EdgeInsets.only(bottom: 18.h),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16.r),
           color: AppColors.surface,
-          border: Border.all(color: AppColors.border),
+          boxShadow: [
+            BoxShadow(
+              color: Color(0xff242424).withValues(alpha: 0.1),
+              blurRadius: 20,
+            ),
+          ],
         ),
         padding: EdgeInsets.all(6.w),
-        child: Column(
+        child: Row(
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(12.r),
               child: Image.asset(
-                'assets/images/temp/service_6.png',
-                width: double.infinity,
-                height: 160.h,
+                image,
+                width: 112.w,
+                height: 88.w,
                 fit: BoxFit.cover,
               ),
             ),
-            SizedBox(height: 12.h),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 12.w),
+            SizedBox(width: 12.h),
+            Expanded(
               child: Column(
                 children: [
                   Text(
-                    'Open destination engagement and wedding hall, California',
+                    name,
                     style: TextStyle(
-                      color: AppColors.text,
-                      fontSize: 16.sp,
+                      color: AppColors.text.withValues(alpha: 0.8),
+                      fontSize: 14.sp,
                       fontWeight: FontWeight.w600,
                     ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  SizedBox(height: 12.h),
+                  SizedBox(height: 18.h),
                   Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      SvgPicture.asset(
-                        'assets/icons/calender.svg',
-                        width: 16.w,
-                        height: 16.w,
-                        color: AppColors.hintText,
-                      ),
-                      SizedBox(width: 4.w),
                       Text(
-                        'Mar 25',
+                        '\$150',
                         style: TextStyle(
-                          color: AppColors.hintText,
+                          color: AppColors.text,
                           fontSize: 14.sp,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
-                      SizedBox(width: 12.w),
-                      SvgPicture.asset(
-                        'assets/icons/clock.svg',
-                        width: 16.w,
-                        height: 16.w,
-                        color: AppColors.hintText,
-                      ),
-                      SizedBox(width: 4.w),
                       Text(
-                        '3:00 PM',
+                        '20 days left',
                         style: TextStyle(
-                          color: AppColors.hintText,
+                          color: AppColors.primary,
                           fontSize: 14.sp,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     ],
@@ -131,7 +126,6 @@ class _OrderScreenState extends State<OrderScreen> {
                 ],
               ),
             ),
-            SizedBox(height: 12.h),
           ],
         ),
       ),
@@ -167,7 +161,25 @@ class _OrderScreenState extends State<OrderScreen> {
             SizedBox(height: 24.h),
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 16.w),
-              child: Column(children: [_orderItem()]),
+              child: Column(
+                children: [
+                  _orderItem(
+                    image: 'assets/images/temp/service_6.png',
+                    name:
+                        'Open destination engagement and wedding hall, California',
+                  ),
+                  _orderItem(
+                    image: 'assets/images/temp/service_7.png',
+                    name:
+                        'Open destination engagement and wedding hall, California',
+                  ),
+                  _orderItem(
+                    image: 'assets/images/temp/service_4.png',
+                    name:
+                        'Open destination engagement and wedding hall, California',
+                  ),
+                ],
+              ),
             ),
           ],
         ),

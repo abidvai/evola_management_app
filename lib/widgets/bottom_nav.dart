@@ -3,12 +3,17 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:evola/constants/app_colors.dart';
 
+enum NavType { Customer, Provider }
+
 class CustomBottomNav extends StatefulWidget {
   final int selectedTab;
   final void Function(int index)? onTabChange;
+  final NavType navType;
+
   const CustomBottomNav({
     super.key,
     required this.selectedTab,
+    required this.navType,
     this.onTabChange,
   });
 
@@ -17,13 +22,34 @@ class CustomBottomNav extends StatefulWidget {
 }
 
 class CustomBottomNavState extends State<CustomBottomNav> {
-  final List<String> _tabs = [
+  final List<String> _customerTabs = [
     'Home',
-    'Notification',
+    'Message',
     'Favorite',
     'Order',
     'Profile',
   ];
+
+  final List<String> _providerTabs = [
+    'Home',
+    'Message',
+    'Notification',
+    'Bag',
+    'Profile',
+  ];
+
+  late List<String> _tabs;
+
+  @override
+  void initState() {
+    super.initState();
+
+    if (widget.navType == NavType.Customer) {
+      _tabs = _customerTabs;
+    } else {
+      _tabs = _providerTabs;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

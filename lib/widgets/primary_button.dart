@@ -13,6 +13,7 @@ class PrimaryButton extends StatefulWidget {
   final double? height;
   final double? width;
   final BorderRadius? borderRadius;
+  final Widget? leading;
 
   const PrimaryButton({
     super.key,
@@ -20,6 +21,7 @@ class PrimaryButton extends StatefulWidget {
     required this.text,
     this.height,
     this.width,
+    this.leading,
     this.borderRadius,
     this.onTap,
     this.shadow = true,
@@ -59,16 +61,26 @@ class _PrimaryButtonState extends State<PrimaryButton> {
                   height: 24.w,
                   child: SpinKitWave(color: AppColors.white, size: 24.w),
                 )
-              : Text(
-                  widget.text,
-                  style:
-                      widget.textStyle ??
-                      TextStyle(
-                        color: AppColors.white,
-                        fontSize: 18.sp,
-                        fontWeight: FontWeight.w500,
+              : Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (widget.leading != null)
+                      Padding(
+                        padding: EdgeInsets.only(right: 8.w),
+                        child: widget.leading!,
                       ),
-                  textAlign: TextAlign.center,
+                    Text(
+                      widget.text,
+                      style:
+                          widget.textStyle ??
+                          TextStyle(
+                            color: AppColors.white,
+                            fontSize: 18.sp,
+                            fontWeight: FontWeight.w500,
+                          ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
                 ),
         ),
       ),

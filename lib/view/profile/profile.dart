@@ -1,6 +1,6 @@
 import 'package:evola/constants/app_colors.dart';
 import 'package:evola/model/service.dart';
-import 'package:evola/view/home/widgets/popular_destination_card.dart';
+import 'package:evola/view/customer/home/widgets/popular_destination_card.dart';
 import 'package:evola/view/service/widgets/glass_container.dart';
 import 'package:evola/view/service/widgets/review.dart';
 import 'package:evola/widgets/image_uploader_v_one.dart';

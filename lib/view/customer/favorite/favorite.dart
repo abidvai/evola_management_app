@@ -1,6 +1,6 @@
 import 'package:evola/constants/app_colors.dart';
 import 'package:evola/model/service.dart';
-import 'package:evola/view/favorite/widgets/favorite_item.dart';
+import 'package:evola/view/customer/favorite/widgets/favorite_item.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 

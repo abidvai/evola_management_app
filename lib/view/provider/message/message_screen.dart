@@ -1,18 +1,18 @@
 import 'package:evola/constants/app_colors.dart';
-import 'package:evola/view/notification/widgets/book_notification.dart';
-import 'package:evola/view/notification/widgets/chat_item.dart';
+import 'package:evola/view/customer/notification/widgets/book_notification.dart';
+import 'package:evola/view/customer/notification/widgets/chat_item.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-class NotificationScreen extends StatefulWidget {
-  const NotificationScreen({super.key});
+class ProviderMessageScreen extends StatefulWidget {
+  const ProviderMessageScreen({super.key});
 
   @override
-  State<NotificationScreen> createState() => _NotificationScreenState();
+  State<ProviderMessageScreen> createState() => _ProviderMessageScreenState();
 }
 
-class _NotificationScreenState extends State<NotificationScreen> {
-  List<String> _options = ['All', 'Messages', 'Notifications'];
+class _ProviderMessageScreenState extends State<ProviderMessageScreen> {
+  List<String> _options = ['All', 'Unread'];
   String _selectedOption = 'All';
 
   Widget _optionSelectorWidget() {
@@ -52,7 +52,6 @@ class _NotificationScreenState extends State<NotificationScreen> {
 
   @override
   Widget build(BuildContext context) {
-    
     return Container(
       width: double.infinity,
       height: double.infinity,
@@ -65,7 +64,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
             SafeArea(
               bottom: false,
               child: Text(
-                'Activity',
+                'Messages',
                 style: TextStyle(
                   color: AppColors.text,
                   fontSize: 28.sp,
@@ -99,16 +98,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
             SizedBox(height: 18.h),
             ChatItem(),
             ChatItem(),
-            SizedBox(height: 18.h),
-            Text(
-              'Notifications',
-              style: TextStyle(
-                color: AppColors.text,
-                fontSize: 14.sp,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-            SizedBox(height: 18.h),
+            SizedBox(height: 72.h),
           ],
         ),
       ),

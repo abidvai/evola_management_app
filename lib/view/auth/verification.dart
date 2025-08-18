@@ -86,7 +86,7 @@ class _SignUpVerificationState extends State<SignUpVerification> {
     //   myRoutes.push(CustomRouts.home);
     // }
 
-    myRoutes.push(CustomRouts.home);
+    myRoutes.push(CustomRouts.customerHome);
 
     setState(() {
       _verifying = false;
