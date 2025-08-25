@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -13,7 +14,7 @@ class ImageUploaderVOne extends StatefulWidget {
   final bool enable;
   final bool loading;
   final bool showBorder;
-  final void Function(Uint8List)? onImageSelected;
+  final void Function(File)? onImageSelected;
 
   const ImageUploaderVOne({
     super.key,
@@ -31,21 +32,25 @@ class ImageUploaderVOne extends StatefulWidget {
 }
 
 class _ImageUploaderVOneState extends State<ImageUploaderVOne> {
-  Uint8List? image;
+  File? _imageFile;
+  Uint8List? _imageData;
 
   void selectImage(ImageSource source) async {
-    Uint8List? img = await utils.pickSingleImage(
+    File? imgFile = await utils.pickSingleImage(
       context: context,
       source: source,
       crop: false,
     );
 
-    if (img != null) {
+    if (imgFile != null) {
+      final imageData = await imgFile.readAsBytes();
+
       setState(() {
-        image = img;
+        _imageFile = imgFile;
+        _imageData = imageData;
       });
 
-      widget.onImageSelected?.call(img);
+      widget.onImageSelected?.call(_imageFile!);
     }
   }
 
@@ -58,11 +63,11 @@ class _ImageUploaderVOneState extends State<ImageUploaderVOne> {
         children: [
           GestureDetector(
             onTap: () {
-              if (image != null || widget.currentImage != null) {
-                if (image != null) {
+              if (_imageData != null || widget.currentImage != null) {
+                if (_imageData != null) {
                   utils.openImageViewer(
                     context: context,
-                    images: [MemoryImage(image!)],
+                    images: [MemoryImage(_imageData!)],
                   );
                 } else {
                   utils.openImageViewer(
@@ -88,7 +93,7 @@ class _ImageUploaderVOneState extends State<ImageUploaderVOne> {
                   Radius.circular(widget.height / 2),
                 ),
               ),
-              child: image == null && widget.currentImage == null
+              child: _imageData == null && widget.currentImage == null
                   ? Center(
                       child: ClipRRect(
                         borderRadius: BorderRadius.all(
@@ -112,10 +117,11 @@ class _ImageUploaderVOneState extends State<ImageUploaderVOne> {
                           width: widget.height,
                           height: widget.height,
                           fit: BoxFit.cover,
-                          image: image != null
-                              ? MemoryImage(image!)
+                          image: _imageData != null
+                              ? MemoryImage(_imageData!)
                               : widget.currentImage!,
-                          color: image == null && widget.currentImage == null
+                          color:
+                              _imageData == null && widget.currentImage == null
                               ? Theme.of(context).colorScheme.tertiary
                               : null,
                         ),

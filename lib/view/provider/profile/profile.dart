@@ -7,14 +7,14 @@ import 'package:evola/widgets/image_uploader_v_one.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-class ProfileScreen extends StatefulWidget {
-  const ProfileScreen({super.key});
+class ProviderProfileScreen extends StatefulWidget {
+  const ProviderProfileScreen({super.key});
 
   @override
-  State<ProfileScreen> createState() => _ProfileScreenState();
+  State<ProviderProfileScreen> createState() => _ProviderProfileScreenState();
 }
 
-class _ProfileScreenState extends State<ProfileScreen> {
+class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
   Widget _ratingReviewBasic() {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 20.w),

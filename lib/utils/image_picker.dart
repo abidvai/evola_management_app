@@ -37,14 +37,12 @@ Future<Uint8List> compressImage(
   return compressedData;
 }
 
-Future<Uint8List?> pickSingleImage({
+Future<File?> pickSingleImage({
   required BuildContext context,
   required ImageSource source,
   bool compress = true,
   bool crop = false,
 }) async {
-  String filePath = '';
-
   if (source == ImageSource.camera) {
     final ImagePicker imagePicker = ImagePicker();
     XFile? file = await imagePicker.pickImage(source: source);
@@ -53,7 +51,7 @@ Future<Uint8List?> pickSingleImage({
       return null;
     }
 
-    filePath = file.path;
+    return File(file.path);
   } else {
     final List<AssetEntity>? result = await AssetPicker.pickAssets(
       context,
@@ -69,29 +67,8 @@ Future<Uint8List?> pickSingleImage({
     final asset = result.first;
     final file = await asset.file;
 
-    if (file == null) return null;
-
-    filePath = file.path;
+    return file;
   }
-
-  Uint8List? image;
-  if (crop) {
-    final Uint8List? croppedImage = await cropImage(filePath);
-
-    if (croppedImage == null) {
-      return null;
-    }
-    image = croppedImage;
-  } else {
-    image = await File(filePath).readAsBytes();
-  }
-
-  if (compress) {
-    final Uint8List compressedImage = await compressImage(image, 400);
-    return compressedImage;
-  }
-
-  return image;
 }
 
 Future<List<File>?> pickImageFromGallery({

@@ -3,7 +3,7 @@ import 'package:evola/view/customer/favorite/favorite.dart';
 import 'package:evola/view/customer/home/home_screen.dart';
 import 'package:evola/view/customer/notification/notification_screen.dart';
 import 'package:evola/view/customer/order/order_screen.dart';
-import 'package:evola/view/profile/profile_setting.dart';
+import 'package:evola/view/customer/profile/profile_setting.dart';
 import 'package:evola/widgets/bottom_nav.dart';
 import 'package:flutter/material.dart';
 
@@ -26,7 +26,7 @@ class _CustomerHomeNavigatorState extends State<CustomerHomeNavigator> {
     CustomerNotificationScreen(),
     FavoriteScreen(),
     OrderScreen(),
-    ProfileSetting(),
+    CustomerProfileSetting(),
   ];
 
   @override

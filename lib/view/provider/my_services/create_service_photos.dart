@@ -236,6 +236,7 @@ class _CreateServicePhotosState extends State<CreateServicePhotos> {
                         limit: 1,
                       );
 
+
                       if (image == null) return;
 
                       final imageData = await image[0].readAsBytes();

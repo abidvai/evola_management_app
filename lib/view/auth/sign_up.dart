@@ -357,6 +357,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   ),
                 ],
               ),
+              SizedBox(height: 72.h),
             ],
           ),
         ),

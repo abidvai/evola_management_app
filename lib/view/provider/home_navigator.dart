@@ -1,9 +1,9 @@
 import 'package:evola/constants/app_colors.dart';
-import 'package:evola/view/profile/profile_setting.dart';
 import 'package:evola/view/provider/home/home_screen.dart';
 import 'package:evola/view/provider/message/message_screen.dart';
 import 'package:evola/view/provider/notification/notification_screen.dart';
 import 'package:evola/view/provider/order/provider_order_screen.dart';
+import 'package:evola/view/provider/profile/profile_setting.dart';
 import 'package:evola/widgets/bottom_nav.dart';
 import 'package:flutter/material.dart';
 
@@ -26,7 +26,7 @@ class _ProviderHomeNavigatorState extends State<ProviderHomeNavigator> {
     ProviderMessageScreen(),
     ProviderNotificationScreen(),
     ProviderOrderScreen(),
-    ProfileSetting(),
+    ProviderProfileSetting(),
   ];
 
   @override

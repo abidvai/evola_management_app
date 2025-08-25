@@ -139,9 +139,17 @@ class _SignInScreenState extends State<SignInScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  Text(
-                    'Forgot Password?',
-                    style: TextStyle(color: AppColors.primary, fontSize: 16.sp),
+                  GestureDetector(
+                    onTap: () {
+                      myRoutes.push(CustomRouts.enterEmail);
+                    },
+                    child: Text(
+                      'Forgot Password?',
+                      style: TextStyle(
+                        color: AppColors.primary,
+                        fontSize: 16.sp,
+                      ),
+                    ),
                   ),
                 ],
               ),

@@ -8,16 +8,19 @@ class PrimaryButton extends StatefulWidget {
   final String text;
   final void Function()? onTap;
   final bool shadow;
+  final bool disabled;
   final Color? backgroundColor;
   final TextStyle? textStyle;
   final double? height;
   final double? width;
   final BorderRadius? borderRadius;
   final Widget? leading;
+  final EdgeInsetsGeometry? margin;
 
   const PrimaryButton({
     super.key,
     this.loading = false,
+    this.disabled = false,
     required this.text,
     this.height,
     this.width,
@@ -27,6 +30,7 @@ class PrimaryButton extends StatefulWidget {
     this.shadow = true,
     this.backgroundColor,
     this.textStyle,
+    this.margin,
   });
 
   @override
@@ -42,11 +46,14 @@ class _PrimaryButtonState extends State<PrimaryButton> {
         widget.onTap?.call();
       },
       child: Container(
+        margin: widget.margin,
         width: widget.width ?? double.infinity,
         height: widget.height ?? 56.h,
         decoration: BoxDecoration(
-          color: widget.backgroundColor,
-          gradient: widget.backgroundColor == null
+          color: widget.disabled ? Color(0xffF9F4FF) : widget.backgroundColor,
+          gradient: widget.disabled
+              ? null
+              : widget.backgroundColor == null
               ? LinearGradient(
                   begin: Alignment.bottomLeft,
                   end: Alignment.topRight,
@@ -74,7 +81,9 @@ class _PrimaryButtonState extends State<PrimaryButton> {
                       style:
                           widget.textStyle ??
                           TextStyle(
-                            color: AppColors.white,
+                            color: widget.disabled
+                                ? AppColors.primary
+                                : AppColors.white,
                             fontSize: 18.sp,
                             fontWeight: FontWeight.w500,
                           ),

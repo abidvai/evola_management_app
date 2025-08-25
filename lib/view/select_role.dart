@@ -3,6 +3,7 @@ import 'package:evola/routes.dart';
 import 'package:evola/widgets/primary_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class SelectRoleScreen extends StatefulWidget {
   const SelectRoleScreen({super.key});
@@ -105,13 +106,15 @@ class _SelectRoleScreenState extends State<SelectRoleScreen> {
               top: false,
               child: PrimaryButton(
                 text: 'Continue',
-                onTap: () {
+                onTap: () async {
+                  final localStorage = await SharedPreferences.getInstance();
                   if (_selectedRole == 'customer') {
-                    myRoutes.push(CustomRouts.customerHome);
+                    localStorage.setString('selected_role', 'customer');
+                  } else {
+                    localStorage.setString('selected_role', 'provider');
                   }
-                  else {
-                    myRoutes.push(CustomRouts.providerHome);
-                  }
+
+                  myRoutes.push(CustomRouts.signIn);
                 },
               ),
             ),

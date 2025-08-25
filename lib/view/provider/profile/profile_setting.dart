@@ -1,55 +1,19 @@
 import 'package:evola/constants/app_colors.dart';
 import 'package:evola/routes.dart';
-import 'package:evola/view/profile/account_setting.dart';
 import 'package:evola/widgets/image_uploader_v_one.dart';
 import 'package:evola/widgets/primary_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 
-class ProfileSetting extends StatefulWidget {
-  const ProfileSetting({super.key});
+class ProviderProfileSetting extends StatefulWidget {
+  const ProviderProfileSetting({super.key});
 
   @override
-  State<ProfileSetting> createState() => _ProfileSettingState();
+  State<ProviderProfileSetting> createState() => _ProviderProfileSettingState();
 }
 
-class _ProfileSettingState extends State<ProfileSetting> {
-  Widget _sellerPromptWidget() {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 18.w),
-      decoration: BoxDecoration(
-        border: Border.all(color: AppColors.border),
-        borderRadius: BorderRadius.circular(12.r),
-      ),
-      child: Row(
-        children: [
-          Image.asset('assets/images/plane.png', width: 50.w, height: 50.w),
-          SizedBox(width: 12.w),
-          Column(
-            mainAxisAlignment: MainAxisAlignment.start,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Become a service provider',
-                style: TextStyle(
-                  color: AppColors.text,
-                  fontSize: 16.sp,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-              Text(
-                'Sell your service here!',
-                style: TextStyle(color: AppColors.hintText, fontSize: 14.sp),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
+class _ProviderProfileSettingState extends State<ProviderProfileSetting> {
   Widget _settingsOption({
     required String image,
     required String name,
@@ -202,7 +166,7 @@ class _ProfileSettingState extends State<ProfileSetting> {
             ),
             GestureDetector(
               onTap: () {
-                myRoutes.push(CustomRouts.profile);
+                myRoutes.push(CustomRouts.providerProfile);
               },
               child: Container(
                 width: double.infinity,
@@ -238,8 +202,6 @@ class _ProfileSettingState extends State<ProfileSetting> {
               ),
             ),
             SizedBox(height: 18.h),
-            _sellerPromptWidget(),
-            SizedBox(height: 12.h),
             _settingsOption(
               image: 'assets/icons/profile/account.svg',
               name: 'Account Settings',
@@ -262,8 +224,11 @@ class _ProfileSettingState extends State<ProfileSetting> {
               },
             ),
             _settingsOption(
-              image: 'assets/icons/profile/clock.svg',
-              name: 'Payment History',
+              image: 'assets/icons/profile/withdraw.svg',
+              name: 'Payment & Withdraw',
+              onTap: () {
+                myRoutes.push(CustomRouts.paymentWithdraw);
+              },
             ),
             _settingsOption(
               image: 'assets/icons/profile/logout.svg',
