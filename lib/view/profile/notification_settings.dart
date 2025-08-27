@@ -37,7 +37,7 @@ class _NotificationSettingsState extends State<NotificationSettings> {
               ],
             ),
           ),
-          SizedBox(width: 12.w),
+          SizedBox(width: 36.w),
           CustomSwitch(),
         ],
       ),

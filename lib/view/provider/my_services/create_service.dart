@@ -117,7 +117,7 @@ class _CreateServiceScreenState extends State<CreateServiceScreen> {
             );
 
             setState(() {
-              _selectedTime = time.toString();
+              _selectedTime = time!.format(context);
             });
           },
           child: Container(
@@ -136,11 +136,13 @@ class _CreateServiceScreenState extends State<CreateServiceScreen> {
                   color: AppColors.primary,
                 ),
                 SizedBox(width: 12.w),
-                Text(
-                  _selectedTime == null ? 'Select' : _selectedTime!,
-                  style: TextStyle(color: AppColors.hintText, fontSize: 14.sp),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                Expanded(
+                  child: Text(
+                    _selectedTime == null ? 'Select' : _selectedTime!,
+                    style: TextStyle(color: AppColors.hintText, fontSize: 14.sp),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ],
             ),
@@ -193,13 +195,15 @@ class _CreateServiceScreenState extends State<CreateServiceScreen> {
                   color: AppColors.primary,
                 ),
                 SizedBox(width: 12.w),
-                Text(
-                  _selectedDate == null
-                      ? 'Select'
-                      : utils.prettyDate(_selectedDate!),
-                  style: TextStyle(color: AppColors.hintText, fontSize: 14.sp),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                Expanded(
+                  child: Text(
+                    _selectedDate == null
+                        ? 'Select'
+                        : utils.prettyDate(_selectedDate!),
+                    style: TextStyle(color: AppColors.hintText, fontSize: 14.sp),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ],
             ),
@@ -290,16 +294,18 @@ class _CreateServiceScreenState extends State<CreateServiceScreen> {
                         color: AppColors.primary,
                       ),
                       SizedBox(width: 12.w),
-                      Text(
-                        _selectedLocation == null
-                            ? 'Select address'
-                            : _selectedLocation!.name,
-                        style: TextStyle(
-                          color: AppColors.hintText,
-                          fontSize: 14.sp,
+                      Expanded(
+                        child: Text(
+                          _selectedLocation == null
+                              ? 'Select address'
+                              : _selectedLocation!.name,
+                          style: TextStyle(
+                            color: AppColors.hintText,
+                            fontSize: 14.sp,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                       ),
                     ],
                   ),

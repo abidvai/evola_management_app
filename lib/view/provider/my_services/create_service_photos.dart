@@ -258,6 +258,7 @@ class _CreateServicePhotosState extends State<CreateServicePhotos> {
                       child: Container(
                         width: (1.sw - 40.w - 36.w) / 3,
                         height: (1.sw - 40.w - 36.w) / 3,
+                        color: Colors.transparent,
                         child: item == null
                             ? Center(
                                 child: SvgPicture.asset(

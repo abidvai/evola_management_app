@@ -39,10 +39,10 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
         ),
         Spacer(flex: 1),
         Text(
-          'Service Timeline',
+          'Order Details',
           style: TextStyle(
             color: AppColors.text,
-            fontSize: 24.sp,
+            fontSize: 20.sp,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -315,7 +315,14 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                     SizedBox(height: 12.h),
                     Row(
                       children: [
-                        Expanded(child: PrimaryButton(text: 'Send Message')),
+                        Expanded(
+                          child: PrimaryButton(
+                            text: 'Send Message',
+                            onTap: () {
+                              myRoutes.push(CustomRouts.chatDetails);
+                            },
+                          ),
+                        ),
                         SizedBox(width: 8.w),
                         Container(
                           width: 56.w,

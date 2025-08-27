@@ -15,6 +15,7 @@ class PrimaryButton extends StatefulWidget {
   final double? width;
   final BorderRadius? borderRadius;
   final Widget? leading;
+  final Widget? tailing;
   final EdgeInsetsGeometry? margin;
 
   const PrimaryButton({
@@ -25,6 +26,7 @@ class PrimaryButton extends StatefulWidget {
     this.height,
     this.width,
     this.leading,
+    this.tailing,
     this.borderRadius,
     this.onTap,
     this.shadow = true,
@@ -89,6 +91,11 @@ class _PrimaryButtonState extends State<PrimaryButton> {
                           ),
                       textAlign: TextAlign.center,
                     ),
+                    if (widget.tailing != null)
+                      Padding(
+                        padding: EdgeInsets.only(left: 8.w),
+                        child: widget.tailing!,
+                      ),
                   ],
                 ),
         ),

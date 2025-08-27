@@ -98,67 +98,60 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   Widget _searchWidget() {
-    return Material(
-      color: Colors.transparent,
-      textStyle: TextStyle(color: AppColors.hintText, fontSize: 14.sp),
-      child: Hero(
-        tag: 'home_search_bar',
-        child: Container(
-          width: double.infinity,
-          height: 50.h,
-          padding: EdgeInsets.symmetric(horizontal: 16.w),
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(28.r),
-            boxShadow: [
-              BoxShadow(
-                color: Color(0xff3A0067).withValues(alpha: 0.12),
-                blurRadius: 12.h,
-                offset: Offset(0, 4.h),
-              ),
-            ],
+    return Container(
+      width: double.infinity,
+      height: 50.h,
+      padding: EdgeInsets.symmetric(horizontal: 16.w),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(28.r),
+        boxShadow: [
+          BoxShadow(
+            color: Color(0xff3A0067).withValues(alpha: 0.12),
+            blurRadius: 12.h,
+            offset: Offset(0, 4.h),
           ),
-          child: Row(
-            children: [
-              Padding(
-                padding: EdgeInsets.symmetric(vertical: 12.h),
-                child: Image.asset('assets/images/search.png', width: 28.w),
-              ),
-              SizedBox(width: 12.w),
-              Expanded(
-                child: TextField(
-                  controller: _searchController,
-                  decoration: InputDecoration(
-                    isDense: true,
-                    border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    contentPadding: EdgeInsets.zero,
-                    hintText: 'Search ...',
-                    hintStyle: TextStyle(
-                      color: AppColors.hintText,
-                      fontSize: 14.sp,
-                    ),
-                  ),
-                ),
-              ),
-              Container(
-                width: 20.w,
-                height: 20.w,
-                decoration: BoxDecoration(
-                  color: AppColors.border,
-                  shape: BoxShape.circle,
-                ),
-                child: Center(
-                  child: Icon(
-                    Icons.close_rounded,
-                    color: AppColors.white,
-                    size: 16.w,
-                  ),
-                ),
-              ),
-            ],
+        ],
+      ),
+      child: Row(
+        children: [
+          Padding(
+            padding: EdgeInsets.symmetric(vertical: 12.h),
+            child: Image.asset('assets/images/search.png', width: 28.w),
           ),
-        ),
+          SizedBox(width: 12.w),
+          Expanded(
+            child: TextField(
+              controller: _searchController,
+              decoration: InputDecoration(
+                isDense: true,
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                contentPadding: EdgeInsets.zero,
+                hintText: 'Search ...',
+                hintStyle: TextStyle(
+                  color: AppColors.hintText,
+                  fontSize: 14.sp,
+                ),
+              ),
+            ),
+          ),
+          Container(
+            width: 20.w,
+            height: 20.w,
+            decoration: BoxDecoration(
+              color: AppColors.border,
+              shape: BoxShape.circle,
+            ),
+            child: Center(
+              child: Icon(
+                Icons.close_rounded,
+                color: AppColors.white,
+                size: 16.w,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -4,12 +4,14 @@ import 'dart:typed_data';
 import 'package:evola/constants/app_colors.dart';
 import 'package:evola/routes.dart';
 import 'package:evola/view/chat/widgets/custom_offer_accept.dart';
+import 'package:evola/view/chat/widgets/custom_offer_withdraw.dart';
 import 'package:evola/view/chat/widgets/custom_order_confirm.dart';
 import 'package:evola/view/chat/widgets/text_item.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:evola/utils.dart' as utils;
+import 'package:shared_preferences/shared_preferences.dart';
 
 class ChatDetailsScreen extends StatefulWidget {
   const ChatDetailsScreen({super.key});
@@ -99,6 +101,19 @@ class _ChatDetailsScreenState extends State<ChatDetailsScreen> {
 
   List<Uint8List> images = [];
   List<File> imageFiles = [];
+
+  String _userType = 'customer';
+
+  @override
+  void initState() {
+    super.initState();
+
+    SharedPreferences.getInstance().then((localStorage) {
+      setState(() {
+        _userType = localStorage.getString('selected_role')!;
+      });
+    });
+  }
 
   Widget _bottomBar(BuildContext context) {
     return Container(
@@ -247,6 +262,29 @@ class _ChatDetailsScreenState extends State<ChatDetailsScreen> {
                   ),
                 ),
                 SizedBox(width: 8.w),
+                if (_userType == 'provider')
+                  GestureDetector(
+                    onTap: () {
+                      myRoutes.push(CustomRouts.customOffer);
+                    },
+                    child: Container(
+                      width: 40.w,
+                      height: 40.w,
+                      margin: EdgeInsets.only(right: 8.w),
+                      decoration: BoxDecoration(
+                        color: AppColors.border,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Center(
+                        child: SvgPicture.asset(
+                          'assets/icons/note.svg',
+                          width: 20.w,
+                          height: 20.w,
+                          color: AppColors.white,
+                        ),
+                      ),
+                    ),
+                  ),
                 GestureDetector(
                   onTap: () async {
                     final selectedImages = await utils.pickImageFromGallery(
@@ -365,7 +403,10 @@ class _ChatDetailsScreenState extends State<ChatDetailsScreen> {
                         text: 'Well I think i can send you a custom offer!',
                         myText: false,
                       ),
+                      if (_userType == 'customer')
                       CustomOfferAccept(),
+                      if (_userType == 'provider')
+                      CustomOfferWithdraw(),
                       TextItemWidget(
                         text: 'I will accept the offer soon.',
                         myText: true,

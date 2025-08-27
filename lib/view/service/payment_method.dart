@@ -4,6 +4,7 @@ import 'package:evola/view/service/order_confirmed.dart';
 import 'package:evola/widgets/primary_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/svg.dart';
 
 class SelectPaymentMethod extends StatefulWidget {
   const SelectPaymentMethod({super.key});
@@ -51,6 +52,68 @@ class _SelectPaymentMethodState extends State<SelectPaymentMethod> {
     ),
   );
 
+  String _selectedMethod = 'Stripe';
+  List<String> _paymentOptions = ['Stripe', 'Paypal'];
+
+  Widget _optionWidget(String option) {
+    return GestureDetector(
+      onTap: () {
+        setState(() {
+          _selectedMethod = option;
+        });
+      },
+      child: Container(
+        width: double.infinity,
+        padding: EdgeInsets.all(12.w),
+        margin: EdgeInsets.only(bottom: 18.h),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          border: Border.all(color: AppColors.border),
+          borderRadius: BorderRadius.circular(12.r),
+        ),
+        child: Row(
+          children: [
+            SvgPicture.asset(
+              'assets/icons/${option.toLowerCase()}.svg',
+              width: 28.w,
+              height: 28.w,
+            ),
+            SizedBox(width: 8.w),
+            Text(
+              option,
+              style: TextStyle(
+                color: AppColors.text,
+                fontSize: 16.sp,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            Spacer(),
+            Container(
+              width: 20.w,
+              height: 20.w,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: AppColors.border),
+              ),
+              child: _selectedMethod == option
+                  ? Center(
+                      child: Container(
+                        width: 14.w,
+                        height: 14.w,
+                        decoration: BoxDecoration(
+                          color: AppColors.border,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                    )
+                  : null,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -65,19 +128,7 @@ class _SelectPaymentMethodState extends State<SelectPaymentMethod> {
             children: [
               _header,
               SizedBox(height: 36.h),
-              Container(
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  border: Border.all(color: AppColors.border),
-                  borderRadius: BorderRadius.circular(12.r),
-                ),
-                padding: EdgeInsets.all(12.w),
-                child: RadioListTile(
-                  value: ['a', 'b', 'c'],
-                  groupValue: 'a',
-                  onChanged: (value) {},
-                ),
-              ),
+              ..._paymentOptions.map(_optionWidget).toList(),
               SizedBox(height: 236.h),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,

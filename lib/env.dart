@@ -1,7 +1,6 @@
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 class EnvHandler {
-  
   String googleMapApiKey;
   static EnvHandler? _instance;
 

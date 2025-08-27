@@ -1,4 +1,5 @@
 import 'package:evola/constants/app_colors.dart';
+import 'package:evola/routes.dart';
 import 'package:evola/widgets/primary_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -58,6 +59,9 @@ class _OrderConfirmedState extends State<OrderConfirmed> {
                 fontSize: 18.sp,
                 fontWeight: FontWeight.w500,
               ),
+              onTap: () {
+                myRoutes.push(CustomRouts.orderDetails);
+              },
             ),
             SizedBox(height: 56.h),
           ],

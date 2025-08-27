@@ -12,6 +12,8 @@ import 'package:evola/view/auth/sign_in.dart';
 import 'package:evola/view/auth/sign_up.dart';
 import 'package:evola/view/auth/signup_verification.dart';
 import 'package:evola/view/chat/chat_details.dart';
+import 'package:evola/view/chat/custom_offer.dart';
+import 'package:evola/view/chat/select_service.dart';
 import 'package:evola/view/customer/home_navigator.dart';
 import 'package:evola/view/customer/profile/payment_history.dart';
 import 'package:evola/view/profile/account_setting.dart';
@@ -101,6 +103,8 @@ class CustomRouts {
   static final String addAdditionalServices = '/add-additional-services';
   static final String spacialBenefits = '/spacial-benefits';
   static final String addSpacialBenefits = '/add-spacial-benefits';
+
+  static final String customOffer = '/custom-offer';
 }
 
 final myRoutes = GoRouter(
@@ -335,6 +339,12 @@ final myRoutes = GoRouter(
       path: CustomRouts.congratulations,
       builder: (context, state) {
         return const CongratulationScreen();
+      },
+    ),
+    GoRoute(
+      path: CustomRouts.customOffer,
+      builder: (context, state) {
+        return const CustomOfferScreen();
       },
     ),
   ],

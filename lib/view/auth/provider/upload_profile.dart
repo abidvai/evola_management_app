@@ -149,7 +149,7 @@ class _UploadProfileScreenState extends State<UploadProfileScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               spacing: 6.w,
-              children: List.generate(3, (index) {
+              children: List.generate(4, (index) {
                 return Container(
                   width: 24.w,
                   height: 6.w,

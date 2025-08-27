@@ -90,17 +90,17 @@ class _ProviderHomeScreenState extends State<ProviderHomeScreen> {
                 image: 'assets/icons/home/check.svg',
               ),
               _wrapWidget(
-                name: 'Total Services',
+                name: 'Total Booking',
                 value: '21',
                 image: 'assets/icons/home/box.svg',
               ),
               _wrapWidget(
-                name: 'Total Services',
+                name: 'Total Sales',
                 value: '10',
                 image: 'assets/icons/home/filter.svg',
               ),
               _wrapWidget(
-                name: 'Total Services',
+                name: 'Total Income',
                 value: '\$2,799',
                 image: 'assets/icons/home/dollar.svg',
               ),
@@ -126,7 +126,7 @@ class _ProviderHomeScreenState extends State<ProviderHomeScreen> {
                     ),
                     SizedBox(width: 10.w),
                     Text(
-                      'Total Services',
+                      'Total Balance',
                       style: TextStyle(color: AppColors.text, fontSize: 14.sp),
                     ),
                   ],

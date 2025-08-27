@@ -5,6 +5,7 @@ import 'package:evola/widgets/primary_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class SignInScreen extends StatefulWidget {
   const SignInScreen({super.key});
@@ -156,8 +157,14 @@ class _SignInScreenState extends State<SignInScreen> {
               SizedBox(height: 40.h),
               PrimaryButton(
                 text: 'Sign In',
-                onTap: () {
-                  myRoutes.push(CustomRouts.signIn);
+                onTap: () async {
+                  final localStorage = await SharedPreferences.getInstance();
+                  final selectedRole = localStorage.getString('selected_role');
+                  if (selectedRole == 'customer') {
+                    myRoutes.push(CustomRouts.customerHome);
+                  } else {
+                    myRoutes.push(CustomRouts.providerHome);
+                  }
                 },
               ),
               SizedBox(height: 12.h),

@@ -236,8 +236,6 @@ class _CustomerProfileSettingState extends State<CustomerProfileSetting> {
                 ),
               ),
             ),
-            SizedBox(height: 18.h),
-            _sellerPromptWidget(),
             SizedBox(height: 12.h),
             _settingsOption(
               image: 'assets/icons/profile/account.svg',
