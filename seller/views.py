@@ -34,7 +34,6 @@ class CreateWorkDetail(generics.CreateAPIView):
         serializer.is_valid(raise_exception=True)
         work = serializer.save()
         attachments = request.FILES.getlist("attachments", [])
-        print(attachments)
 
         for attachment in attachments:
             try:
