@@ -1,9 +1,15 @@
+import requests
+
 from django.contrib.auth import get_user_model
+
 
 from rest_framework import status
 from rest_framework import generics
 from rest_framework import permissions
+from rest_framework.views import APIView
 from rest_framework.response import Response
+from rest_framework_simplejwt.tokens import RefreshToken
+
 from rest_framework_simplejwt.views import (
     TokenObtainPairView,
     TokenRefreshView
@@ -19,6 +25,7 @@ from .serializers import (
     ChangePasswordSerializer,
     PasswordResetConfirmSerializer,
     RefreshTokenSerializer,
+    GoogleAuthSerializer
 )
 
 
@@ -111,3 +118,11 @@ class RefreshToken(TokenRefreshView):
     def get_serializer(self, *args, **kwargs):
         data = {"refresh": self.request.data.get("refresh_token")}
         super().get_serializer(data=data, *args, **kwargs)
+
+
+class GoogleLoginView(APIView):
+    def post(self, request):
+        serializer = GoogleAuthSerializer(data=self.request.data)
+        serializer.is_valid(raise_exception=True)
+        response = serializer.save()
+        return Response(response, status=status.HTTP_201_CREATED)

@@ -1,3 +1,5 @@
+import requests
+
 from typing import Any
 from tokenize import TokenError
 from datetime import timedelta
@@ -404,3 +406,143 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
         self.otp.used = True
         self.otp.save()
         return self.user
+
+
+# GIS flow
+# class GoogleAuthSerializer(serializers.Serializer):
+#     """
+#     Google Identity Services (GSI) JavaScript library to get id_token from frontend
+#     """
+#     id_token = serializers.CharField(required=True)
+
+#     def validate(self, attrs):
+#         User = get_user_model()
+#         id_token = attrs.get('id_token')
+        
+#         GOOGLE_TOKEN_INFO_URL = 'https://oauth2.googleapis.com/tokeninfo'
+
+#         # Verify token with Google
+#         token_info_res = requests.get(GOOGLE_TOKEN_INFO_URL, params={'id_token': id_token})
+#         if token_info_res.status_code != 200:
+#             raise serializers.ValidationError({'message': 'Invalid ID token.'})
+        
+#         token_info = token_info_res.json()
+        
+#         # Validate audience
+#         if token_info['aud'] != settings.GOOGLE_CLIENT_ID:
+#             raise serializers.ValidationError({'message': 'Invalid audience.'})
+
+#         # Get user info
+#         email = token_info.get('email')
+#         name = token_info.get('name')
+
+#         if not email:
+#             raise serializers.ValidationError({'message': 'Email not available in token.'})
+        
+#         self.email = email
+#         self.name = name
+        
+#         return attrs
+        
+    
+#     def save(self, **kwargs):
+#         user, created = User.objects.get_or_create(
+#             email_address=self.email, defaults={
+#                 'full_name': self.name,
+#                 "is_active": True,
+#                 **kwargs
+#             },
+#         )
+
+#         refresh = RefreshToken.for_user(user)
+#         access_token = refresh.access_token
+
+#         exp_timestamp = access_token['exp']  # seconds
+#         exp_millis = int(exp_timestamp * 1000)
+
+#         return {
+#             'access_token': str(access_token),
+#             'refresh_token': str(refresh),
+#             "access_token_valid_till": exp_millis,
+#             "user_id": user.id,
+#             "role": user.role
+#         }
+
+
+# OAuth 2.0 Flow
+class GoogleAuthSerializer(serializers.Serializer):
+    """
+    Google Identity Services (GSI) JavaScript library to get id_token from frontend
+    """
+    code = serializers.CharField(required=True)
+
+    def validate(self, attrs):
+        code = attrs.get("code")
+        token_url = 'https://oauth2.googleapis.com/token'
+        # redirect_uri = 'http://localhost:3000/oauth2/callback'
+        redirect_uri = "https://developers.google.com/oauthplayground"
+
+        data = {
+            'code': code,
+            'client_id': settings.GOOGLE_CLIENT_ID,
+            'client_secret': settings.GOOGLE_CLIENT_SECRET,
+            'redirect_uri': redirect_uri,
+            'grant_type': 'authorization_code'
+        }
+
+        token_res = requests.post(token_url, data=data)
+        print(token_res.json())
+        if token_res.status_code != 200:
+            raise serializers.ValidationError({'message': 'Failed to get token from Google.'})
+
+        token_data = token_res.json()
+        id_token = token_data.get('id_token')
+        
+        GOOGLE_TOKEN_INFO_URL = 'https://oauth2.googleapis.com/tokeninfo'
+
+        # Verify token with Google
+        token_info_res = requests.get(GOOGLE_TOKEN_INFO_URL, params={'id_token': id_token})
+        if token_info_res.status_code != 200:
+            raise serializers.ValidationError({'message': 'Invalid ID token.'})
+        
+        token_info = token_info_res.json()
+        
+        # Validate audience
+        if token_info['aud'] != settings.GOOGLE_CLIENT_ID:
+            raise serializers.ValidationError({'message': 'Invalid audience.'})
+
+        # Get user info
+        email = token_info.get('email')
+        name = token_info.get('name')
+
+        if not email:
+            raise serializers.ValidationError({'message': 'Email not available in token.'})
+        
+        self.email = email
+        self.name = name
+        
+        return attrs
+        
+    
+    def save(self, **kwargs):
+        user, created = User.objects.get_or_create(
+            email_address=self.email, defaults={
+                'full_name': self.name,
+                "is_active": True,
+                **kwargs
+            },
+        )
+
+        refresh = RefreshToken.for_user(user)
+        access_token = refresh.access_token
+
+        exp_timestamp = access_token['exp']  # seconds
+        exp_millis = int(exp_timestamp * 1000)
+
+        return {
+            'access_token': str(access_token),
+            'refresh_token': str(refresh),
+            "access_token_valid_till": exp_millis,
+            "user_id": user.id,
+            "role": user.role
+        }

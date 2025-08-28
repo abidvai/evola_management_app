@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login with Google</title>
+</head>
+<body>
+
+  <button onclick="loginWithGoogle()">Login with Google</button>
+
+  {{ client_id|json_script:"client_id" }}
+  {{ redirect_uri|json_script:"redirect_uri" }}
+
+  <script>
+    const clientId = JSON.parse(document.getElementById("client_id").textContent);
+    const redirectUri = JSON.parse(document.getElementById("redirect_uri").textContent);
+    console.log(redirectUri)
+    function loginWithGoogle() {
+      console.log(redirectUri)
+
+      const googleOAuthUrl = `https://accounts.google.com/o/oauth2/v2/auth?` +
+        `response_type=code` +
+        `&client_id=${clientId}` +
+        `&redirect_uri=${encodeURIComponent(redirectUri)}` +
+        `&scope=openid%20email%20profile` +
+        `&access_type=offline` +
+        `&prompt=consent`;
+
+      window.location.href = googleOAuthUrl;
+    }
+  </script>
+
+</body>
+</html>

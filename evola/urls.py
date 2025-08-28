@@ -9,6 +9,7 @@ api_urlpatterns = [
     path("auth/", include("authentication.urls")),
     path("user/", include("user.urls")),
     path("seller/", include("seller.urls")),
+    path("service/", include("service.urls")),
 ]
 
 

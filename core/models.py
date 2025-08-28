@@ -13,6 +13,7 @@ class Timestamp(models.Model):
 class Category(Timestamp):
     title = models.CharField(max_length=150, unique=True)
     slug = models.SlugField(blank=True)
+    logo = models.ImageField(upload_to="category_logos")
 
     def save(self, **kwargs):
         self.slug = slugify(self.title)

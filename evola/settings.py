@@ -26,6 +26,7 @@ INSTALLED_APPS = [
     'user',
     'authentication',
     'seller',
+    'service',
 ]
 
 MIDDLEWARE = [
@@ -43,7 +44,7 @@ ROOT_URLCONF = 'evola.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR / 'templates', ],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -212,3 +213,8 @@ CHANNEL_LAYERS = {
 
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 DOMAIN = os.environ.get("DOMAIN", "http://localhost:8000")
+
+# Social Auth
+GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID", "google_client_id")
+GOOGLE_CLIENT_SECRET = os.environ.get("GOOGLE_CLIENT_SECRET", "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")
+

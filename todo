@@ -1,0 +1,15 @@
+Customer
+    -> Authentication (done)
+    -> Home
+    -> Messages
+    -> Services
+    -> Orders
+    -> Setting Profile
+
+Seller
+    -> Authentication (done)
+    -> Home
+    -> Create Service (done)
+    -> Messages and Custom Services
+    -> Orders
+    -> Settings

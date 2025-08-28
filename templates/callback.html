@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Google Auth Callback</title>
+</head>
+<body>
+    <h1>Processing Google Login...</h1>
+
+    <script>
+      function getQueryParam(name) {
+          const urlParams = new URLSearchParams(window.location.search);
+          return urlParams.get(name);
+      }
+
+      const code = getQueryParam('code');
+
+      if (code) {
+          fetch('/api/auth/social/google/', {
+              method: 'POST',
+              headers: {
+                  'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({ code: code })
+          })
+          .then(res => res.json())
+          .then(data => {
+            console.log(data)
+              if (data.access_token) {
+                  // Store token in localStorage
+                  localStorage.setItem('access_token', data.access_token);
+                  localStorage.setItem('refresh_token', data.refresh_token);
+
+                  alert('Login successful!');
+                  // Redirect to dashboard or home page
+                  window.location.href = '/';
+              } else {
+                  alert('Login failed: ' + JSON.stringify(data));
+              }
+          })
+          .catch(err => {
+              console.error('Error during login:', err);
+              alert('Login error: check console');
+          });
+      } else {
+          document.body.innerHTML = '<h2>Authorization code missing from URL.</h2>';
+      }
+    </script>
+</body>
+</html>

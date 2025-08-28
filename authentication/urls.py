@@ -10,6 +10,7 @@ from .views import (
     VerifyResetCode,
     ChangePassword,
     ResetPassword,
+    GoogleLoginView
 )
 
 
@@ -26,4 +27,5 @@ urlpatterns = [
     path("refresh/", TokenRefreshView.as_view(), name='refresh-token'),
     path("change-password/", ChangePassword.as_view(), name='change-password'),
     path("reset-password/", ResetPassword.as_view(), name='confirm-password-reset'),
+    path("social/google/", GoogleLoginView.as_view(), name='google-login'),
 ]
