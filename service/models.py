@@ -1,6 +1,8 @@
 from django.db import models
 from django.conf import settings
 
+from .managers import ServiceManager
+
 from core.models import Timestamp, Category
 
 
@@ -13,15 +15,31 @@ class Service(Timestamp):
     time_from = models.TimeField()
     time_to = models.TimeField()
     cover_photo = models.ImageField(upload_to="servic_covers")
+    overview_video = models.FileField(null=True, blank=True, upload_to="service_video")
     price = models.DecimalField(max_digits=12, decimal_places=2)
     publish = models.BooleanField(default=True)
+    objects = ServiceManager()
+    all_services = models.Manager()
 
     class Meta:
         ordering = ['-created_at']
 
     def __str__(self):
         return self.title
-
+    
+    @property
+    def video_url(self):
+        url = None
+        if self.overview_video:
+            url = settings.DOMAIN + self.overview_video.url
+        return url
+    
+    @property
+    def average_rating(self):
+        total = self.reviews.all().aggregate(models.Avg("rating"))
+        rating_avg = total['rating__avg'] if total['rating__avg'] is not None else 0
+        return rating_avg
+    
 
 class Gallery(models.Model):
     service = models.ForeignKey(Service, related_name='gallery', on_delete=models.CASCADE)
@@ -55,3 +73,23 @@ class Benefit(Timestamp):
 
     def __str__(self):
         return self.title
+
+
+class Review(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, related_name='reviews', on_delete=models.CASCADE)
+    service = models.ForeignKey(Service, related_name='reviews', on_delete=models.CASCADE)
+    location = models.CharField(max_length=250)
+    text = models.TextField()
+    rating = models.IntegerField()
+
+    def __str__(self):
+        return self.user.full_name
+
+
+class Saved(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, related_name='saved_services', on_delete=models.CASCADE)
+    service = models.ForeignKey(Service, on_delete=models.CASCADE)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.service.title

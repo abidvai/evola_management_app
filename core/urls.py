@@ -3,12 +3,18 @@ from django.urls import path
 from .template_views import GoogleAuth, GoogleAuthCallback
 
 from .views import (
-    ListCategory
+    ListCategory,
+    ListService,
+    RetreiveService,
+    SubsribeToSite
 )
 
 
 urlpatterns = [
-   path("categories/", ListCategory.as_view(), name='list-category'),
+   path("category/list/", ListCategory.as_view(), name='list-category'),
+   path("service/list/", ListService.as_view(), name='list-service'),
+   path("service/details/<int:pk>/", RetreiveService.as_view(), name='retreive-service'),
+   path("subscribe/", SubsribeToSite.as_view(), name="subscribe-to-site"),
 ]
 
 urlpatterns += [

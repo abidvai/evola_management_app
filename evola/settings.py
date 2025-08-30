@@ -27,6 +27,7 @@ INSTALLED_APPS = [
     'authentication',
     'seller',
     'service',
+    'django_filters',
 ]
 
 MIDDLEWARE = [

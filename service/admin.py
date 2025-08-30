@@ -4,7 +4,9 @@ from .models import (
     Service,
     Gallery,
     Additional,
-    Benefit
+    Benefit,
+    Review,
+    Saved
 )
 
 
@@ -12,3 +14,5 @@ admin.site.register(Service)
 admin.site.register(Gallery)
 admin.site.register(Additional)
 admin.site.register(Benefit)
+admin.site.register(Review)
+admin.site.register(Saved)

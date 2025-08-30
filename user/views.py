@@ -1,3 +1,4 @@
+from django.shortcuts import get_object_or_404
 from django.contrib.auth import get_user_model
 
 from rest_framework import status
@@ -6,6 +7,11 @@ from rest_framework import  parsers
 from rest_framework import permissions
 from rest_framework.views import APIView
 from rest_framework.response import Response
+
+from service.models import Saved, Service
+from service.serializers import SavedServiceSerializer
+
+from order.serializers import CheckoutSerializer
 
 from .permissions import AccountOwner
 from .serializers import (
@@ -78,3 +84,40 @@ class Delete(APIView):
         User = get_user_model()
         User.objects.filter(id=self.request.user.id).delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class SaveService(APIView):
+    permission_classes = [permissions.IsAuthenticated, ]
+
+    def post(self, *args, **kwargs):
+        service_id = kwargs.get("service_id")
+        service = get_object_or_404(Service, id=service_id)
+        saved_service, _ = Saved.objects.get_or_create(user=self.request.user, service=service)
+        serializer = SavedServiceSerializer(saved_service)
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+
+class ListSavedService(generics.ListAPIView):
+    permission_classes = [permissions.IsAuthenticated, ]
+    serializer_class = SavedServiceSerializer
+    
+    def get_queryset(self):
+        return self.request.user.saved_services.all()
+
+
+class RemoveSavedService(generics.DestroyAPIView):
+    permission_classes = [permissions.IsAuthenticated, ]
+    serializer_class = SavedServiceSerializer
+
+    def get_queryset(self):
+        return Saved.objects.filter(user=self.request.user)
+
+
+class CreateStripeCheckoutSession(APIView):
+    permission_classes = [permissions.IsAuthenticated, ]
+
+    def post(self, *args, **kwargs):
+        serializer = CheckoutSerializer(data=self.request.data, context={"request": self.request})
+        serializer.is_valid(raise_exception=True)
+        response = serializer.save()
+        return Response(response, status=status.HTTP_201_CREATED)

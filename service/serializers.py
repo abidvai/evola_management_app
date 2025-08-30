@@ -4,7 +4,9 @@ from .models import (
     Service,
     Gallery,
     Additional,
-    Benefit
+    Benefit,
+    Review,
+    Saved
 )
 
 
@@ -38,6 +40,7 @@ class ServiceSerializer(serializers.ModelSerializer):
             "time_from",
             "time_to",
             "cover_photo",
+            "overview_video",
             "price",
             "publish",
             "gallery_photos",
@@ -76,7 +79,13 @@ class ServiceSerializer(serializers.ModelSerializer):
     
     def to_representation(self, instance):
         response = super().to_representation(instance)
+        category = instance.category
+        seller = instance.seller
+        response['seller'] = {"full_name": seller.full_name}
+        response['category'] = {"title": category.title, "slug": category.slug}
+        response['overview_video'] = instance.video_url
         response['gallery_photos'] = GallerySerializer(instance.gallery.all(), many=True).data
+        response['average_rating'] = instance.average_rating
         return response
         
 
@@ -102,3 +111,39 @@ class BenefitSerializer(serializers.ModelSerializer):
             "title",
             "description",
         )
+
+
+class ReviewSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Review
+        fields = (
+            "user",
+            "service",
+            "location",
+            "text",
+            "rating",
+        )
+
+    def to_representation(self, instance):
+        response = super().to_representation(instance)
+        user = instance.user
+        response['user'] = {"full_name": user.full_name, "role": user.role, "photo": user.get_photo()}
+        return response
+
+
+class SavedServiceSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Saved
+        fields = (
+            "id",
+            "user",
+            "service",
+            "created_at"
+        )
+
+    def to_representation(self, instance):
+        response = super().to_representation(instance)
+        service = instance.service
+        response['service'] = {"title": service.title, "price": service.price, "seller": service.seller.full_name}
+        response['average_rating'] = instance.service.average_rating
+        return response

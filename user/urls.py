@@ -6,7 +6,11 @@ from .views import (
     Update,
     UploadProfilePhoto,
     ViewUserDetails,
-    Delete
+    Delete,
+    SaveService,
+    ListSavedService,
+    RemoveSavedService,
+    CreateStripeCheckoutSession
 )
 
 
@@ -20,4 +24,8 @@ urlpatterns = [
     path("upload-profile-photo/", UploadProfilePhoto.as_view(), name='upload-profile-photo'),
     path("view-user-details/<int:pk>/", ViewUserDetails.as_view(), name='view-user-details'),
     path("delete/", Delete.as_view(), name='delete'),
+    path("save-service/<int:service_id>/", SaveService.as_view(), name='save-service'),
+    path("saved/remove/<int:pk>/", RemoveSavedService.as_view(), name='remove-saved-service'),
+    path("saved/list/", ListSavedService.as_view(), name='list-saved-service'),
+    path("checkout/stripe/", CreateStripeCheckoutSession.as_view(), name="stripe-checkout"),
 ]

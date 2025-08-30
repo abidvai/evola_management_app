@@ -41,3 +41,4 @@ class UserSerializer(serializers.ModelSerializer):
         response['cover_photo'] = instance.get_cover_photo()
         return response
 
+
