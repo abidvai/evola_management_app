@@ -1,25 +1,73 @@
-from typing import List
 from django.db import models
+from django.conf import settings
+
+from core.models import Timestamp
+from service.models import Service, Additional
 
 
-class OrderedService:
-    service: int
-    price: float
+class OrderedService(models.Model):
+    service = models.ForeignKey(Service, related_name='ordered', on_delete=models.CASCADE)
+    price = models.DecimalField(max_digits=12, decimal_places=2)
+
+    def __str__(self):
+        return self.service.title
 
 
-class OrderedAdditional:
-    additional: int
-    price: float
+class OrderedAdditional(models.Model):
+    additional = models.ForeignKey(Additional, related_name='ordered', on_delete=models.CASCADE)
+    price = models.DecimalField(max_digits=12, decimal_places=2)
+
+    def __str__(self):
+        return self.additional.title
 
 
-class Payment:
-    ...
+class Order(Timestamp):
+    ORDER_STATUS = (
+        ("Active", "Active"),
+        ("Pending", "Pending"),
+        ("Completed", "Completed"),
+        ("Cancelled", "Cancelled"),
+        ("In Progress", "In Progress")
+    )
+    order_id = models.CharField(
+        max_length=40,
+        null=True,
+        blank=True,
+        db_index=True,
+        unique=True,
+        help_text="To track Paypal order after success or cancel"
+    )
+    service = models.OneToOneField(OrderedService, related_name='order', on_delete=models.CASCADE)
+    seller = models.ForeignKey(settings.AUTH_USER_MODEL, related_name='received_orders', on_delete=models.CASCADE)
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, related_name='orders', on_delete=models.CASCADE)
+    additionals = models.ManyToManyField(OrderedAdditional, blank=False)
+    event_time = models.TimeField()
+    event_date = models.DateField()
+    location = models.CharField(max_length=250)
+    amount = models.DecimalField(max_digits=12, decimal_places=2)
+    status = models.CharField(max_length=20, choices=ORDER_STATUS)
+    ordered = models.BooleanField(default=False)
 
+    def __str__(self):
+        return self.user.full_name
+    
 
-class Order:
-    service: OrderedService
-    additionals: List[OrderedAdditional]
-    event_time: str
-    event_date: str
-    location: str
-    payment: Payment
+class Payment(Timestamp):
+    PAYMENT_METHODS = (
+        ("Stripe", "Stripe"),
+        ("Paypal", "Paypal"),
+    )
+    order = models.OneToOneField(Order, related_name='payment', on_delete=models.CASCADE)
+    method = models.CharField(max_length=20, choices=PAYMENT_METHODS)
+    # Stripe fields
+    stripe_session_id = models.CharField(max_length=255, blank=True, null=True)
+    stripe_payment_intent = models.CharField(max_length=255, blank=True, null=True)
+
+    # PayPal fields
+    paypal_order_id = models.CharField(max_length=255, blank=True, null=True)
+    paypal_capture_id = models.CharField(max_length=255, blank=True, null=True)
+
+    success_data = models.JSONField(default=dict)
+    
+    def __str__(self):
+        return self.order.user.full_name

@@ -22,12 +22,14 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django_filters',
     'core',
     'user',
     'authentication',
     'seller',
     'service',
-    'django_filters',
+    'order',
+    'webhook',
 ]
 
 MIDDLEWARE = [
@@ -205,6 +207,14 @@ STRIPE_SECRET_KEY = os.environ.get("STRIPE_SECRET_KEY", "")
 STRIPE_WEBHOOK_KEY = os.environ.get("STRIPE_WEBHOOK_KEY", "")
 STRIPE_SUCCESS_URL = os.environ.get("STRIPE_SUCCESS_URL", "http://localhost:8000/payment/success/")
 STRIPE_CANCEL_URL = os.environ.get("STRIPE_CANCEL_URL", "http://localhost:8000/payment/cancel/")
+
+# Paypal
+PAYPAL_CLIENT_ID = os.environ.get("PAYPAL_CLIENT_ID", "")
+PAYPAL_CLIENT_SECRET = os.environ.get("PAYPAL_CLIENT_SECRET", "")
+PAYPAL_SUCCESS_URL = os.environ.get("PAYPAL_SUCCESS_URL", "")
+PAYPAL_CANCEL_URL = os.environ.get("PAYPAL_CANCEL_URL", "")
+PAYPAL_BASE_URL = os.environ.get("PAYPAL_BASE_URL", "")
+PAYPAL_WEBHOOK_ID = os.environ.get("PAYPAL_WEBHOOK_ID", "")
 
 CHANNEL_LAYERS = {
     "default": {

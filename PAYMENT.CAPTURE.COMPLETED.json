@@ -1,0 +1,79 @@
+{
+    "id": "WH-1RP16146FW207233A-5JF52799649453315",
+    "event_version": "1.0",
+    "create_time": "2025-08-31T12:04:19.787Z",
+    "resource_type": "capture",
+    "resource_version": "2.0",
+    "event_type": "PAYMENT.CAPTURE.COMPLETED",
+    "summary": "Payment completed for $ 2.0 USD",
+    "resource": {
+        "payee": {
+            "email_address": "sb-apkn932850566@business.example.com",
+            "merchant_id": "LZ4ZJXMK7DXLU"
+        },
+        "amount": {
+            "value": "2.00",
+            "currency_code": "USD"
+        },
+        "seller_protection": {
+            "dispute_categories": [
+                "ITEM_NOT_RECEIVED",
+                "UNAUTHORIZED_TRANSACTION"
+            ],
+            "status": "ELIGIBLE"
+        },
+        "supplementary_data": {
+            "related_ids": {
+                "order_id": "82F42296E87081616"
+            }
+        },
+        "update_time": "2025-08-31T12:04:11Z",
+        "create_time": "2025-08-31T12:04:11Z",
+        "final_capture": true,
+        "seller_receivable_breakdown": {
+            "paypal_fee": {
+                "value": "0.56",
+                "currency_code": "USD"
+            },
+            "gross_amount": {
+                "value": "2.00",
+                "currency_code": "USD"
+            },
+            "net_amount": {
+                "value": "1.44",
+                "currency_code": "USD"
+            }
+        },
+        "links": [
+            {
+                "method": "GET",
+                "rel": "self",
+                "href": "https://api.sandbox.paypal.com/v2/payments/captures/1RT41355US0733344"
+            },
+            {
+                "method": "POST",
+                "rel": "refund",
+                "href": "https://api.sandbox.paypal.com/v2/payments/captures/1RT41355US0733344/refund"
+            },
+            {
+                "method": "GET",
+                "rel": "up",
+                "href": "https://api.sandbox.paypal.com/v2/checkout/orders/82F42296E87081616"
+            }
+        ],
+        "id": "1RT41355US0733344",
+        "status": "COMPLETED"
+    },
+    "links": [
+        {
+            "href": "https://api.sandbox.paypal.com/v1/notifications/webhooks-events/WH-1RP16146FW207233A-5JF52799649453315",
+            "rel": "self",
+            "method": "GET"
+        },
+        {
+            "href": "https://api.sandbox.paypal.com/v1/notifications/webhooks-events/WH-1RP16146FW207233A-5JF52799649453315/resend",
+            "rel": "resend",
+            "method": "POST"
+        }
+    ]
+}
