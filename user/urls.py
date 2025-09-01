@@ -11,8 +11,6 @@ from .views import (
     ListSavedService,
     RemoveSavedService,
     CreateCheckoutSession,
-    PaymentSuccess,
-    PaymentCancel
 )
 
 
@@ -30,6 +28,4 @@ urlpatterns = [
     path("saved/remove/<int:pk>/", RemoveSavedService.as_view(), name='remove-saved-service'),
     path("saved/list/", ListSavedService.as_view(), name='list-saved-service'),
     path("checkout/", CreateCheckoutSession.as_view(), name="checkout"),
-    path("payment/success/", PaymentSuccess.as_view(), name='payment-success'),
-    path("payment/cancel/", PaymentCancel.as_view(), name='payment-cancel'),
 ]

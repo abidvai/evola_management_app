@@ -29,6 +29,7 @@ INSTALLED_APPS = [
     'seller',
     'service',
     'order',
+    'payment',
     'webhook',
 ]
 

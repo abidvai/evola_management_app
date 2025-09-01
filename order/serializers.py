@@ -1,3 +1,4 @@
+import json
 import stripe
 
 from django.conf import settings
@@ -14,7 +15,7 @@ stripe.api_key = settings.STRIPE_SECRET_KEY
 
 
 class CheckoutSerializer(serializers.Serializer):
-    PAYMENT_CHOICES = ('Stripe', 'Paypal')
+    PAYMENT_CHOICES = ('Stripe', 'Paypal', "Klarna")
 
     service_id = serializers.IntegerField()
     additional_service_ids = serializers.ListField(child=serializers.IntegerField())
@@ -48,6 +49,23 @@ class CheckoutSerializer(serializers.Serializer):
     
     def stripe_checkout(self, **kwargs):
         request = self.context.get("request")
+        
+        if not request:
+            raise serializers.ValidationError({"message": "You must pass Request as context"})
+        
+        user = request.user
+        method = self.validated_data['payment_method_type']
+        payment_method_types = ['card'] if method == "Stripe" else ['klarna']
+
+        metadata = {
+            "user_id": user.id,
+            "additional_service_ids": json.dumps(self.validated_data['additional_service_ids']),
+            "service_id": self.service.id,
+            "event_time": self.validated_data['event_time'],
+            "event_date": self.validated_data['event_date'],
+            "event_location": self.validated_data['event_location'],
+            "payment_method_type": method
+        }
         line_items = [
             {
             'price_data': {
@@ -74,18 +92,16 @@ class CheckoutSerializer(serializers.Serializer):
                 'quantity': 1,
                 }
             )
-
+        
         session = stripe.checkout.Session.create(
-                line_items=line_items,
-                mode='payment',
-                success_url=settings.STRIPE_SUCCESS_URL,
-                cancel_url=settings.STRIPE_CANCEL_URL,
-                customer_email=request.user.email_address,
-                metadata={
-                    'user_id': request.user.id,
-                    "service_id": self.service.id
-                }
-            )
+            payment_method_types=payment_method_types,
+            line_items=line_items,
+            mode='payment',
+            success_url=settings.STRIPE_SUCCESS_URL + f"?session_id={{CHECKOUT_SESSION_ID}}",
+            cancel_url=settings.STRIPE_CANCEL_URL + f"?session_id={{CHECKOUT_SESSION_ID}}",
+            customer_email=request.user.email_address,
+            metadata=metadata
+        )
         
         return session['url']
     
@@ -149,7 +165,7 @@ class CheckoutSerializer(serializers.Serializer):
     def save(self, **kwargs):
         payment_method_type = self.validated_data['payment_method_type']
         
-        if payment_method_type == "Stripe":
+        if payment_method_type == "Stripe" or "Klarna":
             return {"checkout_url": self.stripe_checkout(**kwargs)}
         
         elif payment_method_type == "Paypal":

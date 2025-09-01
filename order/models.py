@@ -56,6 +56,7 @@ class Payment(Timestamp):
     PAYMENT_METHODS = (
         ("Stripe", "Stripe"),
         ("Paypal", "Paypal"),
+        ("Klarna", "Klarna")
     )
     order = models.OneToOneField(Order, related_name='payment', on_delete=models.CASCADE)
     method = models.CharField(max_length=20, choices=PAYMENT_METHODS)
