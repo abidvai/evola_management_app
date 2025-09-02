@@ -165,11 +165,30 @@ class CheckoutSerializer(serializers.Serializer):
     def save(self, **kwargs):
         payment_method_type = self.validated_data['payment_method_type']
         
-        if payment_method_type == "Stripe" or "Klarna":
+        if payment_method_type == "Stripe" or payment_method_type == "Klarna":
             return {"checkout_url": self.stripe_checkout(**kwargs)}
         
         elif payment_method_type == "Paypal":
             return {"checkout_url": self.paypal_checkout(**kwargs)}
+
+
+class OrderedServiceSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = OrderedService
+        fields = (
+            "service",
+            "price",
+        )
+
+
+class OrderedAdditionalSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = OrderedAdditional
+        fields = (
+            "id",
+            "additional",
+            "price"
+        )
 
 
 class OrderSerializer(serializers.ModelSerializer):
@@ -189,4 +208,15 @@ class OrderSerializer(serializers.ModelSerializer):
             "status",
             "ordered",
         )
+
+    def to_representation(self, instance):
+        response = super().to_representation(instance)
+        service = instance.service.service
+        seller = instance.seller
+        additionals = [ {"title": a.additional.title, "price": a.additional.price} for a in instance.additionals.all()]
+        response['service'] = {"title": service.title, "category": service.category.title, "cover_photo": service.get_cover_photo()}
+        response['seller'] = {"full_name": seller.full_name, "photo": seller.get_photo()}
+        response['additionals'] = additionals
+        response['payment_method'] = instance.payment.method
+        return response
     

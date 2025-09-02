@@ -1,3 +1,4 @@
+from decimal import Decimal
 from django.conf import settings
 from django.dispatch import receiver
 from django.core.mail import send_mail
@@ -6,6 +7,7 @@ from django.contrib.auth import get_user_model
 
 from .utils import generate_otp
 
+from seller.models import Ledger
 from .models import AccountVerificationOtp
 
 User = get_user_model()
@@ -28,3 +30,5 @@ def send_otp(instance, created, *args, **kwargs):
                 recipient_list=[instance.email_address],
                 fail_silently=True
             )
+        if instance.role == "Seller":
+            Ledger.objects.create(user=instance, balance=Decimal(0.00))

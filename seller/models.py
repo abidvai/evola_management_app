@@ -28,3 +28,11 @@ class Certification(Timestamp):
 
     def __str__(self):
         return self.work.user.full_name
+    
+
+class Ledger(models.Model):
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, related_name='ledger', on_delete=models.CASCADE)
+    balance = models.DecimalField(max_digits=12, decimal_places=2)
+
+    def __str__(self):
+        return f"{self.user.full_name} - {self.balance}"

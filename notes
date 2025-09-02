@@ -3,9 +3,20 @@ Customer
     -> Home
     -> Messages
     -> Services
-    -> Orders
-    -> Setting Profile
+        -> List Services (done)
+        -> Service Details (done)
+        -> Save Service (done)
+        -> Remove Service (done)
+        -> Checkout (done)
 
+    -> Orders
+        -> Order List (done)
+    
+    -> Setting Profile
+        -> Retrieve (done)
+        -> Update (done)
+        -> Delete (done)
+        -> Payment History (done)
 Seller
     -> Authentication (done)
     -> Home

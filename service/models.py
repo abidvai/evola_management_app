@@ -14,7 +14,7 @@ class Service(Timestamp):
     location = models.CharField(max_length=250)
     time_from = models.TimeField()
     time_to = models.TimeField()
-    cover_photo = models.ImageField(upload_to="servic_covers")
+    cover_photo = models.ImageField(upload_to="service_covers")
     overview_video = models.FileField(null=True, blank=True, upload_to="service_video")
     price = models.DecimalField(max_digits=12, decimal_places=2)
     publish = models.BooleanField(default=True)
@@ -33,6 +33,9 @@ class Service(Timestamp):
         if self.overview_video:
             url = settings.DOMAIN + self.overview_video.url
         return url
+    
+    def get_cover_photo(self):
+        return settings.DOMAIN + self.cover_photo.url
     
     @property
     def average_rating(self):

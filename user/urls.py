@@ -29,5 +29,5 @@ urlpatterns = [
     path("saved/remove/<int:pk>", RemoveSavedService.as_view(), name='remove-saved-service'),
     path("saved/list", ListSavedService.as_view(), name='list-saved-service'),
     path("checkout", CreateCheckoutSession.as_view(), name="checkout"),
-    path("orders", ListOrder.as_view(), name="list-orders"),
+    path("order/history", ListOrder.as_view(), name="list-orders"),
 ]

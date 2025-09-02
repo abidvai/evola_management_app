@@ -2,6 +2,7 @@ import json
 import stripe
 from decimal import Decimal
 
+from django.db.models import F
 from django.views import generic
 from django.conf import settings
 from django.http import JsonResponse
@@ -11,6 +12,7 @@ from django.views.decorators.csrf import csrf_exempt
 
 from core.paypal import PaypalClient
 
+from seller.models import Ledger
 from service.models import Service, Additional
 from order.models import Order, Payment, OrderedService, OrderedAdditional
 
@@ -100,6 +102,7 @@ class StripeWebhook(generic.View):
             stripe_payment_intent=session_data['payment_intent'],
             success_data=session_data
         )
+        Ledger.objects.filter(user__id=order.seller.id).update(balance=F("balance") + order.amount)
         
     def post(self, *args, **kwargs):
         payload = self.request.body

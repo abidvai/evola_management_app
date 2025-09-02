@@ -1,5 +1,6 @@
 import stripe
 
+from django.db.models import F
 from django.views import generic
 from django.conf import settings
 from django.http import JsonResponse
@@ -10,6 +11,7 @@ from rest_framework.response import Response
 
 from core.paypal import PaypalClient
 
+from seller.models import Ledger
 from order.models import Order, Payment
 
 
@@ -165,6 +167,7 @@ class ConfirmPaypalOrder(APIView):
                 paypal_capture_id=capture_id,
                 success_data=response
             )
+            Ledger.objects.filter(user__id=order.seller.id).update(balance=F("balance") + order.amount)
             return Response({"message": "Payment is successful", "success": True}, status=status.HTTP_201_CREATED)
             
         except Order.DoesNotExist:

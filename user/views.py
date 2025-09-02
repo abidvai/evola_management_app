@@ -8,12 +8,12 @@ from rest_framework import permissions
 from rest_framework.views import APIView
 from rest_framework.response import Response
 
-from core.paypal import PaypalClient
+from core.paginations import StandardResultsSetPagination
 
 from service.models import Saved, Service
 from service.serializers import SavedServiceSerializer
 
-from order.models import Order, Payment
+from order.models import Order
 from order.serializers import CheckoutSerializer, OrderSerializer
 
 from .permissions import AccountOwner
@@ -132,6 +132,7 @@ class CreateCheckoutSession(APIView):
 class ListOrder(generics.ListAPIView):
     permission_classes = [permissions.IsAuthenticated, ]
     serializer_class = OrderSerializer
+    pagination_class = StandardResultsSetPagination
 
     def get_queryset(self):
         return Order.objects.filter(user=self.request.user)
