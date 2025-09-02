@@ -1,6 +1,3 @@
-from django.views import generic
-from django.conf import settings
-from django.http import JsonResponse
 from django.shortcuts import get_object_or_404
 from django.contrib.auth import get_user_model
 
@@ -17,13 +14,14 @@ from service.models import Saved, Service
 from service.serializers import SavedServiceSerializer
 
 from order.models import Order, Payment
-from order.serializers import CheckoutSerializer
+from order.serializers import CheckoutSerializer, OrderSerializer
 
 from .permissions import AccountOwner
 from .serializers import (
     UserSerializer,
 )
 
+# Account
 class UpdateUser(generics.UpdateAPIView):
     permission_classes = [AccountOwner, ]
     serializer_class = UserSerializer
@@ -92,6 +90,7 @@ class Delete(APIView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
+# Service
 class SaveService(APIView):
     permission_classes = [permissions.IsAuthenticated, ]
 
@@ -119,6 +118,7 @@ class RemoveSavedService(generics.DestroyAPIView):
         return Saved.objects.filter(user=self.request.user)
 
 
+# Order
 class CreateCheckoutSession(APIView):
     permission_classes = [permissions.IsAuthenticated, ]
 
@@ -127,4 +127,11 @@ class CreateCheckoutSession(APIView):
         serializer.is_valid(raise_exception=True)
         response = serializer.save()
         return Response(response, status=status.HTTP_201_CREATED)
+    
 
+class ListOrder(generics.ListAPIView):
+    permission_classes = [permissions.IsAuthenticated, ]
+    serializer_class = OrderSerializer
+
+    def get_queryset(self):
+        return Order.objects.filter(user=self.request.user)

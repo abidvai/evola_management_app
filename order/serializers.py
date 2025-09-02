@@ -170,3 +170,23 @@ class CheckoutSerializer(serializers.Serializer):
         
         elif payment_method_type == "Paypal":
             return {"checkout_url": self.paypal_checkout(**kwargs)}
+
+
+class OrderSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Order
+        fields = (
+            "id",
+            # "order_id",
+            "service",
+            "seller",
+            "user",
+            "additionals",
+            "event_time",
+            "event_date",
+            "location",
+            "amount",
+            "status",
+            "ordered",
+        )
+    

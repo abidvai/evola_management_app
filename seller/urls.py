@@ -7,6 +7,6 @@ from .views import (
 
 
 urlpatterns = [
-    path("occupation/create/", CreateOccupation.as_view(), name='create-occupation'),
-    path("work/create/", CreateWorkDetail.as_view(), name='create-work-detail'),
+    path("occupation/create", CreateOccupation.as_view(), name='create-occupation'),
+    path("work/create", CreateWorkDetail.as_view(), name='create-work-detail'),
 ]

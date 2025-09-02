@@ -230,3 +230,5 @@ DOMAIN = os.environ.get("DOMAIN", "http://localhost:8000")
 GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID", "google_client_id")
 GOOGLE_CLIENT_SECRET = os.environ.get("GOOGLE_CLIENT_SECRET", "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")
 
+APPEND_SLASH = False
+
