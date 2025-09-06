@@ -48,19 +48,30 @@ class BaseOtpSerializer(serializers.Serializer):
 
 
 class UserSerializer(serializers.ModelSerializer):
+    ROLES = ("Buyer", "Seller")
     password = serializers.CharField(write_only=True)
-    password2 = serializers.CharField(write_only=True)
+    confirm_password = serializers.CharField(write_only=True)
     user_id = serializers.IntegerField(source='id', read_only=True)
-    role = serializers.CharField(required=True)
+    role = serializers.ChoiceField(choices=ROLES)
+    email_address = serializers.EmailField(
+        required=True,
+        validators=[]
+    )
 
     class Meta:
         model = User
         fields = (
-            "id", "user_id", "full_name", "email_address", "password", "password2", "photo", "cover_photo",
+            "id", "user_id", "full_name", "email_address", "password", "confirm_password", "photo", "cover_photo",
             "is_active", "is_individual", "role", "team_size", "created_at",
         )
 
-    def validate_password2(self, value):
+    def validate_email_address(self, value):
+        existing_user = User.objects.filter(email_address=value).first()
+        if existing_user and existing_user.is_active:
+            raise serializers.ValidationError("A verified user with this email already exists.")
+        return value
+
+    def validate_confirm_password(self, value):
         password = self.initial_data.get("password")
 
         if password and value and password != value:
@@ -69,17 +80,33 @@ class UserSerializer(serializers.ModelSerializer):
         return value
 
     def create(self, validated_data):
-        validated_data.pop("password2")
-        user = User.objects.create(
-            is_active=False,
-            **validated_data
-        )
+        validated_data.pop("confirm_password")
+
+        email = validated_data.get("email_address")
+        existing_user = User.objects.filter(email_address=email).first()
+
+        if existing_user:
+            if existing_user.is_active:
+                raise serializers.ValidationError({"message": "A verified user with this email already exists."})
+
+            # Update user and send new OTP manually
+            for attr, value in validated_data.items():
+                setattr(existing_user, attr, value)
+            existing_user.set_password(validated_data['password'])
+            existing_user.save()
+
+            # Send OTP manually (since signal won't fire)
+            self.send_otp_manually(existing_user)
+            return existing_user
+
+        # If user doesn't exist, create normally (signal will send OTP)
+        user = User.objects.create(is_active=False, **validated_data)
         user.set_password(validated_data['password'])
         user.save()
         return user
 
     def update(self, instance, validated_data):
-        self.validated_data.pop("password2", None)
+        self.validated_data.pop("confirm_password", None)
         password = self.validated_data.pop("password", None)
 
         for attr, value in self.validated_data.items():
@@ -90,6 +117,19 @@ class UserSerializer(serializers.ModelSerializer):
 
         instance.save()
         return instance
+    
+    def send_otp_manually(self, user):
+        otp, _ = AccountVerificationOtp.objects.update_or_create(
+            user=user,
+            defaults={'code': generate_otp()},
+        )
+        send_mail(
+            subject="Account Verification",
+            message=otp.code,
+            from_email=settings.DEFAULT_FROM_EMAIL,
+            recipient_list=[user.email_address],
+            fail_silently=True,
+        )
 
 
 class AuthTokenSerializer(TokenObtainPairSerializer):
@@ -99,7 +139,10 @@ class AuthTokenSerializer(TokenObtainPairSerializer):
 
     # Override validate to return extra data in payload
     def validate(self, attrs):
-        data = super().validate(attrs)
+        try:
+            data = super().validate(attrs)
+        except AuthenticationFailed:
+            raise AuthenticationFailed(_("Invalid email or password. Please try again."))
         refresh = self.get_token(self.user)
         access_token = refresh.access_token
 
@@ -110,7 +153,7 @@ class AuthTokenSerializer(TokenObtainPairSerializer):
             "access_token": str(access_token),
             "refresh_token": str(refresh),
             "access_token_valid_till": exp_millis,
-            "user_id": str(self.user.id),
+            "user_id": self.user.id,
             "role": self.user.role,
         }
 
@@ -171,9 +214,10 @@ class ForgotPasswordSerializer(BaseOtpSerializer):
 
     def validate(self, attrs):
         email_address = attrs.get("email_address")
-
         try:
             user = User.objects.get(email_address=email_address)
+            if not user.is_active:
+                raise serializers.ValidationError({"message": "No active user found with the following email_address"})
         except User.DoesNotExist:
             raise serializers.ValidationError({"message": "No user exists with the provided email address"})
 
@@ -277,18 +321,18 @@ class ResendVerificationCodeSerializer(BaseOtpSerializer):
 
 class VerifyOptSerializerWithUserId(serializers.Serializer):
     user_id = serializers.IntegerField()
-    code = serializers.CharField()
+    verification_code = serializers.CharField()
 
     def validate(self, attrs):
         user_id = attrs.get("user_id")
-        code = attrs.get("code")
+        code = attrs.get("verification_code")
 
         try:
             user = User.objects.get(id=user_id)
             if user.is_active:
                 raise serializers.ValidationError({"message": "User is already verified"})
         except User.DoesNotExist:
-            raise serializers.ValidationError({"message": "No user exists with the provided email address"})
+            raise serializers.ValidationError({"message": "No user exists with the provided user id"})
 
         try:
             otp = user.otp
@@ -297,8 +341,7 @@ class VerifyOptSerializerWithUserId(serializers.Serializer):
             raise serializers.ValidationError({"message": "No such otp found"})
 
         now = timezone.now()
-        expiry_seconds = getattr(settings, 'OTP_EXPIRY_SECONDS', 60 * 15)
-        expiry_time = otp.created_at + timedelta(seconds=expiry_seconds)
+        expiry_time = otp.expired_at
 
         if now > expiry_time:
             raise serializers.ValidationError({"message": "Otp expired. Try again"})
