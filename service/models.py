@@ -81,7 +81,6 @@ class Benefit(Timestamp):
 class Review(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, related_name='reviews', on_delete=models.CASCADE)
     service = models.ForeignKey(Service, related_name='reviews', on_delete=models.CASCADE)
-    location = models.CharField(max_length=250)
     text = models.TextField()
     rating = models.IntegerField()
 

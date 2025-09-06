@@ -119,7 +119,6 @@ class ReviewSerializer(serializers.ModelSerializer):
         fields = (
             "user",
             "service",
-            "location",
             "text",
             "rating",
         )
