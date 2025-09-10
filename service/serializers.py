@@ -1,3 +1,9 @@
+import os
+
+from PIL import Image
+
+from django.db import transaction
+
 from rest_framework import serializers
 
 from .models import (
@@ -23,10 +29,15 @@ class GallerySerializer(serializers.ModelSerializer):
             raise serializers.ValidationError({"message": f"Image size must be less than or equal to {max_size_mb}"})
 
         return value
+    
+    def to_representation(self, instance):
+        response = super().to_representation(instance)
+        response['image'] = instance.get_image()
+        return response
 
 
 class ServiceSerializer(serializers.ModelSerializer):
-    gallery_photos = serializers.ListField(child=serializers.ImageField(), allow_null=False, write_only=True)
+    portfolio_photos = serializers.ListField(child=serializers.ImageField(), allow_null=False, write_only=True)
 
     class Meta:
         model = Service
@@ -37,21 +48,23 @@ class ServiceSerializer(serializers.ModelSerializer):
             "title",
             "description",
             "location",
+            "place_id",
+            "latitude",
+            "longitude",
             "time_from",
             "time_to",
             "cover_photo",
             "overview_video",
             "price",
-            "publish",
-            "gallery_photos",
+            "portfolio_photos",
             "created_at",
             "updated_at",
         )
         read_only_fields = ("id", "seller", )
 
-    def validate_gallery_photos(self, value):
-        max_size_mb = 5
-        max_size_bytes = max_size_mb * 1024 * 1024  # 5 MB in bytes
+    def validate_portfolio_photos(self, value):
+        max_size_mb = 10
+        max_size_bytes = max_size_mb * 1024 * 1024  # 10 MB in bytes
 
         if not value and not isinstance(value, list):
             raise serializers.ValidationError({"gallery_photos": "Please upload at least one gallery photo"})
@@ -66,13 +79,13 @@ class ServiceSerializer(serializers.ModelSerializer):
         return value
     
     def create(self, validated_data):
-        gallery_photos = validated_data.pop("gallery_photos")
+        portfolio_photos = validated_data.pop("portfolio_photos")
         request = self.context.get("request")
         user = request.user
         validated_data['seller'] = user
         service = super().create(validated_data)
         
-        for photo in gallery_photos:
+        for photo in portfolio_photos:
             Gallery.objects.create(service=service, image=photo)
 
         return service
@@ -84,7 +97,7 @@ class ServiceSerializer(serializers.ModelSerializer):
         response['seller'] = {"full_name": seller.full_name}
         response['category'] = {"title": category.title, "slug": category.slug}
         response['overview_video'] = instance.video_url
-        response['gallery_photos'] = GallerySerializer(instance.gallery.all(), many=True).data
+        response['portfolio_photos'] = GallerySerializer(instance.gallery.all(), many=True).data
         response['average_rating'] = instance.average_rating
         return response
         
@@ -100,6 +113,11 @@ class AdditionalSerializer(serializers.ModelSerializer):
             "image",
             "price",
         )
+
+    def to_representation(self, instance):
+        response = super().to_representation(instance)
+        response['image'] = instance.get_image()
+        return response
 
 
 class BenefitSerializer(serializers.ModelSerializer):
@@ -146,3 +164,139 @@ class SavedServiceSerializer(serializers.ModelSerializer):
         response['service'] = {"title": service.title, "price": service.price, "seller": service.seller.full_name}
         response['average_rating'] = instance.service.average_rating
         return response
+
+
+class CreateGallerySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Gallery
+        fields = ("id", "image", )
+
+    def to_representation(self, instance):
+        response = super().to_representation(instance)
+        response['image'] = instance.get_image()
+        return response
+        
+
+class CreateAdditionalSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Additional
+        fields = (
+            "id",
+            "title",
+            "description",
+            "image",
+            "price",
+        )
+
+
+class CreateBenefitSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Benefit
+        fields = (
+            "id",
+            "title",
+            "description",
+        )
+
+
+class CreateServiceSerializer(serializers.ModelSerializer):
+    portfolio_photos = serializers.ListField(
+        child=serializers.FileField(),
+        required=True,
+        write_only=True
+    )
+    additionals = serializers.ListField(
+        child=serializers.DictField(),
+        required=False,
+        write_only=True
+    )
+    benefits = serializers.ListField(
+        child=serializers.DictField(),
+        required=False,
+        write_only=True
+    )
+
+    class Meta:
+        model = Service
+        fields = (
+            "id",
+            "seller",
+            "category",
+            "title",
+            "description",
+            "location",
+            "place_id",
+            "latitude",
+            "longitude",
+            "time_from",
+            "time_to",
+            "cover_photo",
+            "overview_video",
+            "price",
+            "portfolio_photos",
+            "additionals",
+            "benefits",
+            "created_at",
+            "updated_at",
+        )
+        read_only_fields = ("id", "seller", )
+
+    def validate_portfolio_photos(self, value):
+        allowed_extensions = ['.jpg', '.jpeg', '.png', '.webp']
+
+        for file in value:
+            ext = os.path.splitext(file.name)[1].lower()
+            
+            if ext not in allowed_extensions:
+                raise serializers.ValidationError("Only JPG, PNG, and WEBP images are allowed.")
+
+            try:
+                file.seek(0)
+                Image.open(file).verify()
+                file.seek(0)
+            except Exception:
+                raise serializers.ValidationError("Please choose only image files for portfolio photos")
+        return value
+
+    def create(self, validated_data):
+        context = self.context
+        request = context.get("request")
+        user = request.user
+
+        portfolio_photos = validated_data.pop("portfolio_photos", [])
+        additionals = validated_data.pop("additionals", [])
+        benefits = validated_data.pop("benefits", [])
+
+        with transaction.atomic():
+            try:
+                service = Service.objects.create(
+                    seller=user,
+                    **validated_data
+                )
+            except Exception as e:
+                print(str(e))
+
+            for data in portfolio_photos:
+                serializer = CreateGallerySerializer(data={"image": data})
+                serializer.is_valid(raise_exception=True)
+                Gallery.objects.create(service=service, image=data)
+
+            for data in additionals:
+                additional_serializer = CreateAdditionalSerializer(data=data)
+                additional_serializer.is_valid(raise_exception=True)
+                Additional.objects.create(service=service, **data)
+
+            for data in benefits:
+                benefit_serializer = CreateBenefitSerializer(data=data)
+                benefit_serializer.is_valid(raise_exception=True)
+                Benefit.objects.create(service=service, **data)
+
+        return service
+    
+    def to_representation(self, instance):
+        response = super().to_representation(instance)
+        response["portfolio_photos"] = GallerySerializer(instance.gallery.all(), many=True).data
+        response["additionals"] = AdditionalSerializer(instance.additionals.all(), many=True).data
+        response["benefits"] = BenefitSerializer(instance.benefits.all(), many=True).data
+        return response
+

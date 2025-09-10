@@ -155,6 +155,7 @@ class AuthTokenSerializer(TokenObtainPairSerializer):
             "access_token_valid_till": exp_millis,
             "user_id": self.user.id,
             "role": self.user.role,
+            "profile_is_complete": self.user.profile_is_complete
         }
 
 

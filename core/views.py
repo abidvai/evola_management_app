@@ -31,7 +31,7 @@ class ListCategory(generics.ListAPIView):
 class ListService(generics.ListAPIView):
     permission_classes = [permissions.AllowAny, ]
     serializer_class = ServiceSerializer
-    queryset = Service.objects.all()
+    queryset = Service.objects.order_by("-id")
     filter_backends = [DjangoFilterBackend, ]
     filterset_class  = ServiceFilter
     pagination_class = LargeResultsSetPagination

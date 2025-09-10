@@ -12,14 +12,14 @@ class Service(Timestamp):
     title = models.CharField(max_length=250)
     description = models.TextField()
     location = models.CharField(max_length=250)
+    place_id = models.CharField(max_length=50)
+    latitude = models.FloatField()
+    longitude = models.FloatField()
     time_from = models.TimeField()
     time_to = models.TimeField()
     cover_photo = models.ImageField(upload_to="service_covers")
     overview_video = models.FileField(null=True, blank=True, upload_to="service_video")
     price = models.DecimalField(max_digits=12, decimal_places=2)
-    publish = models.BooleanField(default=True)
-    objects = ServiceManager()
-    all_services = models.Manager()
 
     class Meta:
         ordering = ['-created_at']
@@ -50,6 +50,10 @@ class Gallery(models.Model):
 
     def __str__(self):
         return self.image.url
+    
+    def get_image(self):
+        url = settings.DOMAIN + self.image.url
+        return url
 
 
 class Additional(Timestamp):
@@ -64,6 +68,9 @@ class Additional(Timestamp):
 
     def __str__(self):
         return self.title
+    
+    def get_image(self):
+        return settings.DOMAIN + self.image.url
     
 
 class Benefit(Timestamp):

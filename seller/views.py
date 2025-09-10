@@ -1,7 +1,10 @@
+from django.contrib.auth import get_user_model
+
 from rest_framework import status
 from rest_framework import parsers
 from rest_framework import generics
 from rest_framework import permissions
+from rest_framework.views import APIView
 from rest_framework.response import Response
 
 from user.permissions import IsSeller
@@ -14,6 +17,7 @@ from .models import (
 from .serilalizers import (
     OccupationSerializer,
     WorkDetailSerializer,
+    CompleteProfileSerializer
 )
 
 
@@ -44,4 +48,15 @@ class CreateWorkDetail(generics.CreateAPIView):
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 
 
+class CompleteProfile(APIView):
+    permission_classes = [IsSeller, ]
+    parser_classes = [parsers.MultiPartParser, parsers.FormParser, parsers.JSONParser]
 
+    def post(self, *args, **kwargs):
+        serializer = CompleteProfileSerializer(data=self.request.data, context={"request": self.request})
+        serializer.is_valid(raise_exception=True)
+        response = serializer.save()
+        user = get_user_model().objects.get(id=self.request.user.id)
+        user.profile_is_complete = True
+        user.save()
+        return Response(response, status=status.HTTP_201_CREATED)

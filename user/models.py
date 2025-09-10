@@ -40,10 +40,11 @@ class Other(models.Model):
         ("Seller", "Seller"),
         ("Admin", "Admin")
     )
-    cover_photo = models.ImageField(null=True, blank=True, upload_to="user_covers", height_field="Only for seller")
+    cover_photo = models.ImageField(null=True, blank=True, upload_to="user_covers", help_text="Only for seller")
     role = models.CharField(max_length=15, choices=list(ROLES), default="Buyer")
     is_individual = models.BooleanField(default=True, help_text="Only for seller")
     team_size = models.CharField(max_length=10, help_text="Only for seller", null=True, blank=True)
+    profile_is_complete = models.BooleanField(default=False)
 
     class Meta:
         abstract = True

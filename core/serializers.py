@@ -24,3 +24,4 @@ class SubscriberSerializer(serializers.ModelSerializer):
     class Meta:
         model = Subscriber
         fields = ("email_address", "created_at", )
+

@@ -6,11 +6,12 @@ from .views import (
     CreateBenefit,
     ListService,
     ListServiceAdditional,
-    ListServiceBenefit
+    ListServiceBenefit,
+    CreateServiceAndItsRelatedInformation
 )
 
 urlpatterns = [
-    path("create", CreateService.as_view(), name="create-service"),
+    path("create", CreateServiceAndItsRelatedInformation.as_view(), name="create-service"),
     path("list", ListService.as_view(), name="list-service"),
     path("additional/create", CreateAddtional.as_view(), name='create-additional'),
     path("additional/list/<int:service_id>", ListServiceAdditional.as_view(), name='list-additional'),

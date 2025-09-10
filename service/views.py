@@ -1,6 +1,9 @@
+from rest_framework import status
 from rest_framework import parsers
 from rest_framework import generics
 from rest_framework import permissions
+from rest_framework.views import APIView
+from rest_framework.response import Response
 
 from user.permissions import IsSeller
 from .permissions import IsServiceOwner
@@ -16,7 +19,8 @@ from .serializers import (
     ServiceSerializer,
     GallerySerializer,
     AdditionalSerializer,
-    BenefitSerializer
+    BenefitSerializer,
+    CreateServiceSerializer
 )
 
 
@@ -27,6 +31,17 @@ class CreateService(generics.CreateAPIView):
     parser_classes = [parsers.MultiPartParser, parsers.FormParser, ]
     serializer_class = ServiceSerializer
     queryset = Service.objects.all()
+
+
+class CreateServiceAndItsRelatedInformation(APIView):
+    permission_classes = [IsSeller, ]
+    parser_classes = [parsers.MultiPartParser, parsers.FormParser, ]
+
+    def post(self, *args, **kwargs):
+        serializer = CreateServiceSerializer(data=self.request.data, context={"request": self.request})
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
 
 
 class ListService(generics.ListAPIView):
