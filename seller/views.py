@@ -9,6 +9,8 @@ from rest_framework.response import Response
 
 from user.permissions import IsSeller
 
+from order.models import Order
+
 from .models import (
     Occupation,
     WorkDetail,
@@ -17,7 +19,8 @@ from .models import (
 from .serilalizers import (
     OccupationSerializer,
     WorkDetailSerializer,
-    CompleteProfileSerializer
+    CompleteProfileSerializer,
+    ReceivedOrderSerializer
 )
 
 
@@ -60,3 +63,11 @@ class CompleteProfile(APIView):
         user.profile_is_complete = True
         user.save()
         return Response(response, status=status.HTTP_201_CREATED)
+    
+
+class ListOrder(generics.ListAPIView):
+    permission_classes = [IsSeller, ]
+    serializer_class = ReceivedOrderSerializer
+
+    def get_queryset(self):
+        return Order.objects.filter(seller=self.request.user)

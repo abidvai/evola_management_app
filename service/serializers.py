@@ -99,6 +99,7 @@ class ServiceSerializer(serializers.ModelSerializer):
         response['overview_video'] = instance.video_url
         response['portfolio_photos'] = GallerySerializer(instance.gallery.all(), many=True).data
         response['average_rating'] = instance.average_rating
+        response['cover_photo'] = instance.get_cover_photo()
         return response
         
 

@@ -1,20 +1,17 @@
 import json
 import stripe
-from decimal import Decimal
 
 from django.db.models import F
 from django.views import generic
 from django.conf import settings
 from django.http import JsonResponse
-from django.contrib.auth import get_user_model
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_exempt
 
 from core.paypal import PaypalClient
 
 from seller.models import Ledger
-from service.models import Service, Additional
-from order.models import Order, Payment, OrderedService, OrderedAdditional
+from order.models import Order, Payment
 
 
 stripe.api_key = settings.STRIPE_SECRET_KEY
@@ -68,39 +65,24 @@ class PaypalWebhook(generic.View):
 
 @method_decorator(csrf_exempt, name='dispatch')
 class StripeWebhook(generic.View):
-
     def handle_one_time_payment(self, session_data):
         metadata = session_data['metadata']
-        user = get_user_model().objects.get(id=int(metadata['user_id']))
-        amount = Decimal(str(session_data['amount_total'] / 100))
-        additional_service_ids = json.loads(metadata['additional_service_ids'])
-        service = Service.objects.get(id=metadata['service_id'])
-        ordered_service = OrderedService.objects.create(service=service, price=service.price)
-        addtional_services = Additional.objects.filter(id__in=additional_service_ids)
-        ordered_additionals = []
+        order_id = metadata['order_id']
+        order = Order.objects.get(id=order_id)
 
-        for package in addtional_services:
-            ordered_additionals.append(OrderedAdditional.objects.create(additional=package, price=package.price))
-        
-        order = Order.objects.create(
-            service=ordered_service,
-            seller=service.seller,
-            user=user,
-            event_time=metadata['event_time'],
-            event_date=metadata['event_date'],
-            location=metadata['event_location'],
-            amount=amount,
-            status="Pending",
-            ordered=True
-        )
-        order.additionals.set(ordered_additionals)
+        order.status = "Active"
+        order.paid = True
+        order.ordered = True
+        order.save()
 
-        Payment.objects.get_or_create(
+        Payment.objects.update_or_create(
             order=order,
             method=metadata['payment_method_type'],
-            stripe_session_id=session_data['id'],
-            stripe_payment_intent=session_data['payment_intent'],
-            success_data=session_data
+            defaults={
+                "stripe_session_id": session_data['id'],
+                "stripe_payment_intent": session_data['payment_intent'],
+                "success_data": session_data
+            }
         )
         Ledger.objects.filter(user__id=order.seller.id).update(balance=F("balance") + order.amount)
         

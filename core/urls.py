@@ -6,7 +6,8 @@ from .views import (
     ListCategory,
     ListService,
     RetreiveService,
-    SubsribeToSite
+    SubsribeToSite,
+    ListCategoryWiseService
 )
 
 
@@ -15,6 +16,7 @@ urlpatterns = [
    path("service/list", ListService.as_view(), name='list-service'),
    path("service/details/<int:pk>", RetreiveService.as_view(), name='retreive-service'),
    path("subscribe", SubsribeToSite.as_view(), name="subscribe-to-site"),
+   path("category/wise/service/", ListCategoryWiseService.as_view(), name='category-wise-service'),
 ]
 
 urlpatterns += [

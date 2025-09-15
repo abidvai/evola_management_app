@@ -14,7 +14,7 @@ from service.models import Saved, Service
 from service.serializers import SavedServiceSerializer
 
 from order.models import Order
-from order.serializers import CheckoutSerializer, OrderSerializer
+from order.serializers import CheckoutSerializer, OrderSerializer, BookingSerializer
 
 from .permissions import AccountOwner
 from .serializers import (
@@ -119,6 +119,16 @@ class RemoveSavedService(generics.DestroyAPIView):
 
 
 # Order
+class BookService(APIView):
+    permission_classes = [permissions.IsAuthenticated, ]
+
+    def post(self, *args, **kwargs):
+        serializer = BookingSerializer(data=self.request.data, context={"request": self.request})
+        serializer.is_valid(raise_exception=True)
+        response = serializer.save()
+        return Response(response, status=status.HTTP_201_CREATED)
+    
+    
 class CreateCheckoutSession(APIView):
     permission_classes = [permissions.IsAuthenticated, ]
 
@@ -132,7 +142,7 @@ class CreateCheckoutSession(APIView):
 class ListOrder(generics.ListAPIView):
     permission_classes = [permissions.IsAuthenticated, ]
     serializer_class = OrderSerializer
-    pagination_class = StandardResultsSetPagination
+    # pagination_class = StandardResultsSetPagination
 
     def get_queryset(self):
         return Order.objects.filter(user=self.request.user)

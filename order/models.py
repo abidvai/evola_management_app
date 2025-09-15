@@ -25,6 +25,7 @@ class Order(Timestamp):
     ORDER_STATUS = (
         ("Active", "Active"),
         ("Pending", "Pending"),
+        ("Accepted", "Accepted"),
         ("Completed", "Completed"),
         ("Cancelled", "Cancelled"),
         ("In Progress", "In Progress")
@@ -46,6 +47,7 @@ class Order(Timestamp):
     location = models.CharField(max_length=250)
     amount = models.DecimalField(max_digits=12, decimal_places=2)
     status = models.CharField(max_length=20, choices=ORDER_STATUS)
+    paid = models.BooleanField(default=False)
     ordered = models.BooleanField(default=False)
 
     def __str__(self):

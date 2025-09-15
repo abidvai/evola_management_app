@@ -8,7 +8,6 @@ class OrderAdmin(admin.ModelAdmin):
     model = Order
     list_display = [
         "__str__",
-        "user",
         "seller",
         "location",
         "event_time",
@@ -17,7 +16,12 @@ class OrderAdmin(admin.ModelAdmin):
     ]
 
 
+class PaymentAdmin(admin.ModelAdmin):
+    list_display = ["__str__", "method"]
+
+
 admin.site.register(OrderedService)
 admin.site.register(OrderedAdditional)
 admin.site.register(Order, OrderAdmin)
-admin.site.register(Payment)
+admin.site.register(Payment, PaymentAdmin)
+

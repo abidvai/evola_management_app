@@ -137,7 +137,6 @@ class PaypalPaymentSuccess(generic.View):
 
 class PaypalPaymentCancel(generic.View):
     def get(self, *args, **kwargs):
-        print(self.request.GET)
         return JsonResponse("Payment is cancelled", safe=False)
     
 
@@ -156,8 +155,9 @@ class ConfirmPaypalOrder(APIView):
             response = paypal.capture_order(order_id)
             capture_id = response["purchase_units"][0]["payments"]["captures"][0]["id"]
             
-            order.status = "Pending"
+            order.status = "Active"
             order.ordered = True
+            order.paid = True
             order.save()
 
             Payment.objects.get_or_create(
@@ -184,13 +184,11 @@ class CancelPaypalOrder(APIView):
             return Response({"message": "Order id is required", "success": False}, status=status.HTTP_400_BAD_REQUEST)
         
         try:
-            order = Order.objects.get(order_id=order_id)
-            order.delete()
             return Response({"message": "Order Cancelled", "success": True}, status=status.HTTP_201_CREATED)
         
         except Order.DoesNotExist:
             return Response({"message": "No such order with the provided order id", "success": False}, status=status.HTTP_400_BAD_REQUEST)
-       
+
 
 class StripePaymentSuccess(generic.View):
     def get(self, *args, **kwargs):

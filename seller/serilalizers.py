@@ -2,6 +2,7 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 
 from rest_framework import serializers
+from order.serializers import OrderSerializer
 
 from .models import Occupation, WorkDetail, Certification
 
@@ -154,3 +155,10 @@ class CompleteProfileSerializer(serializers.Serializer):
     def save(self, **kwargs):
         return self.create(self.validated_data)
     
+
+class ReceivedOrderSerializer(OrderSerializer):
+    def to_representation(self, instance):
+        response = super().to_representation(instance)
+        user = instance.user
+        response['user'] = {"full_name": user.full_name, "email_address": user.email_address, "photo": user.get_photo()}
+        return response

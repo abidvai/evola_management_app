@@ -14,21 +14,18 @@ from .models import OrderedService, OrderedAdditional, Order
 stripe.api_key = settings.STRIPE_SECRET_KEY
 
 
-class CheckoutSerializer(serializers.Serializer):
-    PAYMENT_CHOICES = ('Stripe', 'Paypal', "Klarna")
-
+class BookingSerializer(serializers.Serializer):
     service_id = serializers.IntegerField()
     additional_service_ids = serializers.ListField(child=serializers.IntegerField())
     event_time = serializers.TimeField(required=True)
     event_date = serializers.DateField(required=True)
     event_location = serializers.CharField(required=True)
-    payment_method_type = serializers.ChoiceField(choices=PAYMENT_CHOICES)
 
     def validate(self, attrs):
         request = self.context.get("request")
         
         if not request:
-            raise serializers.ValidationError({"message": "Request context must be passed"})
+            raise serializers.ValidationError({"message": "Request context must be passed."})
         
         self.user = request.user
         
@@ -41,10 +38,68 @@ class CheckoutSerializer(serializers.Serializer):
         
         for item_id in attrs['additional_service_ids']:
             try:
-                self.addtional_services.append(Additional.objects.get(id=item_id))
+                self.addtional_services.append(Additional.objects.get(id=item_id, service=self.service))
             except Additional.DoesNotExist:
-                raise serializers.ValidationError({"message": "Please enter valid additional service ids"})
+                raise serializers.ValidationError({"message": "Please enter valid additional service ids. Either the service with the id does not exist or it is not part of the provided service"})
 
+        return attrs
+    
+    def save(self, **kwargs):
+        request = self.context.get("request")
+        user = request.user
+        
+        with transaction.atomic():
+            ordered_service = OrderedService.objects.create(service=self.service, price=self.service.price)
+            ordered_additionals = []
+            amount = ordered_service.price
+
+            for package in self.addtional_services:
+                additional_service = OrderedAdditional.objects.create(additional=package, price=package.price)
+                ordered_additionals.append(additional_service)
+                amount += additional_service.price
+            
+            order = Order.objects.create(
+                service=ordered_service,
+                seller=self.service.seller,
+                user=user,
+                event_time=self.validated_data['event_time'],
+                event_date=self.validated_data['event_date'],
+                location=self.validated_data['event_location'],
+                amount=amount,
+                status="Pending"
+            )
+            order.additionals.set(ordered_additionals)
+            return {"message": "Booking Successfull", "order_stauts": order.status}
+        
+        return {"message": "Booking unsuccessfull", "order_status": "Unseccessfull"}
+
+
+class CheckoutSerializer(serializers.Serializer):
+    PAYMENT_CHOICES = ('Stripe', 'Paypal', "Klarna")
+
+    order_id = serializers.IntegerField()
+    payment_method_type = serializers.ChoiceField(choices=PAYMENT_CHOICES)
+
+    def validate(self, attrs):
+        request = self.context.get("request")
+        self.user = request.user
+        order_id = attrs.get("order_id")
+
+        try:
+            self.order = Order.objects.get(id=order_id, user=self.user)
+            
+            if self.order.status != "Pending":
+                raise serializers.ValidationError({"message": "Your order status is '%s'. You can't pay for this order" % self.order.status})
+            
+            if self.order.paid:
+                raise serializers.ValidationError({"message": "The order is already active"})
+            
+        except Order.DoesNotExist:
+            raise serializers.ValidationError({"message": "No user order found with the following order ID"})
+        
+        if not request:
+            raise serializers.ValidationError({"message": "Request context must be passed"})
+        
         return attrs
     
     def stripe_checkout(self, **kwargs):
@@ -59,11 +114,7 @@ class CheckoutSerializer(serializers.Serializer):
 
         metadata = {
             "user_id": user.id,
-            "additional_service_ids": json.dumps(self.validated_data['additional_service_ids']),
-            "service_id": self.service.id,
-            "event_time": self.validated_data['event_time'],
-            "event_date": self.validated_data['event_date'],
-            "event_location": self.validated_data['event_location'],
+            "order_id": int(self.order.id),
             "payment_method_type": method
         }
         line_items = [
@@ -71,21 +122,21 @@ class CheckoutSerializer(serializers.Serializer):
             'price_data': {
                 'currency': 'usd',
                 'product_data': {
-                    'name': self.service.title,
+                    'name': self.order.service.service.title,
                 },
-                'unit_amount': int(self.service.price * 100),
+                'unit_amount': int(self.order.service.price * 100),
             },
             'quantity': 1,
             }
         ]
 
-        for item in self.addtional_services:
+        for item in self.order.additionals.all():
             line_items.append(
                 {
                 'price_data': {
                     'currency': 'usd',
                     'product_data': {
-                        'name': item.title,
+                        'name': item.additional.title,
                     },
                     'unit_amount': int(item.price * 100),
                 },
@@ -113,54 +164,35 @@ class CheckoutSerializer(serializers.Serializer):
         )
 
         items = [{
-            "name": self.service.title,
+            "name": self.order.service.service.title,
             "unit_amount": {
                 "currency_code": "USD",
-                "value": f"{self.service.price:.2f}"
+                "value": f"{self.order.service.price:.2f}"
             },
             "quantity": "1"
         }]
 
-        for item in self.addtional_services:
+        for item in self.order.additionals.all():
             items.append({
-                "name": item.title,
+                "name": item.additional.title,
                 "unit_amount": {
                     "currency_code": "USD",
-                    "value": f"{item.price:.2f}"
+                    "value": f"{item.additional.price:.2f}"
                 },
                 "quantity": "1"
             })
 
-        total = self.service.price + sum([a.price for a in self.addtional_services])
+        total = self.order.amount
         
         order_id, checkout_url = paypal.create_order(line_items=items, total_amount=total)
 
         if not checkout_url or not order_id:
             return serializers.ValidationError({"message": "Can't process payment. Something went wrong"})
-        
-        else:
-            with transaction.atomic():
-                ordered_service = OrderedService.objects.create(service=self.service, price=self.service.price)
-                
-                ordered_additionals = []
 
-                for package in self.addtional_services:
-                    ordered_additionals.append(OrderedAdditional.objects.create(additional=package, price=package.price))
-                
-                order = Order.objects.create(
-                    order_id=order_id,
-                    service=ordered_service,
-                    seller=self.service.seller,
-                    user=self.user,
-                    event_time=self.validated_data['event_time'],
-                    event_date=self.validated_data['event_date'],
-                    location=self.validated_data['event_date'],
-                    amount=total,
-                    status="In Progress"
-                )
-                order.additionals.set(ordered_additionals)
+        self.order.order_id = order_id
+        self.order.save()
 
-                return checkout_url
+        return checkout_url
     
     def save(self, **kwargs):
         payment_method_type = self.validated_data['payment_method_type']
@@ -206,6 +238,7 @@ class OrderSerializer(serializers.ModelSerializer):
             "location",
             "amount",
             "status",
+            "paid",
             "ordered",
         )
 
@@ -214,9 +247,12 @@ class OrderSerializer(serializers.ModelSerializer):
         service = instance.service.service
         seller = instance.seller
         additionals = [ {"title": a.additional.title, "price": a.additional.price} for a in instance.additionals.all()]
-        response['service'] = {"title": service.title, "category": service.category.title, "cover_photo": service.get_cover_photo()}
+        response['service'] = {"id": service.id, "title": service.title, "category": service.category.title, "cover_photo": service.get_cover_photo()}
         response['seller'] = {"full_name": seller.full_name, "photo": seller.get_photo()}
         response['additionals'] = additionals
-        response['payment_method'] = instance.payment.method
+        try:
+            response['payment_method'] = instance.payment.method
+        except Exception as e:
+            print(str(e))
         return response
     

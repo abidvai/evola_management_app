@@ -1,3 +1,4 @@
+from django.db.models import Prefetch
 from django.shortcuts import get_object_or_404
 
 from rest_framework import generics
@@ -18,7 +19,8 @@ from .models import Category, Subscriber
 from .serializers import (
     CategorySerializer,
     ServiceDetailsSerializer,
-    SubscriberSerializer
+    SubscriberSerializer,
+    CategoryWithServicesSerializer
 )
 
 
@@ -48,3 +50,11 @@ class SubsribeToSite(generics.CreateAPIView):
     serializer_class = SubscriberSerializer
     queryset = Subscriber.objects.all()
 
+
+class ListCategoryWiseService(APIView):
+    permission_classes = [permissions.AllowAny, ]
+
+    def get(self, *args, **kwargs):
+        queryset = Category.objects.prefetch_related("services").all()
+        serializer = CategoryWithServicesSerializer(queryset, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)

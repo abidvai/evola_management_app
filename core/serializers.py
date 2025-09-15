@@ -25,3 +25,12 @@ class SubscriberSerializer(serializers.ModelSerializer):
         model = Subscriber
         fields = ("email_address", "created_at", )
 
+
+class CategoryWithServicesSerializer(serializers.ModelSerializer):
+    category = serializers.CharField(source="title")
+    services = ServiceSerializer(many=True)
+
+    class Meta:
+        model = Category
+        fields = ("category", "services")
+    
