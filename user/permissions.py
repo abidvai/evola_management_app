@@ -1,3 +1,4 @@
+from idna.idnadata import codepoint_classes
 from rest_framework.permissions import BasePermission
 
 
@@ -13,6 +14,13 @@ class IsSeller(BasePermission):
 
 class IsOrderReceiver(BasePermission):
     message = "You are not the receiver of this order"
+
+    def has_object_permission(self, request, view, obj):
+        return bool(request.user.is_authenticated and obj.seller.pk == request.user.pk)
+
+
+class IsServiceOwner(BasePermission):
+    message = "You are not the owner of the service"
 
     def has_object_permission(self, request, view, obj):
         return bool(request.user.is_authenticated and obj.seller.pk == request.user.pk)
