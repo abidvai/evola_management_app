@@ -42,3 +42,5 @@ class UserSerializer(serializers.ModelSerializer):
         return response
 
 
+class ImageUploadSerializer(serializers.Serializer):
+    photo = serializers.ImageField()

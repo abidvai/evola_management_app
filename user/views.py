@@ -19,6 +19,7 @@ from order.serializers import CheckoutSerializer, OrderSerializer, BookingSerial
 from .permissions import AccountOwner
 from .serializers import (
     UserSerializer,
+    ImageUploadSerializer
 )
 
 # Account
@@ -54,12 +55,11 @@ class UploadProfilePhoto(APIView):
     parser_classes = [parsers.MultiPartParser, parsers.FormParser, ]
 
     def post(self, *args, **kwargs):
-        photo = self.request.FILES.get("photo", None)
+        serializer = ImageUploadSerializer(data=self.request.data)
+        serializer.is_valid(raise_exception=True)
         user = self.request.user
-
-        if photo:
-            user.photo = photo
-            user.save()
+        user.photo = self.request.FILES.get("photo")
+        user.save()
 
         return Response({"photo": user.get_photo()}, status=status.HTTP_201_CREATED)
 

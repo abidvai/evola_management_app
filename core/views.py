@@ -37,11 +37,14 @@ class ListService(generics.ListAPIView):
     filter_backends = [DjangoFilterBackend, ]
     filterset_class  = ServiceFilter
 
+    def get_queryset(self):
+        return Service.objects.filter(status="Approved")
 
-class RetreiveService(generics.RetrieveAPIView):
+
+class RetrieveService(generics.RetrieveAPIView):
     permission_classes = [permissions.AllowAny, ]
     serializer_class = ServiceDetailsSerializer
-    queryset = Service.objects.all()
+    queryset = Service.objects.filter(status="Approved")
 
 
 class SubsribeToSite(generics.CreateAPIView):
@@ -54,6 +57,9 @@ class ListCategoryWiseService(APIView):
     permission_classes = [permissions.AllowAny, ]
 
     def get(self, *args, **kwargs):
-        queryset = Category.objects.prefetch_related("services").all()
+        approved_services = Service.objects.filter(status="Approved")
+        queryset = Category.objects.prefetch_related(
+            Prefetch("services", queryset=approved_services)
+        ).all()
         serializer = CategoryWithServicesSerializer(queryset, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)

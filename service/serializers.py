@@ -56,6 +56,7 @@ class ServiceSerializer(serializers.ModelSerializer):
             "cover_photo",
             "overview_video",
             "price",
+            "status",
             "portfolio_photos",
             "created_at",
             "updated_at",

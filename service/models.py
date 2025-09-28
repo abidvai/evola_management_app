@@ -7,6 +7,11 @@ from core.models import Timestamp, Category
 
 
 class Service(Timestamp):
+    STATUS = (
+        ("Pending", "Pending"),
+        ("Approved", "Approved"),
+        ("Suspended", "Suspended")
+    )
     seller = models.ForeignKey(settings.AUTH_USER_MODEL, related_name='services', on_delete=models.CASCADE)
     category = models.ForeignKey(Category, related_name='services', on_delete=models.CASCADE)
     title = models.CharField(max_length=250)
@@ -20,6 +25,7 @@ class Service(Timestamp):
     cover_photo = models.ImageField(upload_to="service_covers")
     overview_video = models.FileField(null=True, blank=True, upload_to="service_video")
     price = models.DecimalField(max_digits=12, decimal_places=2)
+    status = models.CharField(max_length=15, choices=STATUS, default="Pending")
 
     class Meta:
         ordering = ['-created_at']
