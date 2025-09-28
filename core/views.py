@@ -36,7 +36,6 @@ class ListService(generics.ListAPIView):
     queryset = Service.objects.order_by("-id")
     filter_backends = [DjangoFilterBackend, ]
     filterset_class  = ServiceFilter
-    pagination_class = LargeResultsSetPagination
 
 
 class RetreiveService(generics.RetrieveAPIView):
