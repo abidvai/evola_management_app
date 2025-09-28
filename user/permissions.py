@@ -10,3 +10,9 @@ class IsSeller(BasePermission):
     def has_permission(self, request, view):
         return bool(request.user.is_authenticated and request.user.role == "Seller")
 
+
+class IsOrderReceiver(BasePermission):
+    message = "You are not the receiver of this order"
+
+    def has_object_permission(self, request, view, obj):
+        return bool(request.user.is_authenticated and obj.seller.pk == request.user.pk)
