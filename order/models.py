@@ -23,12 +23,11 @@ class OrderedAdditional(models.Model):
 
 class Order(Timestamp):
     ORDER_STATUS = (
-        ("Active", "Active"),
-        ("Pending", "Pending"),
-        ("Accepted", "Accepted"),
-        ("Completed", "Completed"),
-        ("Cancelled", "Cancelled"),
-        ("In Progress", "In Progress")
+        ("Active", "Active"), # Paid, yet to Serve
+        ("Pending", "Pending"), # Received but not Accepted
+        ("Accepted", "Accepted"), # Accepted
+        ("Completed", "Completed"), # Complete/Served
+        ("Cancelled", "Cancelled"), # Cancelled
     )
     order_id = models.CharField(
         max_length=40,
