@@ -4,6 +4,8 @@ from django.conf import settings
 from core.models import Timestamp
 from service.models import Service, Additional
 
+from .utils import generate_order_id
+
 
 class OrderedService(models.Model):
     service = models.ForeignKey(Service, related_name='ordered', on_delete=models.CASCADE)
@@ -54,6 +56,14 @@ class Order(Timestamp):
     status = models.CharField(max_length=20, choices=ORDER_STATUS)
     paid = models.BooleanField(default=False)
     ordered = models.BooleanField(default=False)
+
+    def save(self, *args, **kwargs):
+        if not self.order_id:
+            self.order_id = generate_order_id()
+            # Optional: ensure uniqueness by regenerating if exists
+            while Order.objects.filter(order_id=self.order_id).exists():
+                self.order_id = generate_order_id()
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return self.user.full_name
