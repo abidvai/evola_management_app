@@ -1,0 +1,90 @@
+from decimal import Decimal
+from django.db.models import Sum
+from django.contrib.auth import get_user_model
+
+from rest_framework import serializers
+
+from order.models import Order
+from service.models import Service, Review
+
+
+class AdminUserSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = get_user_model()
+        fields = (
+            "id", "full_name", "email_address", "phone_number", "photo", "cover_photo",
+            "is_active", "role", "is_individual", "team_size", "created_at",
+        )
+
+
+class OrderSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Order
+        fields = "__all__"
+
+    def to_representation(self, instance):
+        response = super().to_representation(instance)
+        response['seller'] = instance.seller.full_name
+        response['buyer'] = instance.user.full_name
+        response['event_name'] = instance.service.service.title
+        return response
+
+
+class ServiceRequestSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Service
+        fields = "__all__"
+
+    def to_representation(self, instance):
+        response = super().to_representation(instance)
+        response['seller'] = instance.seller.full_name
+        response['category'] = instance.category.title
+        return response
+
+
+class SellerDetailsSerializer(AdminUserSerializer):
+    def to_representation(self, instance):
+        response = super().to_representation(instance)
+
+        orders = instance.received_orders.all()
+        active_orders = orders.filter(status="Active")
+        paid_orders = orders.filter(paid=True)
+        complete_orders = orders.filter(status="Completed")
+        earning = paid_orders.aggregate(Sum("amount"))
+
+        services = instance.services.all()
+
+        reviews = Review.objects.filter(service__seller=instance).only("id")
+
+        response.update({
+            "total_paid_orders": paid_orders.count(),
+            "total_active_orders": active_orders.count(),
+            "total_completed_orders": complete_orders.count(),
+            "total_earning": earning['amount__sum'] if earning['amount__sum'] else Decimal(0.0),
+            "total_reviews": reviews.count(),
+            "active_orders": OrderSerializer(active_orders, many=True).data,
+            "services": ServiceRequestSerializer(services, many=True).data
+        })
+        return response
+
+
+class UserDetailsSerializer(AdminUserSerializer):
+    def to_representation(self, instance):
+        response = super().to_representation(instance)
+        orders = instance.orders.all()
+        active_orders = orders.filter(status="Active")
+        paid_orders = orders.filter(paid=True)
+        pending_orders = orders.filter(status="Pending")
+        total_bought = paid_orders.aggregate(Sum("amount"))
+
+        reviews = Review.objects.filter(user=instance).only("id")
+
+        response.update({
+            "total_paid_orders": paid_orders.count(),
+            "total_active_orders": active_orders.count(),
+            "total_pending_orders": pending_orders.count(),
+            "total_bought": total_bought['amount__sum'] if total_bought['amount__sum'] else Decimal(0.0),
+            "total_reviews": reviews.count(),
+            "active_orders": OrderSerializer(active_orders, many=True).data,
+        })
+        return response

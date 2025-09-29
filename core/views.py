@@ -15,12 +15,14 @@ from service.serializers import ServiceSerializer
 
 from .paginations import LargeResultsSetPagination
 
-from .models import Category, Subscriber
+from .models import Category, Subscriber, PrivacyPolicy, Content
 from .serializers import (
     CategorySerializer,
     ServiceDetailsSerializer,
     SubscriberSerializer,
-    CategoryWithServicesSerializer
+    CategoryWithServicesSerializer,
+    PrivacyPolicySerializer,
+    ContentSerializer
 )
 
 
@@ -63,3 +65,25 @@ class ListCategoryWiseService(APIView):
         ).all()
         serializer = CategoryWithServicesSerializer(queryset, many=True)
         return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+class GetPrivacyPolicy(generics.GenericAPIView):
+    permission_classes = [permissions.AllowAny, ]
+
+    def get(self, *args, **kwargs):
+        qs = PrivacyPolicy.objects.first()
+        response = {
+            "privacy_policy": PrivacyPolicySerializer(qs).data if qs else None
+        }
+        return Response(response, status=status.HTTP_200_OK)
+
+
+class GetContent(generics.GenericAPIView):
+    permission_classes = [permissions.AllowAny, ]
+
+    def get(self, *args, **kwargs):
+        qs = Content.objects.first()
+        response = {
+            "content": ContentSerializer(qs).data if qs else None
+        }
+        return Response(response, status=status.HTTP_200_OK)

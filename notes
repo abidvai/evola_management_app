@@ -6,7 +6,8 @@ Customer
         -> List Services (done)
         -> Service Details (done)
         -> Save Service (done)
-        -> Remove Service (done)
+        -> Remove Saved Service (done)
+        -> Book Service (done)
         -> Checkout (done)
 
     -> Orders
@@ -22,8 +23,22 @@ Seller
     -> Home
     -> Create Service (done)
     -> Messages and Custom Services
-    -> Orders
+    -> Orders (done)
     -> Settings
+
+Administration
+    -> Dashboard (done)
+    -> User
+        -> List (done)
+        -> Seller Details (done)
+        --> User Details (done)
+    -> Order
+        -> List (done)
+        -> Details
+    -> Services
+    -> Seller Request (done)
+    -> Content (done)
+    -> Privacy (done)
 
 
 paypal buyer email = sb-tadhj32930317@personal.example.com

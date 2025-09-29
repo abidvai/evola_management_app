@@ -150,7 +150,7 @@ class ConfirmPaypalOrder(APIView):
             return Response({"message": "Order id is required", "success": False}, status=status.HTTP_400_BAD_REQUEST)
         
         try:
-            order = Order.objects.get(order_id=order_id)
+            order = Order.objects.get(paypal_tracking_id=order_id)
             paypal = PaypalClient(client_id=settings.PAYPAL_CLIENT_ID, client_secret=settings.PAYPAL_CLIENT_SECRET)
             response = paypal.capture_order(order_id)
             capture_id = response["purchase_units"][0]["payments"]["captures"][0]["id"]

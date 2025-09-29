@@ -189,7 +189,7 @@ class CheckoutSerializer(serializers.Serializer):
         if not checkout_url or not order_id:
             return serializers.ValidationError({"message": "Can't process payment. Something went wrong"})
 
-        self.order.order_id = order_id
+        self.order.paypal_tracking_id = order_id
         self.order.save()
 
         return checkout_url

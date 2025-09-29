@@ -29,7 +29,7 @@ class Content(Timestamp):
     description = models.TextField()
 
     def __str__(self):
-        return self.title
+        return str(self.description)[:100]
     
 
 class PrivacyPolicy(Timestamp):

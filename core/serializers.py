@@ -2,7 +2,7 @@ from rest_framework import serializers
 
 from service.serializers import ServiceSerializer, ReviewSerializer, AdditionalSerializer, BenefitSerializer
 
-from .models import Category, Subscriber
+from .models import Category, Subscriber, PrivacyPolicy, Content
 
 
 class CategorySerializer(serializers.ModelSerializer):
@@ -33,4 +33,33 @@ class CategoryWithServicesSerializer(serializers.ModelSerializer):
     class Meta:
         model = Category
         fields = ("category", "services")
-    
+
+
+class ContentSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Content
+        fields = "__all__"
+
+    def validate_banner(self, value):
+        size_in_mb = 5
+        max_size = size_in_mb * 1024 * 1024
+        print(max_size, value.size)
+        if value.size > max_size:
+            raise serializers.ValidationError(f"Banner size must not exceed %s mb" % str(size_in_mb))
+
+        return value
+
+    def validate_media(self, value):
+        size_in_mb = 50
+        max_size = size_in_mb * 1024 * 1024
+
+        if value.size > max_size:
+            raise serializers.ValidationError(f"Media size must not exceed %s mb" % str(size_in_mb))
+
+        return value
+
+
+class PrivacyPolicySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = PrivacyPolicy
+        fields = "__all__"

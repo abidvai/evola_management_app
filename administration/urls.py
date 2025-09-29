@@ -1,0 +1,23 @@
+from django.urls import path
+
+from .views import (
+    Dashboard,
+    UserList,
+    SellerDetails,
+    UserDetails,
+    ServiceRequest,
+    OrderList,
+    CreatePrivacyPolicy,
+    CreateContent
+)
+
+urlpatterns = [
+    path("dashboard/analytics", Dashboard.as_view(), name='admin-dashboard'),
+    path("user/list", UserList.as_view(), name='admin-user-list'),
+    path("user/details/<int:pk>", UserDetails.as_view(), name='admin-user-details'),
+    path("seller/details/<int:pk>", SellerDetails.as_view(), name='admin-seller-details'),
+    path("order/list", OrderList.as_view(), name='admin-order-list'),
+    path("service/request", ServiceRequest.as_view(), name='admin-service-request-list'),
+    path("site/privacy-policy/create", CreatePrivacyPolicy.as_view(), name='admin-privacy-policy'),
+    path("site/content/create", CreateContent.as_view(), name='admin-create-content'),
+]

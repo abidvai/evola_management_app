@@ -34,8 +34,14 @@ class Order(Timestamp):
         null=True,
         blank=True,
         db_index=True,
+    )
+    paypal_tracking_id = models.CharField(
+        max_length=40,
+        null=True,
+        blank=True,
+        db_index=True,
         unique=True,
-        help_text="To track Paypal order after success or cancel"
+        help_text="track order for paypal payment"
     )
     service = models.OneToOneField(OrderedService, related_name='order', on_delete=models.CASCADE)
     seller = models.ForeignKey(settings.AUTH_USER_MODEL, related_name='received_orders', on_delete=models.CASCADE)
