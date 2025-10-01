@@ -45,6 +45,7 @@ class Other(models.Model):
     is_individual = models.BooleanField(default=True, help_text="Only for seller")
     team_size = models.CharField(max_length=10, help_text="Only for seller", null=True, blank=True)
     profile_is_complete = models.BooleanField(default=False)
+    is_online = models.BooleanField(default=False)
 
     class Meta:
         abstract = True

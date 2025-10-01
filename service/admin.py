@@ -6,7 +6,8 @@ from .models import (
     Additional,
     Benefit,
     Review,
-    Saved
+    Saved,
+    Offer
 )
 
 
@@ -16,3 +17,4 @@ admin.site.register(Additional)
 admin.site.register(Benefit)
 admin.site.register(Review)
 admin.site.register(Saved)
+admin.site.register(Offer)

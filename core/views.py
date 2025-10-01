@@ -35,12 +35,11 @@ class ListCategory(generics.ListAPIView):
 class ListService(generics.ListAPIView):
     permission_classes = [permissions.AllowAny, ]
     serializer_class = ServiceSerializer
-    queryset = Service.objects.order_by("-id")
     filter_backends = [DjangoFilterBackend, ]
     filterset_class  = ServiceFilter
 
     def get_queryset(self):
-        return Service.objects.filter(status="Approved")
+        return Service.objects.filter(status="Approved", type="Regular").order_by("-id")
 
 
 class RetrieveService(generics.RetrieveAPIView):

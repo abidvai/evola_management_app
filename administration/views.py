@@ -8,6 +8,10 @@ from rest_framework import parsers
 from rest_framework import permissions
 from rest_framework.response import Response
 
+from rest_framework_simplejwt.views import (
+    TokenObtainPairView
+)
+
 from service.models import Service
 
 from core.models import PrivacyPolicy, Content
@@ -17,6 +21,7 @@ from core.serializers import PrivacyPolicySerializer, ContentSerializer
 from order.models import Order
 
 from .serailzers import (
+    AuthTokenSerializer,
     AdminUserSerializer,
     ServiceRequestSerializer,
     OrderSerializer,
@@ -25,6 +30,10 @@ from .serailzers import (
 )
 
 from .utils import get_last_n_month_earnings
+
+
+class Signin(TokenObtainPairView):
+    serializer_class = AuthTokenSerializer
 
 
 class Dashboard(generics.GenericAPIView):

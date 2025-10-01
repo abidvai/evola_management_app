@@ -13,6 +13,7 @@ api_urlpatterns = [
     path("payment/", include("payment.urls")),
     path("administration/", include("administration.urls")),
     path("webhook/", include("webhook.urls")),
+    path("chat/", include("chat.urls")),
 ]
 
 

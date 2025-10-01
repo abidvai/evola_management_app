@@ -1,11 +1,45 @@
 from decimal import Decimal
 from django.db.models import Sum
 from django.contrib.auth import get_user_model
+from django.utils.translation import gettext_lazy as _
 
 from rest_framework import serializers
+from rest_framework.exceptions import AuthenticationFailed
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
+
 
 from order.models import Order
 from service.models import Service, Review
+
+
+class AuthTokenSerializer(TokenObtainPairSerializer):
+    @classmethod
+    def get_token(cls, user):
+        return super().get_token(user)
+
+    # Override validate to return extra data in payload
+    def validate(self, attrs):
+        try:
+            data = super().validate(attrs)
+        except AuthenticationFailed:
+            raise AuthenticationFailed(_("Invalid email or password. Please try again."))
+
+        if not self.user.is_superuser:
+            raise AuthenticationFailed(_("Invalid email or password. Please try again."))
+
+        refresh = self.get_token(self.user)
+        access_token = refresh.access_token
+
+        exp_timestamp = access_token['exp']  # seconds
+        exp_millis = int(exp_timestamp * 1000)
+
+        return {
+            "access_token": str(access_token),
+            "refresh_token": str(refresh),
+            "access_token_valid_till": exp_millis,
+            "user_id": self.user.id,
+            "role": self.user.role,
+        }
 
 
 class AdminUserSerializer(serializers.ModelSerializer):

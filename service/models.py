@@ -108,3 +108,27 @@ class Saved(models.Model):
 
     def __str__(self):
         return self.service.title
+
+
+class Offer(Timestamp):
+    STATUS = (
+        ("Pending", "Pending"),
+        ("Accepted", "Declined"),
+        ("Declined", "Declined")
+    )
+    service = models.ForeignKey(Service, related_name='offers', on_delete=models.CASCADE)
+    description = models.TextField()
+    location = models.CharField(max_length=250)
+    place_id = models.CharField(max_length=50)
+    latitude = models.FloatField()
+    longitude = models.FloatField()
+    event_time = models.TimeField()
+    event_date = models.DateField()
+    price = models.DecimalField(max_digits=12, decimal_places=2)
+    status = models.CharField(max_length=15, choices=STATUS)
+
+    class Meta:
+        ordering = ['-id']
+
+    def __str__(self):
+        return self.service.title

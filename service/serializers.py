@@ -95,7 +95,7 @@ class ServiceSerializer(serializers.ModelSerializer):
         response = super().to_representation(instance)
         category = instance.category
         seller = instance.seller
-        response['seller'] = {"full_name": seller.full_name}
+        response['seller'] = {"full_name": seller.full_name, "photo": seller.get_photo()}
         response['category'] = {"title": category.title, "slug": category.slug}
         response['overview_video'] = instance.video_url
         response['portfolio_photos'] = GallerySerializer(instance.gallery.all(), many=True).data

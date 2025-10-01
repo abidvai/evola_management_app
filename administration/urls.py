@@ -1,6 +1,7 @@
 from django.urls import path
 
 from .views import (
+    Signin,
     Dashboard,
     UserList,
     SellerDetails,
@@ -12,6 +13,7 @@ from .views import (
 )
 
 urlpatterns = [
+    path("auth/sign-in", Signin.as_view(), name='admin-signin'),
     path("dashboard/analytics", Dashboard.as_view(), name='admin-dashboard'),
     path("user/list", UserList.as_view(), name='admin-user-list'),
     path("user/details/<int:pk>", UserDetails.as_view(), name='admin-user-details'),
