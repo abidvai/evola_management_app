@@ -117,6 +117,11 @@ class Offer(Timestamp):
         ("Declined", "Declined")
     )
     service = models.ForeignKey(Service, related_name='offers', on_delete=models.CASCADE)
+    receiver = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        related_name='received_offers',
+        on_delete=models.CASCADE
+    )
     description = models.TextField()
     location = models.CharField(max_length=250)
     place_id = models.CharField(max_length=50)
@@ -125,7 +130,7 @@ class Offer(Timestamp):
     event_time = models.TimeField()
     event_date = models.DateField()
     price = models.DecimalField(max_digits=12, decimal_places=2)
-    status = models.CharField(max_length=15, choices=STATUS)
+    status = models.CharField(max_length=15, choices=STATUS, default="Pending")
 
     class Meta:
         ordering = ['-id']

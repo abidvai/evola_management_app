@@ -39,7 +39,7 @@ class ListService(generics.ListAPIView):
     filterset_class  = ServiceFilter
 
     def get_queryset(self):
-        return Service.objects.filter(status="Approved", type="Regular").order_by("-id")
+        return Service.objects.filter(status="Approved").order_by("-id")
 
 
 class RetrieveService(generics.RetrieveAPIView):

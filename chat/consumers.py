@@ -5,8 +5,9 @@ from asgiref.sync import async_to_sync
 from channels.generic.websocket import WebsocketConsumer
 
 from .models import Conversation, Message
-from .serializers import MessageSerializer
 from .utils import generate_conversation_id
+from .serializers import SendMessageSerializer, MessageSerializer
+
 
 User = get_user_model()
 
@@ -80,7 +81,7 @@ class SocketConsumer(WebsocketConsumer):
         try:
             self.receiver = User.objects.get(id=payload.get("receiver"))
             payload.update({"sender": self.user.id})
-            serializer = MessageSerializer(data=payload)
+            serializer = SendMessageSerializer(data=payload)
 
             if not serializer.is_valid():
                 errors = {}
@@ -91,14 +92,15 @@ class SocketConsumer(WebsocketConsumer):
                     "type": "message.field_error",
                     **errors
                 }))
-            serializer.save()
+            instance = serializer.save()
+            message_serializer = MessageSerializer(instance)
             rooms_to_send = (f"chat_{self.user.id}", f"chat_{self.receiver.id}")
 
             for room in rooms_to_send:
                 async_to_sync(self.channel_layer.group_send)(room, {
                     "type": "chat.message",
                     "data": {
-                        **serializer.data
+                        **message_serializer.data
                     }
                 })
         except User.DoesNotExist:

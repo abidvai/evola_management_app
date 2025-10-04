@@ -12,7 +12,8 @@ from .models import (
     Additional,
     Benefit,
     Review,
-    Saved
+    Saved,
+    Offer
 )
 
 
@@ -302,3 +303,8 @@ class CreateServiceSerializer(serializers.ModelSerializer):
         response["benefits"] = BenefitSerializer(instance.benefits.all(), many=True).data
         return response
 
+
+class OfferSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Offer
+        fields = "__all__"
