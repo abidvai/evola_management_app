@@ -5,14 +5,15 @@ from .views import (
     Retrieve,
     Update,
     UploadProfilePhoto,
-    ViewUserDetails,
     Delete,
     SaveService,
     ListSavedService,
     RemoveSavedService,
     BookService,
     CreateCheckoutSession,
-    ListOrder
+    ListOrder,
+    ViewSeller,
+    PaymentHistory,
 )
 
 
@@ -20,16 +21,17 @@ app_name = "user"
 
 
 urlpatterns = [
-    path("update/<int:pk>", UpdateUser.as_view(), name='update-user'),
-    path("retrieve", Retrieve.as_view(), name='retrieve'),
-    path("update", Update.as_view(), name='update'),
-    path("upload-profile-photo", UploadProfilePhoto.as_view(), name='upload-profile-photo'),
-    path("view-user-details/<int:pk>", ViewUserDetails.as_view(), name='view-user-details'),
-    path("delete", Delete.as_view(), name='delete'),
-    path("save-service/<int:service_id>", SaveService.as_view(), name='save-service'),
-    path("remove-saved-service/<int:pk>", RemoveSavedService.as_view(), name='remove-saved-service'),
     path("saved-list", ListSavedService.as_view(), name='list-saved-service'),
     path("book-service", BookService.as_view(), name="book-service"),
     path("order-history", ListOrder.as_view(), name="list-orders"),
     path("checkout", CreateCheckoutSession.as_view(), name="checkout"),
+    path("retrieve", Retrieve.as_view(), name='retrieve'),
+    path("update", Update.as_view(), name='update'),
+    path("payment-history", PaymentHistory.as_view(), name='payment-history'),
+    path("upload-profile-photo", UploadProfilePhoto.as_view(), name='upload-profile-photo'),
+    path("delete", Delete.as_view(), name='delete'),
+    path("update/<int:pk>", UpdateUser.as_view(), name='update-user'),
+    path("save-service/<int:service_id>", SaveService.as_view(), name='save-service'),
+    path("remove-saved-service/<int:pk>", RemoveSavedService.as_view(), name='remove-saved-service'),
+    path("view-seller/<int:pk>", ViewSeller.as_view(), name='view-seller'),
 ]

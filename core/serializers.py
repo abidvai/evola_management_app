@@ -1,6 +1,13 @@
+from django.db.models import Sum, Avg
 from rest_framework import serializers
 
-from service.serializers import ServiceSerializer, ReviewSerializer, AdditionalSerializer, BenefitSerializer
+from service.models import Review
+
+from user.serializers import UserSerializer
+from service.serializers import (
+    ServiceSerializer, ReviewSerializer,
+    AdditionalSerializer, BenefitSerializer
+)
 
 from .models import Category, Subscriber, PrivacyPolicy, Content
 
@@ -63,3 +70,30 @@ class PrivacyPolicySerializer(serializers.ModelSerializer):
     class Meta:
         model = PrivacyPolicy
         fields = "__all__"
+
+
+class SellerDetailsSerializer(UserSerializer):
+    def to_representation(self, instance):
+        response = super().to_representation(instance)
+        reviews = Review.objects.filter(service__seller=instance)
+        rating = reviews.aggregate(Avg("rating"))
+        average = rating["rating__avg"] if rating["rating__avg"] else 0
+        services = instance.services.all()
+        response.update({
+            "average_rating": f"{average:.1f}",
+            "reviews_count": reviews.count(),
+            "reviews": ReviewSerializer(reviews[:6], many=True).data,
+            "services": ServiceSerializer(services, many=True).data,
+            "occupation": None,
+            "work_details": None
+        })
+
+        try:
+            occupation = instance.occupation
+            work_detail = instance.work_detail
+            response['occupation'] = {"name": occupation.name, "description": occupation.description}
+            response['work_details'] = {"category": work_detail.category.title}
+        except Exception:
+            ...
+
+        return response

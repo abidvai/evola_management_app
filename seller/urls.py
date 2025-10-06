@@ -5,7 +5,9 @@ from .views import (
     CreateWorkDetail,
     CompleteProfile,
     ListOrder,
-    UpdateOrderStatus
+    UpdateOrderStatus,
+    Dashboard,
+    ListService
 )
 
 
@@ -15,4 +17,6 @@ urlpatterns = [
     path("profile/complete", CompleteProfile.as_view(), name='complete-profile'),
     path("order/list", ListOrder.as_view(), name='list-seller-order'),
     path("order/update-status/<int:pk>", UpdateOrderStatus.as_view(), name='update-order-status'),
+    path("dashboard/analytics", Dashboard.as_view(), name='dashboard'),
+    path("service/list", ListService.as_view(), name='list-service'),
 ]

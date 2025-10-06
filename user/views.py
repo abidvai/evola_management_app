@@ -8,6 +8,8 @@ from rest_framework import permissions
 from rest_framework.views import APIView
 from rest_framework.response import Response
 
+from core.utils import pop_fields
+from core.serializers import SellerDetailsSerializer
 from core.paginations import StandardResultsSetPagination
 
 from service.models import Saved, Service
@@ -64,23 +66,6 @@ class UploadProfilePhoto(APIView):
         return Response({"photo": user.get_photo()}, status=status.HTTP_201_CREATED)
 
 
-class ViewUserDetails(generics.RetrieveAPIView):
-    permission_classes = [permissions.IsAuthenticated, ]
-    serializer_class = UserSerializer
-    queryset = get_user_model().objects.all()
-
-    def retrieve(self, request, *args, **kwargs):
-        instance = self.get_object()
-        serializer = self.get_serializer(instance)
-        data = serializer.data
-        fields_to_exclude = ("user_id", "email_address", "is_active", "is_individual", "cover_photo", "team_size", "created_at", )
-
-        for field in fields_to_exclude:
-            data.pop(field)
-
-        return Response(data)
-
-
 class Delete(APIView):
     permission_classes = [permissions.IsAuthenticated, ]
 
@@ -88,6 +73,14 @@ class Delete(APIView):
         User = get_user_model()
         User.objects.filter(id=self.request.user.id).delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class PaymentHistory(generics.ListAPIView):
+    serializer_class = [permissions.IsAuthenticated, ]
+    serializer_class = OrderSerializer
+
+    def get_queryset(self):
+        return Order.objects.filter(user=self.request.user, paid=True)
 
 
 # Service
@@ -146,3 +139,10 @@ class ListOrder(generics.ListAPIView):
 
     def get_queryset(self):
         return Order.objects.filter(user=self.request.user)
+
+
+# Profile
+class ViewSeller(generics.RetrieveAPIView):
+    permission_classes = [permissions.IsAuthenticated, ]
+    serializer_class = SellerDetailsSerializer
+    queryset = get_user_model().objects.all()

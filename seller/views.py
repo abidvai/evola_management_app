@@ -1,5 +1,6 @@
-from functools import partial
-
+from datetime import datetime, timedelta
+from django.db.models import Count, Q, Sum
+from django.utils.timezone import make_aware
 from django.contrib.auth import get_user_model
 
 from rest_framework import status
@@ -9,9 +10,14 @@ from rest_framework import permissions
 from rest_framework.views import APIView
 from rest_framework.response import Response
 
+from core.utils import pop_fields
+
+from user.serializers import UserSerializer
 from user.permissions import IsSeller, IsOrderReceiver
 
 from order.models import Order
+
+from service.models import Service
 
 from .models import (
     Occupation,
@@ -22,7 +28,8 @@ from .serilalizers import (
     OccupationSerializer,
     WorkDetailSerializer,
     CompleteProfileSerializer,
-    ReceivedOrderSerializer
+    ReceivedOrderSerializer,
+    SellerServiceSerializer
 )
 
 
@@ -97,5 +104,65 @@ class UpdateOrderStatus(generics.UpdateAPIView):
         )
 
 
+class RetrieveProfile(generics.GenericAPIView):
+    permission_classes = [IsSeller, ]
 
 
+class Dashboard(APIView):
+    permission_classes = [IsSeller, ]
+
+    def get(self, *args, **kwargs):
+        user = get_user_model().objects.get(id=self.request.user.id)
+        user_serializer = UserSerializer(user)
+
+        bookings = Order.objects.filter(seller=user)
+        income_sum = bookings.filter(paid=True).aggregate(Sum("amount"))
+
+        today = datetime.today() - timedelta(days=90)
+        first_day_of_this_month = make_aware(datetime(today.year, today.month, 1))
+        this_month_bookings = bookings.filter(created_at__gte=first_day_of_this_month)
+        this_month_income_sum = this_month_bookings.filter(paid=True).aggregate(Sum("amount"))
+
+        services = Service.objects.filter(seller=user)
+        services_with_order_counts = services.annotate(
+            total_orders=Count('ordered__order', filter=Q(ordered__order__status='Active'))
+        )
+        services_with_orders = services_with_order_counts.filter(total_orders__gt=0)
+
+        service_and_orders = [
+            {
+                "title": s.title,
+                "cover_photo": s.get_cover_photo(),
+                "total_orders": s.total_orders
+            }
+            for s in services_with_orders
+        ]
+
+        response = user_serializer.data
+        response.update({
+            "total_bookings": bookings.count(),
+            "this_month_bookings": this_month_bookings.count(),
+            "total_income": income_sum["amount__sum"] or 0,
+            "this_month_income": this_month_income_sum["amount__sum"] or 0,
+            "total_services": services.count(),
+            "total_completed": bookings.filter(status="Completed").count(),
+            "service_list": SellerServiceSerializer(services[:2], many=True).data,
+            "service_and_active_orders": service_and_orders,
+        })
+        fields_to_exclude = (
+            "phone_number",
+            "is_active",
+            "is_individual",
+            "team_size",
+            "created_at",
+        )
+        response = pop_fields(response, fields_to_exclude)
+        return Response(response, status=status.HTTP_200_OK)
+
+
+class ListService(generics.ListAPIView):
+    permission_classes = [IsSeller, ]
+    serializer_class = SellerServiceSerializer
+
+    def get_queryset(self):
+        return Service.objects.filter(seller=self.request.user)

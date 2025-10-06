@@ -113,7 +113,7 @@ class Saved(models.Model):
 class Offer(Timestamp):
     STATUS = (
         ("Pending", "Pending"),
-        ("Accepted", "Declined"),
+        ("Accepted", "Accepted"),
         ("Declined", "Declined")
     )
     service = models.ForeignKey(Service, related_name='offers', on_delete=models.CASCADE)

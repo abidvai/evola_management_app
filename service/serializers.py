@@ -96,7 +96,7 @@ class ServiceSerializer(serializers.ModelSerializer):
         response = super().to_representation(instance)
         category = instance.category
         seller = instance.seller
-        response['seller'] = {"full_name": seller.full_name, "photo": seller.get_photo()}
+        response['seller'] = {"id": seller.id, "full_name": seller.full_name, "photo": seller.get_photo()}
         response['category'] = {"title": category.title, "slug": category.slug}
         response['overview_video'] = instance.video_url
         response['portfolio_photos'] = GallerySerializer(instance.gallery.all(), many=True).data
@@ -164,7 +164,16 @@ class SavedServiceSerializer(serializers.ModelSerializer):
     def to_representation(self, instance):
         response = super().to_representation(instance)
         service = instance.service
-        response['service'] = {"title": service.title, "price": service.price, "seller": service.seller.full_name}
+        response['service'] = {
+            "id": service.id,
+            "title": service.title,
+            "price": service.price,
+            "cover_photo": service.get_cover_photo(),
+            "seller": {
+                "full_name": service.seller.full_name,
+                "photo": service.seller.get_photo()
+            },
+        }
         response['average_rating'] = instance.service.average_rating
         return response
 

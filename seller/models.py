@@ -5,7 +5,11 @@ from core.models import Timestamp, Category
 
 
 class Occupation(Timestamp):
-    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        related_name='occupation',
+        on_delete=models.CASCADE
+    )
     name = models.CharField(max_length=250)
     description = models.TextField()
 
@@ -14,7 +18,11 @@ class Occupation(Timestamp):
 
 
 class WorkDetail(Timestamp):
-    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        related_name='work_detail',
+        on_delete=models.CASCADE
+    )
     category = models.ForeignKey(Category, on_delete=models.CASCADE)
     experience = models.CharField(max_length=50, help_text='4 Years of Experience')
 

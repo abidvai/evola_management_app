@@ -2,7 +2,11 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 
 from rest_framework import serializers
+
+from order.models import Order
 from order.serializers import OrderSerializer
+
+from service.serializers import ServiceSerializer
 
 from .models import Occupation, WorkDetail, Certification
 
@@ -161,4 +165,13 @@ class ReceivedOrderSerializer(OrderSerializer):
         response = super().to_representation(instance)
         user = instance.user
         response['user'] = {"full_name": user.full_name, "email_address": user.email_address, "photo": user.get_photo()}
+        return response
+
+
+class SellerServiceSerializer(ServiceSerializer):
+    def to_representation(self, instance):
+        response = super().to_representation(instance)
+        response['seller'] = instance.id
+        service_complete_orders = Order.objects.filter(service__service=instance, status="Completed")
+        response['complete_orders'] = service_complete_orders.count()
         return response

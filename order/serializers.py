@@ -228,7 +228,7 @@ class OrderSerializer(serializers.ModelSerializer):
         model = Order
         fields = (
             "id",
-            # "order_id",
+            "order_id",
             "service",
             "seller",
             "user",

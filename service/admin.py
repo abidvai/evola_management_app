@@ -11,7 +11,17 @@ from .models import (
 )
 
 
-admin.site.register(Service)
+class GalleryTabular(admin.StackedInline):
+    model = Gallery
+    extra = 4
+
+
+class ServiceAdmin(admin.ModelAdmin):
+    list_display = ["__str__", "seller", ]
+    inlines = [GalleryTabular, ]
+
+
+admin.site.register(Service, ServiceAdmin)
 admin.site.register(Gallery)
 admin.site.register(Additional)
 admin.site.register(Benefit)
