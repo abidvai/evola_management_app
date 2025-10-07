@@ -248,7 +248,7 @@ class OrderSerializer(serializers.ModelSerializer):
         seller = instance.seller
         additionals = [ {"title": a.additional.title, "price": a.additional.price} for a in instance.additionals.all()]
         response['service'] = {"id": service.id, "title": service.title, "category": service.category.title, "cover_photo": service.get_cover_photo()}
-        response['seller'] = {"full_name": seller.full_name, "photo": seller.get_photo()}
+        response['seller'] = {"full_name": seller.full_name, "email_address": seller.email_address, "phone_number": seller.phone_number, "photo": seller.get_photo()}
         response['additionals'] = additionals
         try:
             response['payment_method'] = instance.payment.method

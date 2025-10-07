@@ -127,7 +127,7 @@ class Dashboard(APIView):
         services_with_order_counts = services.annotate(
             total_orders=Count('ordered__order', filter=Q(ordered__order__status='Active'))
         )
-        services_with_orders = services_with_order_counts.filter(total_orders__gt=0)
+        services_with_orders = services_with_order_counts.filter(total_orders__gt=0)[:5]
 
         service_and_orders = [
             {
@@ -146,7 +146,7 @@ class Dashboard(APIView):
             "this_month_income": this_month_income_sum["amount__sum"] or 0,
             "total_services": services.count(),
             "total_completed": bookings.filter(status="Completed").count(),
-            "service_list": SellerServiceSerializer(services[:2], many=True).data,
+            "service_list": SellerServiceSerializer(services[:4], many=True).data,
             "service_and_active_orders": service_and_orders,
         })
         fields_to_exclude = (

@@ -18,6 +18,7 @@ from rest_framework.exceptions import AuthenticationFailed, ValidationError
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
 from .utils import generate_otp
+from core.tasks import send_email
 
 from user.models import (
     AccountVerificationOtp, PasswordResetOtp
@@ -83,26 +84,18 @@ class UserSerializer(serializers.ModelSerializer):
         validated_data.pop("confirm_password")
 
         email = validated_data.get("email_address")
-        existing_user = User.objects.filter(email_address=email).first()
-
-        if existing_user:
-            if existing_user.is_active:
-                raise serializers.ValidationError({"message": "A verified user with this email already exists."})
-
-            # Update user and send new OTP manually
-            for attr, value in validated_data.items():
-                setattr(existing_user, attr, value)
-            existing_user.set_password(validated_data['password'])
-            existing_user.save()
-
-            # Send OTP manually (since signal won't fire)
-            self.send_otp_manually(existing_user)
-            return existing_user
-
-        # If user doesn't exist, create normally (signal will send OTP)
-        user = User.objects.create(is_active=False, **validated_data)
+        user, _ = User.objects.update_or_create(
+            email_address=email,
+            defaults={
+                "is_active": False,
+                **validated_data
+            }
+        )
         user.set_password(validated_data['password'])
         user.save()
+
+        self.create_and_send_otp(user)
+
         return user
 
     def update(self, instance, validated_data):
@@ -118,18 +111,18 @@ class UserSerializer(serializers.ModelSerializer):
         instance.save()
         return instance
     
-    def send_otp_manually(self, user):
+    def create_and_send_otp(self, user):
         otp, _ = AccountVerificationOtp.objects.update_or_create(
             user=user,
             defaults={'code': generate_otp()},
         )
-        send_mail(
-            subject="Account Verification",
-            message=otp.code,
-            from_email=settings.DEFAULT_FROM_EMAIL,
-            recipient_list=[user.email_address],
-            fail_silently=True,
-        )
+        data = {
+            "subject": "Account Verification for Evola",
+            "message": "Thank you for creating account in Evola. Please enter this otp %s to verify you account" % str(otp.code),
+            "from_email": settings.DEFAULT_FROM_EMAIL,
+            "recipient_list": [user.email_address]
+        }
+        send_email.delay(data)
 
 
 class AuthTokenSerializer(TokenObtainPairSerializer):
@@ -140,6 +133,7 @@ class AuthTokenSerializer(TokenObtainPairSerializer):
     # Override validate to return extra data in payload
     def validate(self, attrs):
         try:
+            print(attrs)
             data = super().validate(attrs)
         except AuthenticationFailed:
             raise AuthenticationFailed(_("Invalid email or password. Please try again."))
@@ -231,14 +225,13 @@ class ForgotPasswordSerializer(BaseOtpSerializer):
 
         expires_at = verification.created_at + timedelta(minutes=30)
         expires_at_millis = int(expires_at.timestamp() * 1000)
-
-        send_mail(
-            subject=EMAIL_SUBJECTS['rest_password'],
-            message=verification.code,
-            from_email=settings.DEFAULT_FROM_EMAIL,
-            recipient_list=[user.email_address],
-            fail_silently=True
-        )
+        data = {
+            "subject": "Reset your password for Evola",
+            "message": "Please enter the code to reset your password %s" % str(verification.code),
+            "from_email": settings.DEFAULT_FROM_EMAIL,
+            "recipient_list": [user.email_address]
+        }
+        send_email.delay(data)
         response = {
             "user_id": user.id,
             "expires_at": expires_at_millis
