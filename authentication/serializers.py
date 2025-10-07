@@ -27,8 +27,8 @@ from user.models import (
 User = get_user_model()
 
 EMAIL_SUBJECTS = {
-    "account_verification": "Verify Account for Evola",
-    "rest_password": "Reset Password for Evola"
+    "account_verification": "Account Verification for Evola",
+    "password_reset": "Password Reset for Evola"
 }
 
 
@@ -110,19 +110,24 @@ class UserSerializer(serializers.ModelSerializer):
 
         instance.save()
         return instance
-    
+
     def create_and_send_otp(self, user):
         otp, _ = AccountVerificationOtp.objects.update_or_create(
             user=user,
             defaults={'code': generate_otp()},
         )
-        data = {
-            "subject": "Account Verification for Evola",
-            "message": "Thank you for creating account in Evola. Please enter this otp %s to verify you account" % str(otp.code),
+        email_data = {
+            "name": user.full_name,
+            "subject": EMAIL_SUBJECTS.get("account_verification"),
+            "otp": otp.code,
+            "duration": getattr(settings, "OTP_EXPIRY_SECONDS", 900) // 60,
+            "logo_url": "https://cdn-icons-png.flaticon.com/512/5339/5339184.png",
+            "website_url": settings.DOMAIN,
             "from_email": settings.DEFAULT_FROM_EMAIL,
-            "recipient_list": [user.email_address]
+            "to_email": user.email_address,
+            "template_name": "emails/account_verification.html"
         }
-        send_email.delay(data)
+        send_email.delay(email_data)
 
 
 class AuthTokenSerializer(TokenObtainPairSerializer):
@@ -225,13 +230,18 @@ class ForgotPasswordSerializer(BaseOtpSerializer):
 
         expires_at = verification.created_at + timedelta(minutes=30)
         expires_at_millis = int(expires_at.timestamp() * 1000)
-        data = {
-            "subject": "Reset your password for Evola",
-            "message": "Please enter the code to reset your password %s" % str(verification.code),
+        email_data = {
+            "name": user.full_name,
+            "subject": EMAIL_SUBJECTS.get("password_reset"),
+            "otp": verification.code,
+            "duration": getattr(settings, "OTP_EXPIRY_SECONDS", 900) // 60,
+            "logo_url": "https://cdn-icons-png.flaticon.com/512/5339/5339184.png",
+            "website_url": settings.DOMAIN,
             "from_email": settings.DEFAULT_FROM_EMAIL,
-            "recipient_list": [user.email_address]
+            "to_email": user.email_address,
+            "template_name": "emails/password_reset.html"
         }
-        send_email.delay(data)
+        send_email.delay(email_data)
         response = {
             "user_id": user.id,
             "expires_at": expires_at_millis
@@ -303,13 +313,20 @@ class ResendVerificationCodeSerializer(BaseOtpSerializer):
         instance = AccountVerificationOtp.objects.get(user=user)
         otp = super().save(user=user, instance=instance, **kwargs)
 
-        send_mail(
-            subject="Account Verification",
-            message=otp.code,
-            from_email=settings.DEFAULT_FROM_EMAIL,
-            recipient_list=[user.email_address],
-            fail_silently=True
-        )
+        email_data = {
+            "name": user.full_name,
+            "subject": EMAIL_SUBJECTS.get("account_verification"),
+            "otp": otp.code,
+            "duration": getattr(settings, "OTP_EXPIRY_SECONDS", 900) // 60,
+            "logo_url": "https://cdn-icons-png.flaticon.com/512/5339/5339184.png",
+            "website_url": settings.DOMAIN,
+            "from_email": settings.DEFAULT_FROM_EMAIL,
+            "to_email": user.email_address,
+            "template_name": "emails/account_verification.html"
+        }
+
+        send_email.delay(email_data)
+
         return self.validated_data
 
 
@@ -455,16 +472,16 @@ class GoogleAuthSerializer(serializers.Serializer):
 
     def validate(self, attrs):
         id_token = attrs.get('id_token')
-        
+
         GOOGLE_TOKEN_INFO_URL = 'https://oauth2.googleapis.com/tokeninfo'
 
         # Verify token with Google
         token_info_res = requests.get(GOOGLE_TOKEN_INFO_URL, params={'id_token': id_token})
         if token_info_res.status_code != 200:
             raise serializers.ValidationError({'message': 'Invalid ID token.'})
-        
+
         token_info = token_info_res.json()
-        
+
         # Validate audience
         if token_info['aud'] != settings.GOOGLE_CLIENT_ID:
             raise serializers.ValidationError({'message': 'Invalid audience.'})
@@ -475,13 +492,13 @@ class GoogleAuthSerializer(serializers.Serializer):
 
         if not email:
             raise serializers.ValidationError({'message': 'Email not available in token.'})
-        
+
         self.email = email
         self.name = name
-        
+
         return attrs
-        
-    
+
+
     def save(self, **kwargs):
         user, created = User.objects.get_or_create(
             email_address=self.email, defaults={
@@ -534,16 +551,16 @@ class GoogleAuthSerializer(serializers.Serializer):
 
 #         token_data = token_res.json()
 #         id_token = token_data.get('id_token')
-        
+
 #         GOOGLE_TOKEN_INFO_URL = 'https://oauth2.googleapis.com/tokeninfo'
 
 #         # Verify token with Google
 #         token_info_res = requests.get(GOOGLE_TOKEN_INFO_URL, params={'id_token': id_token})
 #         if token_info_res.status_code != 200:
 #             raise serializers.ValidationError({'message': 'Invalid ID token.'})
-        
+
 #         token_info = token_info_res.json()
-        
+
 #         # Validate audience
 #         if token_info['aud'] != settings.GOOGLE_CLIENT_ID:
 #             raise serializers.ValidationError({'message': 'Invalid audience.'})
@@ -554,13 +571,13 @@ class GoogleAuthSerializer(serializers.Serializer):
 
 #         if not email:
 #             raise serializers.ValidationError({'message': 'Email not available in token.'})
-        
+
 #         self.email = email
 #         self.name = name
-        
+
 #         return attrs
-        
-    
+
+
 #     def save(self, **kwargs):
 #         user, created = User.objects.get_or_create(
 #             email_address=self.email, defaults={
