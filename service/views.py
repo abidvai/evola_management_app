@@ -1,7 +1,10 @@
+from django.shortcuts import get_object_or_404
+
 from rest_framework import status
 from rest_framework import parsers
 from rest_framework import generics
 from rest_framework import permissions
+from rest_framework.status import HTTP_403_FORBIDDEN
 from rest_framework.views import APIView
 from rest_framework.response import Response
 
@@ -16,10 +19,8 @@ from .models import (
 )
 from .serializers import (
     ServiceSerializer,
-    GallerySerializer,
-    AdditionalSerializer,
-    BenefitSerializer,
-    CreateServiceSerializer
+    CreateServiceSerializer,
+    UpdateServiceSerializer
 )
 
 
@@ -33,6 +34,28 @@ class CreateServiceAndItsRelatedInformation(APIView):
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+
+class UpdateServiceAndItsRelatedInformation(generics.GenericAPIView):
+    permission_classes = [IsSeller, ]
+    serializer_class = UpdateServiceSerializer
+
+    def post(self, *args, **kwargs):
+        service = get_object_or_404(Service, id=self.kwargs.get("pk"))
+
+        if service.seller.pk != self.request.user.pk:
+            return Response(
+                {"message": "You don't have permission to update this service"},
+                status=status.HTTP_403_FORBIDDEN
+            )
+
+        serializer = UpdateServiceSerializer(
+            data=self.request.data,
+            context={"service": service, "request": self.request}
+        )
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data, status=status.HTTP_200_OK)
 
 
 class ListService(generics.ListAPIView):

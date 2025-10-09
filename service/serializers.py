@@ -275,9 +275,12 @@ class CreateServiceSerializer(serializers.ModelSerializer):
         request = context.get("request")
         user = request.user
 
-        portfolio_photos = validated_data.pop("portfolio_photos", [])
-        additionals = validated_data.pop("additionals", [])
-        benefits = validated_data.pop("benefits", [])
+        try:
+            portfolio_photos = validated_data.pop("portfolio_photos", [])
+            additionals = validated_data.pop("additionals", [])
+            benefits = validated_data.pop("benefits", [])
+        except Exception:
+            ...
 
         with transaction.atomic():
             try:
@@ -294,17 +297,152 @@ class CreateServiceSerializer(serializers.ModelSerializer):
                 Gallery.objects.create(service=service, image=data)
 
             for data in additionals:
+                print("additionals data-----------", data)
+
                 additional_serializer = CreateAdditionalSerializer(data=data)
                 additional_serializer.is_valid(raise_exception=True)
                 Additional.objects.create(service=service, **data)
 
             for data in benefits:
+                print("my benefits---------------", data)
                 benefit_serializer = CreateBenefitSerializer(data=data)
                 benefit_serializer.is_valid(raise_exception=True)
                 Benefit.objects.create(service=service, **data)
 
         return service
     
+    def to_representation(self, instance):
+        response = super().to_representation(instance)
+        response["portfolio_photos"] = GallerySerializer(instance.gallery.all(), many=True).data
+        response["additionals"] = AdditionalSerializer(instance.additionals.all(), many=True).data
+        response["benefits"] = BenefitSerializer(instance.benefits.all(), many=True).data
+        return response
+
+
+class UpdateServiceSerializer(serializers.ModelSerializer):
+    deleted_portfolio_photos_ids = serializers.ListField(
+        child=serializers.IntegerField(),
+        required=False,
+        write_only=True
+    )
+    new_portfolio_photos = serializers.ListField(
+        child=serializers.FileField(),
+        required=False,
+        write_only=True
+    )
+    additionals = serializers.ListField(
+        child=serializers.DictField(),
+        required=False,
+        write_only=True
+    )
+    benefits = serializers.ListField(
+        child=serializers.DictField(),
+        required=False,
+        write_only=True
+    )
+    cover_photo = serializers.ImageField(required=False, allow_null=True)
+
+    class Meta:
+        model = Service
+        fields = (
+            "id",
+            "seller",
+            "category",
+            "title",
+            "description",
+            "location",
+            "place_id",
+            "latitude",
+            "longitude",
+            "time_from",
+            "time_to",
+            "cover_photo",
+            "overview_video",
+            "price",
+            "additionals",
+            "benefits",
+            "deleted_portfolio_photos_ids",
+            "new_portfolio_photos",
+            "created_at",
+            "updated_at",
+        )
+        read_only_fields = ("id", "seller",)
+
+    def validate_new_portfolio_photos(self, value):
+        allowed_extensions = ['.jpg', '.jpeg', '.png', '.webp']
+
+        for file in value:
+            ext = os.path.splitext(file.name)[1].lower()
+
+            if ext not in allowed_extensions:
+                raise serializers.ValidationError("Only JPG, PNG, and WEBP images are allowed.")
+
+            try:
+                file.seek(0)
+                Image.open(file).verify()
+                file.seek(0)
+            except Exception:
+                raise serializers.ValidationError("Please choose only image files for portfolio photos")
+        return value
+
+    def validate_additionals(self, value):
+        for a in value:
+            try:
+                Additional.objects.get(id=a.get("id"))
+            except Exception as e:
+                print(str(e))
+
+        return value
+
+    def validate_benefits(self, value):
+        for a in value:
+            try:
+                Benefit.objects.get(id=a.get("id"))
+            except Exception as e:
+                print(str(e))
+
+        return value
+
+    def create(self, validated_data, *args, **kwargs):
+        service = self.context.get("service")
+        try:
+            benefits = validated_data.pop("benefits", [])
+            additionals = validated_data.pop("additionals", [])
+            new_portfolio_photos = validated_data.pop("new_portfolio_photos", [])
+            deleted_portfolio_photos_ids = validated_data.pop("deleted_portfolio_photos_ids", [])
+        except Exception:
+            ...
+
+        Service.objects.update_or_create(
+            id=service.id,
+            defaults={
+                **validated_data
+            }
+        )
+
+        photos_to_delete = Gallery.objects.filter(id__in=deleted_portfolio_photos_ids)
+        photos_to_delete.delete()
+
+        for data in new_portfolio_photos:
+            print("new photo", data)
+            serializer = CreateGallerySerializer(data={"service": service.id, "image": data})
+            serializer.is_valid(raise_exception=True)
+            Gallery.objects.create(service=service, image=data)
+
+        for data in additionals:
+            additional = Additional.objects.get(id=data['id'])
+            additional_serializer = CreateAdditionalSerializer(instance=additional, data=data, partial=True)
+            additional_serializer.is_valid(raise_exception=True)
+            additional_serializer.save()
+
+        for data in benefits:
+            benefit = Benefit.objects.get(id=data['id'])
+            benefit_serializer = CreateBenefitSerializer(instance=benefit, data=data, partial=True)
+            benefit_serializer.is_valid(raise_exception=True)
+            benefit_serializer.save()
+
+        return service
+
     def to_representation(self, instance):
         response = super().to_representation(instance)
         response["portfolio_photos"] = GallerySerializer(instance.gallery.all(), many=True).data

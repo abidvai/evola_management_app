@@ -116,12 +116,12 @@ class Dashboard(APIView):
         user_serializer = UserSerializer(user)
 
         bookings = Order.objects.filter(seller=user)
-        income_sum = bookings.filter(paid=True).aggregate(Sum("amount"))
+        income_sum = bookings.filter(paid=True, status="Completed").aggregate(Sum("amount"))
 
         today = datetime.today() - timedelta(days=90)
         first_day_of_this_month = make_aware(datetime(today.year, today.month, 1))
         this_month_bookings = bookings.filter(created_at__gte=first_day_of_this_month)
-        this_month_income_sum = this_month_bookings.filter(paid=True).aggregate(Sum("amount"))
+        this_month_income_sum = this_month_bookings.filter(paid=True, status="Completed").aggregate(Sum("amount"))
 
         services = Service.objects.filter(seller=user)
         services_with_order_counts = services.annotate(

@@ -16,13 +16,28 @@ class GalleryTabular(admin.StackedInline):
     extra = 4
 
 
+class GalleryAdmin(admin.ModelAdmin):
+    list_display = ["service", "__str__"]
+
+
+class AdditionalTabular(admin.StackedInline):
+    model = Additional
+    extra = 3
+
+
+class BenefitTabular(admin.StackedInline):
+    model = Benefit
+    extra = 3
+
+
 class ServiceAdmin(admin.ModelAdmin):
     list_display = ["__str__", "seller", ]
-    inlines = [GalleryTabular, ]
+    inlines = [GalleryTabular, AdditionalTabular, BenefitTabular, ]
+
 
 
 admin.site.register(Service, ServiceAdmin)
-admin.site.register(Gallery)
+admin.site.register(Gallery, GalleryAdmin)
 admin.site.register(Additional)
 admin.site.register(Benefit)
 admin.site.register(Review)

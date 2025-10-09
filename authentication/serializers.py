@@ -138,7 +138,6 @@ class AuthTokenSerializer(TokenObtainPairSerializer):
     # Override validate to return extra data in payload
     def validate(self, attrs):
         try:
-            print(attrs)
             data = super().validate(attrs)
         except AuthenticationFailed:
             raise AuthenticationFailed(_("Invalid email or password. Please try again."))

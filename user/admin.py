@@ -4,7 +4,7 @@ from .models import User, AccountVerificationOtp, PasswordResetOtp
 
 
 class UserAdmin(admin.ModelAdmin):
-    list_display = ["__str__", "role", ]
+    list_display = ["__str__", "role", "email_address", ]
 
 
 admin.site.register(User, UserAdmin)
