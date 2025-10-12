@@ -9,7 +9,8 @@ from .views import (
     SubsribeToSite,
     ListCategoryWiseService,
     GetPrivacyPolicy,
-    GetContent
+    GetContent,
+    SearchService
 )
 
 
@@ -21,6 +22,7 @@ urlpatterns = [
     path("category/wise/service", ListCategoryWiseService.as_view(), name='category-wise-service'),
     path("privacy-policy", GetPrivacyPolicy.as_view(), name='privacy-policy'),
     path("content", GetContent.as_view(), name='content'),
+    path("search", SearchService.as_view(), name='search'),
 ]
 
 urlpatterns += [

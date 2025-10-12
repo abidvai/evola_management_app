@@ -281,13 +281,13 @@ class OrderSerializer(serializers.ModelSerializer):
         if current_status in ("Completed", "Cancelled"):
             self.return_invalid_update_response(current_status, instance)
 
-        if current_status == "Accepted" and order_status not in ("Pending", "Cancelled"):
+        if current_status == "Accepted" and order_status not in ("Pending", "Cancelled", "Accepted"):
             self.return_invalid_update_response(current_status, instance)
 
-        if current_status == "Pending" and order_status not in ("Accepted", "Cancelled"):
+        if current_status == "Pending" and order_status not in ("Accepted", "Cancelled", "Pending"):
             self.return_invalid_update_response(current_status, instance)
 
-        if current_status == "Active" and order_status not in ("Completed", ):
+        if current_status == "Active" and order_status not in ("Completed", "Active"):
             self.return_invalid_update_response(current_status, instance)
 
         return True

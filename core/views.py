@@ -1,4 +1,4 @@
-from django.db.models import Prefetch
+from django.db.models import Prefetch, Q
 
 from rest_framework import generics
 from rest_framework import status
@@ -84,4 +84,21 @@ class GetContent(generics.GenericAPIView):
         response = {
             "content": ContentSerializer(qs).data if qs else None
         }
+        return Response(response, status=status.HTTP_200_OK)
+
+
+class SearchService(APIView):
+    permission_classes = [permissions.AllowAny, ]
+
+    def get(self, *args, **kwargs):
+        response = []
+        keyword = self.request.query_params.get("keyword", None)
+
+        if keyword:
+            queryset = Service.objects.filter(
+                Q(title__icontains=keyword) |
+                Q(category__title__icontains=keyword)
+            ).filter(status="Approved")
+            response = ServiceSerializer(queryset, many=True).data
+
         return Response(response, status=status.HTTP_200_OK)
