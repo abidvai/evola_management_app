@@ -6,6 +6,14 @@ from .models import Conversation, Message
 from service.serializers import OfferSerializer
 
 
+class MediaSerializer(serializers.Serializer):
+    media = serializers.ImageField()
+
+
+class TextSerializer(serializers.Serializer):
+    text = serializers.CharField()
+
+
 class CoversationSerializer(serializers.ModelSerializer):
     class Meta:
         model = Conversation
@@ -53,9 +61,14 @@ class MessageSerializer(serializers.ModelSerializer):
 
     def to_representation(self, instance):
         response = super().to_representation(instance)
+
         if instance.offer:
             response['offer'] = OfferSerializer(instance.offer).data
+
+        response['media'] = instance.get_media_url()
+
         return response
+
 
 class SendMessageSerializer(serializers.ModelSerializer):
     offer_data = serializers.JSONField(required=False, read_only=True)
@@ -85,14 +98,27 @@ class SendMessageSerializer(serializers.ModelSerializer):
         message_type = attrs.get("message_type")
         service = attrs.get("service")
 
-        if message_type == "Offer" and service:
+        if message_type == "Offer":
+            if not service:
+                raise serializers.ValidationError({"message": "Service is required."})
+
             offer_data = self.initial_data.get("offer_data", {})
             offer_data.update({"service": service.id, "receiver": receiver.id})
             serializer = OfferSerializer(data=offer_data)
+            serializer.is_valid(raise_exception=True)
             self.offer_serializer = serializer
 
             if not serializer.is_valid():
                 raise serializers.ValidationError({"offer_data": serializer.errors})
+
+        elif message_type == "Text":
+            text = attrs.get("text")
+            text_serializer = TextSerializer(data={"text": text})
+            text_serializer.is_valid(raise_exception=True)
+
+        elif message_type == "Media":
+            media_serializer = MediaSerializer(data={"media": attrs.get("media")})
+            media_serializer.is_valid(raise_exception=True)
 
         if not users_are_members:
             raise serializers.ValidationError(
@@ -108,11 +134,72 @@ class SendMessageSerializer(serializers.ModelSerializer):
             self.validated_data['seen'] = True
 
         if message_type == "Text":
-            self.validated_data.pop("offer_data", None)
-            self.validated_data.pop("service", None)
-            return Message.objects.create(**self.validated_data)
+            try:
+                self.validated_data.pop("offer_data", None)
+                self.validated_data.pop("service", None)
+                return Message.objects.create(**self.validated_data)
+
+            except Exception as e:
+                print("Error in sending message", str(e))
 
         elif message_type == "Offer":
-            offer = self.offer_serializer.save()
-            self.validated_data['offer'] = offer
-            return Message.objects.create(**self.validated_data)
+            try:
+                offer = self.offer_serializer.save()
+                self.validated_data['offer'] = offer
+                return Message.objects.create(**self.validated_data)
+
+            except Exception as e:
+                print("Error in sending message", str(e))
+
+        elif message_type == "Media":
+            try:
+                self.validated_data.pop("offer_data", None)
+                self.validated_data.pop("service", None)
+                return Message.objects.create(**self.validated_data)
+
+            except Exception as e:
+                print("Error in sending message", str(e))
+
+        return validated_data
+
+
+class SendImageMessageSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = Message
+        fields = (
+            "id",
+            "conversation",
+            "sender",
+            "receiver",
+            "media",
+            "message_type",
+            "seen",
+            "created_at",
+        )
+
+    def validate(self, attrs):
+        sender = attrs.get("sender")
+        receiver = attrs.get("receiver")
+        conversation = attrs.get("conversation")
+        members = conversation.members.all()
+        users_are_members = sender in members and receiver in members
+        media_serializer = MediaSerializer(data={"media": attrs.get("media")})
+        media_serializer.is_valid(raise_exception=True)
+
+        if not users_are_members:
+            raise serializers.ValidationError(
+                {"message": "Either sender or receiver does not belong to the conversation inbox"})
+
+        return attrs
+
+    def create(self, validated_data):
+        conversation = self.validated_data.get("conversation")
+
+        if validated_data.get("receiver") in conversation.currently_in_inbox.all():
+            print("receiver in inbox", validated_data.get("receiver"))
+            validated_data['seen'] = True
+
+        instance = Message.objects.create(**validated_data)
+
+        return instance

@@ -37,3 +37,11 @@ class Message(models.Model):
     def __str__(self):
         return f"{self.sender.full_name} sent msg to {self.receiver.full_name}"
 
+    def get_media_url(self):
+        url = None
+        try:
+            url = f"{settings.DOMAIN}{self.media.url}"
+        except Exception:
+            ...
+        return url
+
