@@ -232,6 +232,7 @@ CHANNEL_LAYERS = {
 
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 DOMAIN = os.environ.get("DOMAIN", "http://localhost:8000")
+WEBSITE_URL = os.environ.get("WEBSITE_URL", "http://localhost:8000")
 
 # Social Auth
 GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID", "google_client_id")

@@ -122,7 +122,7 @@ class UserSerializer(serializers.ModelSerializer):
             "otp": otp.code,
             "duration": getattr(settings, "OTP_EXPIRY_SECONDS", 900) // 60,
             "logo_url": "https://cdn-icons-png.flaticon.com/512/5339/5339184.png",
-            "website_url": settings.DOMAIN,
+            "website_url": settings.WEBSITE_URL,
             "from_email": settings.DEFAULT_FROM_EMAIL,
             "to_email": user.email_address,
             "template_name": "emails/account_verification.html"
@@ -235,7 +235,7 @@ class ForgotPasswordSerializer(BaseOtpSerializer):
             "otp": verification.code,
             "duration": getattr(settings, "OTP_EXPIRY_SECONDS", 900) // 60,
             "logo_url": "https://cdn-icons-png.flaticon.com/512/5339/5339184.png",
-            "website_url": settings.DOMAIN,
+            "website_url": settings.WEBSITE_URL,
             "from_email": settings.DEFAULT_FROM_EMAIL,
             "to_email": user.email_address,
             "template_name": "emails/password_reset.html"
