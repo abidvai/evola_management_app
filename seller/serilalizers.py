@@ -171,7 +171,9 @@ class ReceivedOrderSerializer(OrderSerializer):
 class SellerServiceSerializer(ServiceSerializer):
     def to_representation(self, instance):
         response = super().to_representation(instance)
-        response['seller'] = instance.id
-        service_complete_orders = Order.objects.filter(service__service=instance, status="Completed")
-        response['complete_orders'] = service_complete_orders.count()
+        response['seller'] = instance.seller.id
+        orders = Order.objects.filter(service__service=instance)
+        service_complete_orders = orders.filter(status="Completed")
+        response['completed_orders'] = service_complete_orders.count()
+        response['active_orders'] = orders.filter(status="Active").count()
         return response

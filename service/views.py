@@ -9,16 +9,12 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 
 from user.permissions import IsSeller, IsServiceOwner
-
+from seller.serilalizers import SellerServiceSerializer
 
 from .models import (
-    Service,
-    Gallery,
-    Additional,
-    Benefit
+    Service
 )
 from .serializers import (
-    ServiceSerializer,
     CreateServiceSerializer,
     UpdateServiceSerializer
 )
@@ -60,7 +56,7 @@ class UpdateServiceAndItsRelatedInformation(generics.GenericAPIView):
 
 class ListService(generics.ListAPIView):
     permission_classes = [IsSeller, ]
-    serializer_class = ServiceSerializer
+    serializer_class = SellerServiceSerializer
 
     def get_queryset(self):
         return Service.objects.filter(seller=self.request.user)

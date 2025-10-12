@@ -87,12 +87,12 @@ class CheckoutSerializer(serializers.Serializer):
 
         try:
             self.order = Order.objects.get(id=order_id, user=self.user)
-            
-            if self.order.status != "Pending":
-                raise serializers.ValidationError({"message": "Your order status is '%s'. You can't pay for this order" % self.order.status})
-            
+
             if self.order.paid:
                 raise serializers.ValidationError({"message": "The order is already active"})
+
+            if self.order.status != "Accepted":
+                raise serializers.ValidationError({"message": "Your order status is '%s'. You can't pay for this order" % self.order.status})
             
         except Order.DoesNotExist:
             raise serializers.ValidationError({"message": "No user order found with the following order ID"})
@@ -247,12 +247,52 @@ class OrderSerializer(serializers.ModelSerializer):
         service = instance.service.service
         seller = instance.seller
         additionals = [ {"title": a.additional.title, "price": a.additional.price} for a in instance.additionals.all()]
-        response['service'] = {"id": service.id, "title": service.title, "category": service.category.title, "cover_photo": service.get_cover_photo()}
-        response['seller'] = {"full_name": seller.full_name, "email_address": seller.email_address, "phone_number": seller.phone_number, "photo": seller.get_photo()}
+        response['service'] = {"id": service.id,
+                               "title": service.title,
+                               "category": service.category.title,
+                               "price": instance.service.price,
+                               "cover_photo": service.get_cover_photo()}
+        response['seller'] = {
+            "full_name": seller.full_name,
+            "email_address": seller.email_address,
+            "phone_number": seller.phone_number,
+            "photo": seller.get_photo()
+        }
         response['additionals'] = additionals
         try:
             response['payment_method'] = instance.payment.method
         except Exception as e:
             print(str(e))
         return response
-    
+
+    def return_invalid_update_response(self, current_status: str, instance: Order):
+        raise serializers.ValidationError(
+            {
+                "id": instance.id,
+                "status": current_status,
+                "success": bool(False),
+                "message": "Can't update"
+            }
+        )
+
+    def validate_action(self, order_status: str, instance: Order):
+        current_status = instance.status
+
+        if current_status in ("Completed", "Cancelled"):
+            self.return_invalid_update_response(current_status, instance)
+
+        if current_status == "Accepted" and order_status not in ("Pending", "Cancelled"):
+            self.return_invalid_update_response(current_status, instance)
+
+        if current_status == "Pending" and order_status not in ("Accepted", "Cancelled"):
+            self.return_invalid_update_response(current_status, instance)
+
+        if current_status == "Active" and order_status not in ("Completed", ):
+            self.return_invalid_update_response(current_status, instance)
+
+        return True
+
+    def update(self, instance, validated_data):
+        order_status = validated_data.get("status")
+        self.validate_action(order_status, instance)
+        return super().update(instance, validated_data)

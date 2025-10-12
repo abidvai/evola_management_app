@@ -88,6 +88,11 @@ class UpdateOrderStatus(generics.UpdateAPIView):
     queryset = Order.objects.all()
 
     def update(self, request, *args, **kwargs):
+        order_status = request.data.get("status", None)
+
+        if not  order_status:
+            return Response({"status": "The field is required."}, status=status.HTTP_400_BAD_REQUEST)
+
         instance = self.get_object()
         serializer = self.get_serializer(instance, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
@@ -99,7 +104,12 @@ class UpdateOrderStatus(generics.UpdateAPIView):
             instance._prefetched_objects_cache = {}
 
         return Response(
-            {"id": serializer.data.get("id"), "status": serializer.data.get("status")},
+            {
+                "id": serializer.data.get("id"),
+                "status": serializer.data.get("status"),
+                "success": True,
+                "message": "Status updated"
+            },
             status=status.HTTP_200_OK
         )
 
