@@ -29,7 +29,7 @@ from .serailzers import (
     UserDetailsSerializer
 )
 
-from .utils import get_last_n_month_earnings
+from .utils import get_current_and_last_year_earnings
 
 
 class Signin(TokenObtainPairView):
@@ -55,7 +55,7 @@ class Dashboard(generics.GenericAPIView):
                 "total_pending": total_orders.filter(status="Pending").count(),
                 "total_cancelled": total_orders.filter(status="Cancelled").count()
             },
-            "last_twelve_month_earning": get_last_n_month_earnings()
+            "last_twelve_month_earning": get_current_and_last_year_earnings()
         }
 
         return Response(response, status=status.HTTP_200_OK)
