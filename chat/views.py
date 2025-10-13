@@ -1,15 +1,15 @@
-from asgiref.sync import async_to_sync
-
 from rest_framework import status
 from rest_framework import parsers
 from rest_framework import generics
 from rest_framework import permissions
 from rest_framework.response import Response
 
-from channels.layers import get_channel_layer
-
 from .tasks import send_message_to_channels
-from .serializers import SendImageMessageSerializer, MessageSerializer
+from .serializers import (
+    SendImageMessageSerializer,
+    MessageSerializer,
+    ConversationSerializer
+)
 
 
 class SendImageMessage(generics.GenericAPIView):
@@ -36,3 +36,11 @@ class SendImageMessage(generics.GenericAPIView):
             }
         })
         return Response(response, status=status.HTTP_201_CREATED)
+
+
+class ListConversation(generics.ListAPIView):
+    permission_classes = [permissions.IsAuthenticated, ]
+    serializer_class = ConversationSerializer
+
+    def get_queryset(self):
+        return self.request.user.conversations.all()

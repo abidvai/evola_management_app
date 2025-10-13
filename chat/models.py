@@ -7,7 +7,7 @@ from service.models import Offer, Service
 class Conversation(models.Model):
     conversation_id = models.CharField(max_length=250, unique=True)
     members = models.ManyToManyField(settings.AUTH_USER_MODEL, blank=False, related_name="conversations")
-    currently_in_inbox = models.ManyToManyField(settings.AUTH_USER_MODEL, related_name="in_inboxes")
+    currently_in_inbox = models.ManyToManyField(settings.AUTH_USER_MODEL, related_name="in_inboxes", blank=True)
     created_at = models.DateField(auto_now_add=True)
 
     def __str__(self):
@@ -44,4 +44,3 @@ class Message(models.Model):
         except Exception:
             ...
         return url
-

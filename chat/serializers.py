@@ -14,14 +14,31 @@ class TextSerializer(serializers.Serializer):
     text = serializers.CharField()
 
 
-class CoversationSerializer(serializers.ModelSerializer):
+class ConversationSerializer(serializers.ModelSerializer):
     class Meta:
         model = Conversation
         fields = (
+            "id",
             "conversation_id",
             "members",
             "currently_in_inbox"
         )
+
+    def to_representation(self, instance):
+        context = self.context
+        request = context.get("request")
+        user = request.user
+        user1, user2 = instance.members.all()[:2]
+        chat_with = user1 if user.id == user2.id else user2
+        response = super().to_representation(instance)
+        response['chat_with'] = {
+            "id": chat_with.id,
+            "full_name": chat_with.full_name,
+            "photo": chat_with.get_photo(),
+            "is_online": chat_with.is_online
+        }
+        response.pop("members")
+        return response
 
 
 class MessageSerializer(serializers.ModelSerializer):

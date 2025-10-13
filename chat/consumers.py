@@ -4,9 +4,10 @@ from django.contrib.auth import get_user_model
 from asgiref.sync import async_to_sync
 from channels.generic.websocket import WebsocketConsumer
 
-from .models import Conversation, Message
+from .models import Conversation
 from .utils import generate_conversation_id
 from .serializers import SendMessageSerializer, MessageSerializer
+from .tasks import connect_user_to_app, disconnect_user_from_app
 
 
 User = get_user_model()
@@ -22,12 +23,13 @@ class SocketConsumer(WebsocketConsumer):
 
         self.room_name = f"chat_{self.user.id}"
         async_to_sync(self.channel_layer.group_add)(self.room_name, self.channel_name)
-        User.objects.filter(pk=self.user.pk).update(is_online=True)
+        connect_user_to_app.delay(self.user.id)
 
         self.accept()
 
     def disconnect(self, code):
-        super().disconnect(code)
+        disconnect_user_from_app.delay(self.user.id)
+        return super().disconnect(code)
 
     def create_conversation(self, user_id_1, user_id_2):
         conversation_id = generate_conversation_id(user_id_1, user_id_2)
