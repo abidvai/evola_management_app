@@ -1,4 +1,3 @@
-from idna.idnadata import codepoint_classes
 from rest_framework.permissions import BasePermission
 
 

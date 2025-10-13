@@ -4,6 +4,8 @@ from rest_framework import generics
 from rest_framework import permissions
 from rest_framework.response import Response
 
+from .permissions import DoesBelongToInbox
+from .models import Conversation, Message
 from .tasks import send_message_to_channels
 from .serializers import (
     SendImageMessageSerializer,
@@ -44,3 +46,19 @@ class ListConversation(generics.ListAPIView):
 
     def get_queryset(self):
         return self.request.user.conversations.all()
+
+
+class ConversationMessages(generics.RetrieveAPIView):
+    permission_classes = [DoesBelongToInbox, ]
+    serializer_class = ConversationSerializer
+
+    def get_queryset(self):
+        return self.request.user.conversations.all()
+
+    def retrieve(self, request, *args, **kwargs):
+        instance = self.get_object()
+        messages = Message.objects.filter(conversation=instance)
+        serializer = MessageSerializer(messages, many=True)
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+

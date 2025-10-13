@@ -31,13 +31,23 @@ class ConversationSerializer(serializers.ModelSerializer):
         user1, user2 = instance.members.all()[:2]
         chat_with = user1 if user.id == user2.id else user2
         response = super().to_representation(instance)
+        last_message = None
+        messages = Message.objects.filter(conversation=instance).order_by('-id')
+
+        if messages.exists():
+            last_message = MessageSerializer(messages.first()).data
+
+
         response['chat_with'] = {
             "id": chat_with.id,
             "full_name": chat_with.full_name,
             "photo": chat_with.get_photo(),
             "is_online": chat_with.is_online
         }
+        response['last_message'] = last_message
+
         response.pop("members")
+
         return response
 
 
@@ -78,7 +88,18 @@ class MessageSerializer(serializers.ModelSerializer):
 
     def to_representation(self, instance):
         response = super().to_representation(instance)
-
+        sender = instance.sender
+        receiver = instance.receiver
+        response['sender'] = {
+            "id": sender.id,
+            "full_name": sender.full_name,
+            "photo": sender.get_photo()
+        }
+        response['receiver'] = {
+            "id": receiver.id,
+            "full_name": receiver.full_name,
+            "photo": receiver.get_photo()
+        }
         if instance.offer:
             response['offer'] = OfferSerializer(instance.offer).data
 
