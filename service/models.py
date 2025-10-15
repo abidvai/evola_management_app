@@ -10,7 +10,8 @@ class Service(Timestamp):
     STATUS = (
         ("Pending", "Pending"),
         ("Approved", "Approved"),
-        ("Suspended", "Suspended")
+        ("Suspended", "Suspended"),
+        ("Declined", "Declined")
     )
     seller = models.ForeignKey(settings.AUTH_USER_MODEL, related_name='services', on_delete=models.CASCADE)
     category = models.ForeignKey(Category, related_name='services', on_delete=models.CASCADE)

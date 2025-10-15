@@ -11,6 +11,10 @@ from rest_framework_simplejwt.views import (
     TokenRefreshView
 )
 
+from core.throttles import (
+    SignupRateThrottle,
+    LoginRateThrottle
+)
 from .serializers import (
     UserSerializer,
     AuthTokenSerializer,
@@ -64,6 +68,7 @@ class VerifyEmail(generics.GenericAPIView):
 
 class Signin(TokenObtainPairView):
     serializer_class = AuthTokenSerializer
+    throttle_classes = [LoginRateThrottle, ]
 
 
 class ForgotPassword(generics.GenericAPIView):

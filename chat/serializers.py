@@ -42,7 +42,8 @@ class ConversationSerializer(serializers.ModelSerializer):
             "id": chat_with.id,
             "full_name": chat_with.full_name,
             "photo": chat_with.get_photo(),
-            "is_online": chat_with.is_online
+            "is_online": chat_with.is_online,
+            "last_login": chat_with.last_login
         }
         response['last_message'] = last_message
 
