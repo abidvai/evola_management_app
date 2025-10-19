@@ -68,7 +68,7 @@ class VerifyEmail(generics.GenericAPIView):
 
 class Signin(TokenObtainPairView):
     serializer_class = AuthTokenSerializer
-    throttle_classes = [LoginRateThrottle, ]
+    # throttle_classes = [LoginRateThrottle, ]
 
 
 class ForgotPassword(generics.GenericAPIView):

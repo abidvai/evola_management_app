@@ -150,14 +150,14 @@ OTP_EXPIRY_SECONDS = 60 * 15
 
 # Rest framework config
 REST_FRAMEWORK = {
-    'DEFAULT_THROTTLE_CLASSES': [
-        'core.throttles.SignupRateThrottle',
-        'core.throttles.LoginRateThrottle',
-    ],
-    'DEFAULT_THROTTLE_RATES': {
-        'signup': '10/minute',
-        'login': '20/minute'
-    },
+    # 'DEFAULT_THROTTLE_CLASSES': [
+    #     'core.throttles.SignupRateThrottle',
+    #     'core.throttles.LoginRateThrottle',
+    # ],
+    # 'DEFAULT_THROTTLE_RATES': {
+    #     'signup': '10/minute',
+    #     'login': '20/minute'
+    # },
     'DEFAULT_AUTHENTICATION_CLASSES': (
         'rest_framework_simplejwt.authentication.JWTAuthentication',
     ),

@@ -7,6 +7,7 @@ from rest_framework import generics
 from rest_framework import parsers
 from rest_framework import permissions
 from rest_framework.response import Response
+from rest_framework.views import APIView
 
 from rest_framework_simplejwt.views import (
     TokenObtainPairView
@@ -135,3 +136,12 @@ class CreateContent(generics.CreateAPIView):
     def create(self, request, *args, **kwargs):
         Content.objects.all().delete()
         return super().create(request, *args, **kwargs)
+
+
+class UpdateServiceRequest(generics.UpdateAPIView):
+    permission_classes = [permissions.IsAdminUser, ]
+    serializer_class = ServiceRequestSerializer
+    queryset = Service.objects.all()
+
+    def update(self, request, *args, **kwargs):
+        return super().update(request, partial=True, *args, **kwargs)
