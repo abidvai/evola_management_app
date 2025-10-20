@@ -12,11 +12,17 @@ from rest_framework_simplejwt.views import (
     TokenObtainPairView
 )
 
-from service.models import Service
 
-from core.models import PrivacyPolicy, Content
 from core.paginations import LargeResultsSetPagination
-from core.serializers import PrivacyPolicySerializer, ContentSerializer
+
+from service.models import Service
+from core.models import PrivacyPolicy, Content, Subscriber
+
+from core.serializers import (
+    PrivacyPolicySerializer,
+    ContentSerializer,
+    SubscriberSerializer
+)
 
 from order.models import Order
 
@@ -151,3 +157,9 @@ class UpdateServiceRequest(generics.UpdateAPIView):
 
     def update(self, request, *args, **kwargs):
         return super().update(request, partial=True, *args, **kwargs)
+
+
+class SubscriberList(generics.ListAPIView):
+    permission_classes = [permissions.IsAdminUser, ]
+    serializer_class = SubscriberSerializer
+    queryset = Subscriber.objects.order_by('email_address')
