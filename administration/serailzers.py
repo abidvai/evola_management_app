@@ -10,6 +10,7 @@ from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
 from order.models import Order
 from service.models import Service, Review
+from order.serializers import OrderedAdditionalSerializer
 
 
 class AuthTokenSerializer(TokenObtainPairSerializer):
@@ -61,6 +62,20 @@ class OrderSerializer(serializers.ModelSerializer):
         response['seller'] = instance.seller.full_name
         response['buyer'] = instance.user.full_name
         response['event_name'] = instance.service.service.title
+        return response
+
+
+class OrderDetailsSerializer(OrderSerializer):
+    def to_representation(self, instance):
+        response = super().to_representation(instance)
+        seller = instance.seller
+        buyer = instance.user
+        service = instance.service.service
+        additionals = instance.additionals.all()
+        response['seller'] = {"id": seller.id, "full_name": seller.full_name, "photo": seller.get_photo()}
+        response['buyer'] = {"id": buyer.id, "full_name": buyer.full_name, "photo": buyer.get_photo()}
+        response['service'] = {"id": service.id, "title": service.title, "cover_photo": service.get_cover_photo()}
+        response['additionals'] = OrderedAdditionalSerializer(additionals, many=True).data
         return response
 
 

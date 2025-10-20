@@ -8,6 +8,7 @@ from .views import (
     UserDetails,
     ServiceRequest,
     OrderList,
+    OrderDetails,
     CreatePrivacyPolicy,
     CreateContent,
     UpdateServiceRequest
@@ -20,6 +21,7 @@ urlpatterns = [
     path("user/details/<int:pk>", UserDetails.as_view(), name='admin-user-details'),
     path("seller/details/<int:pk>", SellerDetails.as_view(), name='admin-seller-details'),
     path("order/list", OrderList.as_view(), name='admin-order-list'),
+    path("order/details/<int:pk>", OrderDetails.as_view(), name='admin-order-details'),
     path("service/request", ServiceRequest.as_view(), name='admin-service-request-list'),
     path("service/request/update/<int:pk>", UpdateServiceRequest.as_view(), name='admin-service-request-update'),
     path("site/privacy-policy/create", CreatePrivacyPolicy.as_view(), name='admin-privacy-policy'),

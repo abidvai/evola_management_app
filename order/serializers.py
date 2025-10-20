@@ -222,6 +222,17 @@ class OrderedAdditionalSerializer(serializers.ModelSerializer):
             "price"
         )
 
+    def to_representation(self, instance):
+        response = super().to_representation(instance)
+        additional = instance.additional
+        response.update({
+            "title": additional.title,
+            "image": additional.image.url,
+            "description": additional.description
+        })
+        response.pop("additional")
+        return response
+
 
 class OrderSerializer(serializers.ModelSerializer):
     class Meta:

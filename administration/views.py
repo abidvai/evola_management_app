@@ -7,7 +7,6 @@ from rest_framework import generics
 from rest_framework import parsers
 from rest_framework import permissions
 from rest_framework.response import Response
-from rest_framework.views import APIView
 
 from rest_framework_simplejwt.views import (
     TokenObtainPairView
@@ -26,6 +25,7 @@ from .serailzers import (
     AdminUserSerializer,
     ServiceRequestSerializer,
     OrderSerializer,
+    OrderDetailsSerializer,
     SellerDetailsSerializer,
     UserDetailsSerializer
 )
@@ -107,6 +107,12 @@ class OrderList(generics.ListAPIView):
             "total_cancelled_orders": self.get_queryset().filter(status="Cancelled").count()
         }
         return Response(response, status=status.HTTP_200_OK)
+
+
+class OrderDetails(generics.RetrieveAPIView):
+    permission_classes = [permissions.IsAdminUser, ]
+    serializer_class = OrderDetailsSerializer
+    queryset = Order.objects.all()
 
 
 class ServiceList:
