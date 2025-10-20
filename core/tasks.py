@@ -28,4 +28,4 @@ def send_email(email_data: dict) -> None:
         [email_data.get("to_email")]
     )
     msg.attach_alternative(html_content, "text/html")
-    msg.send(fail_silently=False)
+    msg.send(fail_silently=True)

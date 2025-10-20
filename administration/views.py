@@ -33,7 +33,8 @@ from .serailzers import (
     OrderSerializer,
     OrderDetailsSerializer,
     SellerDetailsSerializer,
-    UserDetailsSerializer
+    UserDetailsSerializer,
+    SendEmailToUsersSerializer
 )
 
 from .utils import get_current_and_last_year_earnings
@@ -163,3 +164,17 @@ class SubscriberList(generics.ListAPIView):
     permission_classes = [permissions.IsAdminUser, ]
     serializer_class = SubscriberSerializer
     queryset = Subscriber.objects.order_by('email_address')
+
+
+class SendMarketingEmails(generics.GenericAPIView):
+    permission_classes = [permissions.IsAdminUser, ]
+    serializer_class = SendEmailToUsersSerializer
+
+    def post(self, *args, **kwargs):
+        serializer = self.get_serializer(data=self.request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(
+            {"message": "Successful. Emails will be sent in a while"},
+            status=status.HTTP_201_CREATED
+        )

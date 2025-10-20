@@ -1,4 +1,6 @@
 from decimal import Decimal
+from pickle import FRAME
+
 from django.db.models import Sum
 from django.contrib.auth import get_user_model
 from django.utils.translation import gettext_lazy as _
@@ -7,10 +9,12 @@ from rest_framework import serializers
 from rest_framework.exceptions import AuthenticationFailed
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 
-
+from core.models import Subscriber
 from order.models import Order
 from service.models import Service, Review
 from order.serializers import OrderedAdditionalSerializer
+
+from .tasks import send_bulk_emails
 
 
 class AuthTokenSerializer(TokenObtainPairSerializer):
@@ -137,3 +141,44 @@ class UserDetailsSerializer(AdminUserSerializer):
             "active_orders": OrderSerializer(active_orders, many=True).data,
         })
         return response
+
+
+class SendEmailToUsersSerializer(serializers.Serializer):
+    USER_CHOICES = (
+        ("All", "All"),
+        ("Sellers", "Sellers"),
+        ("Buyers", "Buyers"),
+        ("Subscribers", "Subscribers")
+    )
+
+    target_audience = serializers.ChoiceField(choices=USER_CHOICES)
+    subject = serializers.CharField()
+    body = serializers.CharField()
+
+    def get_receivers(self):
+        receivers = []
+        to = self.validated_data.get("target_audience")
+        users = get_user_model().objects.filter(is_active=True, is_superuser=False)
+
+        if to == "All":
+            receivers = users
+
+        elif to == "Sellers":
+            receivers = users.filter(role="Seller")
+
+        elif to == "Buyers":
+            receivers = users.filter(role="Buyer")
+
+        elif to == "Subscribers":
+            receivers = Subscriber.objects.all()
+
+        return receivers
+
+    def save(self, **kwargs):
+        emails = [ user.email_address for user in self.get_receivers()]
+
+        send_bulk_emails.delay(
+            self.validated_data.get("subject"),
+            self.validated_data.get("body"),
+            emails
+        )
