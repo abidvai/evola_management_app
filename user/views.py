@@ -15,7 +15,7 @@ from core.paginations import StandardResultsSetPagination
 from service.models import Saved, Service
 from service.serializers import SavedServiceSerializer
 
-from order.models import Order
+from order.models import Order, OrderedAdditional
 from order.serializers import CheckoutSerializer, OrderSerializer, BookingSerializer
 
 from .permissions import AccountOwner
@@ -139,6 +139,25 @@ class ListOrder(generics.ListAPIView):
 
     def get_queryset(self):
         return Order.objects.filter(user=self.request.user)
+
+
+class DeletePendingOrder(generics.DestroyAPIView):
+    permission_classes = [permissions.IsAuthenticated, ]
+    serializer_class = OrderSerializer
+
+    def get_queryset(self):
+        return Order.objects.filter(user=self.request.user)
+
+    def destroy(self, request, *args, **kwargs):
+        instance = self.get_object()
+        ordered_service = instance.service
+        additionals = instance.additionals.all()
+
+        additionals.delete()
+        self.perform_destroy(instance)
+        ordered_service.delete()
+
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 # Profile

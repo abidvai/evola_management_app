@@ -12,6 +12,7 @@ from .views import (
     BookService,
     CreateCheckoutSession,
     ListOrder,
+    DeletePendingOrder,
     ViewSeller,
     PaymentHistory,
 )
@@ -24,6 +25,7 @@ urlpatterns = [
     path("saved-list", ListSavedService.as_view(), name='list-saved-service'),
     path("book-service", BookService.as_view(), name="book-service"),
     path("order-history", ListOrder.as_view(), name="list-orders"),
+    path("delete-pending-order/<int:pk>", DeletePendingOrder.as_view(), name='delete-pending-order'),
     path("checkout", CreateCheckoutSession.as_view(), name="checkout"),
     path("retrieve", Retrieve.as_view(), name='retrieve'),
     path("update", Update.as_view(), name='update'),
