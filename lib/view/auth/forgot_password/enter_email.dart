@@ -1,46 +1,20 @@
 import 'package:evola/constants/app_colors.dart';
 import 'package:evola/routes.dart';
+import 'package:evola/view/auth/controller/customer/forgot_password_controller.dart';
 import 'package:evola/widgets/input_field_v_one.dart';
 import 'package:evola/widgets/primary_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
+import 'package:get/get_core/src/get_main.dart';
 
-class EnterResetEmail extends StatefulWidget {
-  const EnterResetEmail({super.key});
+class EnterResetEmail extends StatelessWidget {
+  EnterResetEmail({super.key});
 
-  @override
-  State<EnterResetEmail> createState() => _EnterResetEmailState();
-}
-
-class _EnterResetEmailState extends State<EnterResetEmail> {
-  String? _emailError;
-
-  final TextEditingController _emailController = TextEditingController();
-
-  @override
-  void dispose() {
-    _emailController.dispose();
-    super.dispose();
-  }
+  final forgotPassController = Get.put(ForgotPasswordController());
 
   void _sendVerificationCode() {
-    if (_emailController.text.isEmpty) {
-      setState(() {
-        _emailError = '* Please enter your email address';
-      });
-
-      Future.delayed(const Duration(seconds: 2), () {
-        setState(() {
-          _emailError = null;
-        });
-      });
-
-      return;
-    }
-
-    myRoutes.push(
-      '${CustomRouts.verifyEmail}?email=${_emailController.text}',
-    );
+    forgotPassController.sendCode(forgotPassController.emailController.text);
   }
 
   @override
@@ -85,7 +59,7 @@ class _EnterResetEmailState extends State<EnterResetEmail> {
               ),
               SizedBox(height: 12.h),
               Text(
-                'We will send you a 4 digit verification code to verify that it\'s really you.',
+                'We will send you a 6 digit verification code to verify that it\'s really you.',
                 style: TextStyle(
                   color: AppColors.text,
                   fontSize: 14.sp,
@@ -95,14 +69,22 @@ class _EnterResetEmailState extends State<EnterResetEmail> {
                 textAlign: TextAlign.center,
               ),
               SizedBox(height: 24.h),
-              InputFieldVOne(
-                title: 'Email',
-                hintText: 'Enter you email.',
-                controller: _emailController,
-                error: _emailError,
-              ),
+              Obx(() {
+                return InputFieldVOne(
+                  title: 'Email',
+                  hintText: 'Enter you email.',
+                  controller: forgotPassController.emailController,
+                  error: forgotPassController.emailError.value,
+                );
+              }),
               SizedBox(height: 36.h),
-              PrimaryButton(text: 'Continue', onTap: _sendVerificationCode),
+              Obx(() {
+                return PrimaryButton(
+                  text: 'Continue',
+                  onTap: _sendVerificationCode,
+                  loading: forgotPassController.isLoading.value,
+                );
+              }),
             ],
           ),
         ),

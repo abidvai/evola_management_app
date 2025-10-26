@@ -1,133 +1,33 @@
 import 'package:evola/constants/app_colors.dart';
+import 'package:evola/constants/helper/App_helper.dart';
 import 'package:evola/routes.dart';
+import 'package:evola/view/auth/controller/customer/signup_controller.dart';
 import 'package:evola/widgets/input_field_v_one.dart';
 import 'package:evola/widgets/primary_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:evola/utils.dart' as utils;
+import 'package:get/get.dart';
+import 'package:get/get_core/src/get_main.dart';
 
-class SignUpScreen extends StatefulWidget {
-  const SignUpScreen({super.key});
+class SignUpScreen extends StatelessWidget {
+  SignUpScreen({super.key});
 
-  @override
-  State<SignUpScreen> createState() => _SignUpScreenState();
-}
+  final signUpController = Get.put(SignupController());
 
-class _SignUpScreenState extends State<SignUpScreen> {
-  final TextEditingController _nameController = TextEditingController();
-  final TextEditingController _emailController = TextEditingController();
-  final TextEditingController _passwordController = TextEditingController();
-
-  bool _termsAgreed = false;
-
-  bool _signingUp = false;
-  String? _nameError;
-  String? _emailError;
-  String? _passwordError;
-
-  @override
-  void dispose() {
-    _nameController.dispose();
-    _emailController.dispose();
-    _passwordController.dispose();
-    super.dispose();
-  }
-
-  void _signUp() async {
-    if (_nameController.text.isEmpty) {
-      setState(() {
-        _nameError = '* Please enter your name';
-      });
-
-      Future.delayed(const Duration(seconds: 2), () {
-        setState(() {
-          _nameError = null;
-        });
-      });
-
-      return;
-    }
-
-    if (_emailController.text.isEmpty) {
-      setState(() {
-        _emailError = '* Please enter your email address';
-      });
-
-      Future.delayed(const Duration(seconds: 2), () {
-        setState(() {
-          _emailError = null;
-        });
-      });
-
-      return;
-    }
-
-    if (!utils.isValidEmail(_emailController.text)) {
-      setState(() {
-        _emailError = '* Please enter a valid email address';
-      });
-
-      Future.delayed(const Duration(seconds: 2), () {
-        setState(() {
-          _emailError = null;
-        });
-      });
-
-      return;
-    }
-
-    if (_passwordController.text.isEmpty) {
-      setState(() {
-        _passwordError = '* Please enter your password';
-      });
-
-      Future.delayed(const Duration(seconds: 2), () {
-        setState(() {
-          _passwordError = null;
-        });
-      });
-
-      return;
-    }
-
-    if (!_termsAgreed) {
-      utils.showCustomToast(
-        text: 'Please agree to the terms and conditions to continue',
-      );
-      return;
-    }
-
-    setState(() {
-      _signingUp = true;
-    });
-
-    // final response = await utils.CustomHttp.post(
-    //   endpoint: '/auth/signup',
-    //   needAuth: false,
-    //   body: {
-    //     "email": _emailController.text,
-    //     "password": _passwordController.text,
-    //     "fullName": _nameController.text,
-    //   },
-    // );
-
-    // if (response.statusCode == 200) {
-    //   myRoutes.push(
-    //     '${CustomRouts.signUpVerification}?email=${_emailController.text}',
-    //   );
-    // }
-    myRoutes.push(
-      '${CustomRouts.signUpVerification}?email=${_emailController.text}',
+  _signup() async {
+    await signUpController.signup(
+      signUpController.nameController.text.trim().toString(),
+      signUpController.emailController.text.trim().toString(),
+      signUpController.passwordController.text.toString(),
+      signUpController.rePassword.text.toString(),
     );
-
-    setState(() {
-      _signingUp = false;
-    });
   }
 
   @override
   Widget build(BuildContext context) {
+
     return Scaffold(
       body: Container(
         width: double.infinity,
@@ -154,26 +54,42 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 style: TextStyle(color: AppColors.deselected, fontSize: 14.sp),
               ),
               SizedBox(height: 20.h),
-              InputFieldVOne(
-                title: 'Full Name',
-                hintText: 'Enter you name.',
-                controller: _nameController,
-                error: _nameError,
+              Obx(
+                () => InputFieldVOne(
+                  title: 'Full Name',
+                  hintText: 'Enter you name.',
+                  controller: signUpController.nameController,
+                  error: signUpController.nameError.value,
+                ),
               ),
               SizedBox(height: 20.h),
-              InputFieldVOne(
-                title: 'Email',
-                hintText: 'Enter you email.',
-                controller: _emailController,
-                error: _emailError,
+              Obx(
+                () => InputFieldVOne(
+                  title: 'Email',
+                  hintText: 'Enter you email.',
+                  controller: signUpController.emailController,
+                  error: signUpController.emailError.value,
+                ),
               ),
               SizedBox(height: 20.h),
-              InputFieldVOne(
-                isPasswordField: true,
-                title: 'Password',
-                hintText: 'Enter your password.',
-                controller: _passwordController,
-                error: _passwordError,
+              Obx(
+                () => InputFieldVOne(
+                  isPasswordField: true,
+                  title: 'Password',
+                  hintText: 'Enter your password.',
+                  controller: signUpController.passwordController,
+                  error: signUpController.passwordError.value,
+                ),
+              ),
+              SizedBox(height: 12.h),
+              Obx(
+                () => InputFieldVOne(
+                  isPasswordField: true,
+                  title: 'Re-write Password',
+                  hintText: 'Enter your password.',
+                  controller: signUpController.rePassword,
+                  error: signUpController.rePasswordError.value,
+                ),
               ),
               SizedBox(height: 12.h),
               SizedBox(
@@ -184,21 +100,24 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     SizedBox(
                       width: 24.w,
                       height: 24.w,
-                      child: Checkbox(
-                        splashRadius: 0,
-                        visualDensity: VisualDensity(
-                          horizontal: 0,
-                          vertical: 0,
-                        ),
-                        activeColor: AppColors.primary,
-                        side: BorderSide(color: AppColors.primary, width: 1.5),
-                        value: _termsAgreed,
-                        onChanged: (value) {
-                          setState(() {
-                            _termsAgreed = value!;
-                          });
-                        },
-                      ),
+                      child: Obx(() {
+                        return Checkbox(
+                          splashRadius: 0,
+                          visualDensity: VisualDensity(
+                            horizontal: 0,
+                            vertical: 0,
+                          ),
+                          activeColor: AppColors.primary,
+                          side: BorderSide(
+                            color: AppColors.primary,
+                            width: 1.5,
+                          ),
+                          value: signUpController.isTermedAgreed.value,
+                          onChanged: (value) {
+                            signUpController.isTermedAgreed.value = value!;
+                          },
+                        );
+                      }),
                     ),
                     SizedBox(width: 8.w),
                     Expanded(
@@ -251,10 +170,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 ),
               ),
               SizedBox(height: 24.h),
-              PrimaryButton(
-                text: 'Sign Up',
-                onTap: _signUp,
-                loading: _signingUp,
+
+              Obx(
+                () => PrimaryButton(
+                  text: 'Sign Up',
+                  onTap: _signup,
+                  loading: signUpController.isLoading.value,
+                ),
               ),
               SizedBox(height: 24.h),
               Row(

@@ -1,31 +1,17 @@
 import 'package:evola/constants/app_colors.dart';
 import 'package:evola/routes.dart';
+import 'package:evola/view/auth/controller/customer/forgot_password_controller.dart';
 import 'package:evola/widgets/input_field_v_one.dart';
 import 'package:evola/widgets/primary_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
+import 'package:get/get_core/src/get_main.dart';
 
-class ResetPassword extends StatefulWidget {
-  const ResetPassword({super.key});
+class ResetPassword extends StatelessWidget {
+  ResetPassword({super.key});
 
-  @override
-  State<ResetPassword> createState() => _ResetPasswordState();
-}
-
-class _ResetPasswordState extends State<ResetPassword> {
-  String? _passwordError;
-  String? _confirmPasswordError;
-
-  final TextEditingController _passwordController = TextEditingController();
-  final TextEditingController _confirmPasswordController =
-      TextEditingController();
-
-  @override
-  void dispose() {
-    _passwordController.dispose();
-    _confirmPasswordController.dispose();
-    super.dispose();
-  }
+  final forgotController = Get.find<ForgotPasswordController>();
 
   @override
   Widget build(BuildContext context) {
@@ -79,28 +65,36 @@ class _ResetPasswordState extends State<ResetPassword> {
                 textAlign: TextAlign.center,
               ),
               SizedBox(height: 24.h),
-              InputFieldVOne(
-                isPasswordField: true,
-                title: 'Password',
-                hintText: 'Enter your password.',
-                controller: _passwordController,
-                error: _passwordError,
-              ),
+              Obx(() {
+                return InputFieldVOne(
+                  isPasswordField: true,
+                  title: 'Password',
+                  hintText: 'Enter your password.',
+                  controller: forgotController.passwordController,
+                  error: forgotController.passwordError.value,
+                );
+              }),
               SizedBox(height: 20.h),
-              InputFieldVOne(
-                isPasswordField: true,
-                title: 'Confirm Password',
-                hintText: 'Re enter your password.',
-                controller: _confirmPasswordController,
-                error: _confirmPasswordError,
-              ),
+              Obx(() {
+                return InputFieldVOne(
+                  isPasswordField: true,
+                  title: 'Confirm Password',
+                  hintText: 'Re enter your password.',
+                  controller: forgotController.confirmPasswordController,
+                  error: forgotController.confirmPasswordError.value,
+                );
+              }),
               SizedBox(height: 36.h),
-              PrimaryButton(
-                text: 'Confirm',
-                onTap: () {
-                  myRoutes.go(CustomRouts.signIn);
-                },
-              ),
+              Obx(() {
+                return PrimaryButton(
+                  text: 'Confirm',
+                  onTap: () async {
+                    await forgotController.resetPass(forgotController.confirmPasswordController.text.toString());
+                    myRoutes.go(CustomRouts.signIn);
+                  },
+                  loading: forgotController.isLoading.value,
+                );
+              }),
             ],
           ),
         ),

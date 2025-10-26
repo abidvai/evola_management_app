@@ -1,4 +1,5 @@
 import 'package:evola/constants/app_colors.dart';
+import 'package:evola/constants/helper/App_helper.dart';
 import 'package:evola/routes.dart';
 import 'package:evola/widgets/image_uploader_v_one.dart';
 import 'package:evola/widgets/primary_button.dart';
@@ -140,7 +141,8 @@ class _CustomerProfileSettingState extends State<CustomerProfileSetting> {
                   child: PrimaryButton(
                     text: 'Log out',
                     height: 48.h,
-                    onTap: () {
+                    onTap: () async {
+                      await AppHelper.instance.clearAllPrefValue();
                       myRoutes.go(CustomRouts.splash);
                     },
                     backgroundColor: AppColors.text,

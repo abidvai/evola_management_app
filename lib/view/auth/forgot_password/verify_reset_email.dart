@@ -1,104 +1,43 @@
 import 'dart:async';
 import 'package:evola/constants/app_colors.dart';
 import 'package:evola/routes.dart';
+import 'package:evola/view/auth/controller/customer/forgot_password_controller.dart';
 import 'package:evola/widgets/primary_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_otp_text_field/flutter_otp_text_field.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:evola/utils.dart' as utils;
+import 'package:get/get.dart';
+import 'package:get/get_core/src/get_main.dart';
 
-class VerifyResetEmail extends StatefulWidget {
-  final String email;
-  const VerifyResetEmail({super.key, required this.email});
+import '../../../constants/helper/App_helper.dart';
+import '../../../services/endpoints/endPoints.dart';
 
-  @override
-  State<VerifyResetEmail> createState() => _VerifyResetEmailState();
-}
+class VerifyResetEmail extends StatelessWidget {
+  VerifyResetEmail({super.key});
 
-class _VerifyResetEmailState extends State<VerifyResetEmail> {
-  String? otp;
-  bool canSendCodeAgain = false;
-  int _secondCounter = 59;
-  int _minuteCounter = 1;
-  bool _verifying = false;
-  Timer? _timer;
-
-  @override
-  void initState() {
-    super.initState();
-    startTimer();
-  }
-
-  void startTimer() {
-    setState(() {
-      _secondCounter = 59;
-      _minuteCounter = 1;
-      canSendCodeAgain = false;
-    });
-
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      setState(() {
-        if (_secondCounter == 0 && _minuteCounter == 0) {
-          _timer?.cancel();
-          canSendCodeAgain = true;
-        } else {
-          if (_secondCounter == 0) {
-            _secondCounter = 59;
-            _minuteCounter--;
-          } else {
-            _secondCounter--;
-          }
-        }
-      });
-    });
-  }
+  final forgotController = Get.find<ForgotPasswordController>();
 
   void verify() async {
-    if (otp == null || otp!.length != 4) {
+    if (forgotController.otp == null || forgotController.otp?.length != 6) {
       utils.showCustomToast(text: 'Please enter the verification code');
       return;
     }
-
-    setState(() {
-      _verifying = true;
-    });
-
-    // final response = await utils.CustomHttp.patch(
-    //   endpoint: '/auth/verify-user',
-    //   needAuth: false,
-    //   body: {"email": widget.emailAddress, "otp": otp},
-    // );
-
-    // if (response.statusCode == 200) {
-    //   SharedPreferences localStorage = await SharedPreferences.getInstance();
-    //   final Map<String, dynamic> data = response.data;
-
-    //   localStorage.setString('access_token', data['accessToken']);
-    //   localStorage.setString('refresh_token', data['refreshToken']);
-    //   localStorage.setInt(
-    //     'access_token_valid_till',
-    //     data['decodedData']['exp'],
-    //   );
-    //   final role = data['decodedData']['userRole'];
-    //   localStorage.setString('role', role);
-    //   localStorage.setString('user_id', data['decodedData']['userId']);
-
-    //   myRoutes.push(CustomRouts.home);
-    // }
-
-    myRoutes.push(CustomRouts.resetPassword);
-
-    setState(() {
-      _verifying = false;
-    });
+    await forgotController.verifyOtp(forgotController.otp!);
   }
 
-  void resendCode() async {
-    await utils.CustomHttp.patch(
+  void resendCode(BuildContext context) async {
+    final userId = await AppHelper.instance.getUserId();
+    final response = await utils.CustomHttp.post(
+      endpoint: ApiEndPoints.enterEmail,
       needAuth: false,
-      endpoint: '/auth/resend-code',
-      body: {"email": widget.email},
+      body: {'user_id': userId},
     );
+    if (response.statusCode == 204) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('code resend to your email')));
+    }
   }
 
   @override
@@ -147,7 +86,7 @@ class _VerifyResetEmailState extends State<VerifyResetEmail> {
                 text: TextSpan(
                   children: [
                     TextSpan(
-                      text: 'We\'ve sent a 4 digit code to your email ',
+                      text: 'We\'ve sent a 6 digit code to your email ',
                       style: TextStyle(
                         color: AppColors.text,
                         fontSize: 14.sp,
@@ -156,7 +95,7 @@ class _VerifyResetEmailState extends State<VerifyResetEmail> {
                       ),
                     ),
                     TextSpan(
-                      text: widget.email,
+                      text: forgotController.emailController.text.toString(),
                       style: TextStyle(
                         color: AppColors.primary,
                         fontSize: 14.sp,
@@ -169,7 +108,7 @@ class _VerifyResetEmailState extends State<VerifyResetEmail> {
               ),
               SizedBox(height: 24.h),
               OtpTextField(
-                numberOfFields: 4,
+                numberOfFields: 6,
                 cursorColor: AppColors.text,
                 fillColor: AppColors.surface,
                 filled: true,
@@ -187,7 +126,7 @@ class _VerifyResetEmailState extends State<VerifyResetEmail> {
                 ),
                 onCodeChanged: (String code) {},
                 onSubmit: (String verificationCode) {
-                  otp = verificationCode;
+                  forgotController.otp = verificationCode;
                 },
               ),
               SizedBox(height: 24.h),
@@ -203,36 +142,40 @@ class _VerifyResetEmailState extends State<VerifyResetEmail> {
                     ),
                   ),
                   SizedBox(width: 10.w),
-                  GestureDetector(
-                    onTap: () {
-                      if (canSendCodeAgain) {
-                        startTimer();
-                        resendCode();
-                      }
-                    },
-                    child: Text(
-                      canSendCodeAgain
-                          ? 'Resend'
-                          : '${_minuteCounter < 10 ? '0$_minuteCounter' : _minuteCounter}:${_secondCounter < 10 ? '0$_secondCounter' : _secondCounter}',
-                      style: TextStyle(
-                        fontSize: 15,
-                        color: canSendCodeAgain
-                            ? AppColors.primary
-                            : AppColors.hintText,
-                        fontWeight: canSendCodeAgain
-                            ? FontWeight.w600
-                            : FontWeight.w400,
+                  Obx(() {
+                    return GestureDetector(
+                      onTap: () {
+                        if (forgotController.canSendCodeAgain.value) {
+                          forgotController.startTimer();
+                          resendCode(context);
+                        }
+                      },
+                      child: Text(
+                        forgotController.canSendCodeAgain.value
+                            ? 'Resend'
+                            : '${forgotController.minuteCounter.value < 10 ? '0${forgotController.minuteCounter.value}' : forgotController.minuteCounter.value}:${forgotController.secondCounter.value < 10 ? '0${forgotController.secondCounter.value}' : forgotController.secondCounter.value}',
+                        style: TextStyle(
+                          fontSize: 15,
+                          color: forgotController.canSendCodeAgain.value
+                              ? AppColors.primary
+                              : AppColors.hintText,
+                          fontWeight: forgotController.canSendCodeAgain.value
+                              ? FontWeight.w600
+                              : FontWeight.w400,
+                        ),
                       ),
-                    ),
-                  ),
+                    );
+                  }),
                 ],
               ),
               SizedBox(height: 138.h),
-              PrimaryButton(
-                text: 'Confirm Code',
-                onTap: verify,
-                loading: _verifying,
-              ),
+              Obx(() {
+                return PrimaryButton(
+                  text: 'Confirm Code',
+                  onTap: verify,
+                  loading: forgotController.isLoading.value,
+                );
+              }),
               SizedBox(height: 80.h),
             ],
           ),

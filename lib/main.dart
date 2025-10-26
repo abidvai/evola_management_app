@@ -47,8 +47,6 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
-  // ThemeMode _themeMode = ThemeMode.light;
-  // bool darkMode = false;
 
   @override
   void initState() {

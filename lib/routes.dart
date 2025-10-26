@@ -34,9 +34,9 @@ import 'package:evola/view/provider/profile/payment_withdraw.dart';
 import 'package:evola/view/provider/profile/profile.dart';
 import 'package:evola/view/provider/profile/withdraw_option.dart';
 import 'package:evola/view/provider/profile/withdraw_success.dart';
-import 'package:evola/view/select_role.dart';
+import 'package:evola/view/auth/select_role.dart';
 import 'package:evola/view/service/order_preview.dart';
-import 'package:evola/view/splash_screen.dart';
+import 'package:evola/view/auth/splash_screen.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -118,7 +118,7 @@ final myRoutes = GoRouter(
     GoRoute(
       path: CustomRouts.selectRole,
       builder: (context, state) {
-        return const SelectRoleScreen();
+        return SelectRoleScreen();
       },
     ),
 
@@ -126,20 +126,19 @@ final myRoutes = GoRouter(
     GoRoute(
       path: CustomRouts.signIn,
       builder: (context, state) {
-        return const SignInScreen();
+        return SignInScreen();
       },
     ),
     GoRoute(
       path: CustomRouts.signUp,
       builder: (context, state) {
-        return const SignUpScreen();
+        return SignUpScreen();
       },
     ),
     GoRoute(
       path: CustomRouts.signUpVerification,
       builder: (context, state) {
-        final query = state.uri.queryParameters;
-        return SignUpVerification(email: query['email']!);
+        return SignUpVerification();
       },
     ),
     GoRoute(
@@ -151,8 +150,7 @@ final myRoutes = GoRouter(
     GoRoute(
       path: CustomRouts.verifyEmail,
       builder: (context, state) {
-        final query = state.uri.queryParameters;
-        return VerifyResetEmail(email: query['email']!);
+        return VerifyResetEmail();
       },
     ),
     GoRoute(
@@ -183,7 +181,7 @@ final myRoutes = GoRouter(
     GoRoute(
       path: CustomRouts.customerProfile,
       builder: (context, state) {
-        return const CustomerProfileScreen();
+        return CustomerProfileScreen();
       },
     ),
     GoRoute(

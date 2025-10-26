@@ -7,14 +7,9 @@ import 'package:evola/widgets/image_uploader_v_one.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-class CustomerProfileScreen extends StatefulWidget {
-  const CustomerProfileScreen({super.key});
+class CustomerProfileScreen extends StatelessWidget {
+  CustomerProfileScreen({super.key});
 
-  @override
-  State<CustomerProfileScreen> createState() => _CustomerProfileScreenState();
-}
-
-class _CustomerProfileScreenState extends State<CustomerProfileScreen> {
   Widget _ratingReviewBasic() {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 20.w),

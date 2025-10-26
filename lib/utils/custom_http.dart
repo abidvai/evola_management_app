@@ -58,7 +58,7 @@ class CustomHttp {
         _headers.addAll(headers);
       }
 
-      var url = '${AppCredentials.domain}/api$endpoint';
+      var url = '${AppCredentials.domain}$endpoint';
 
       if (queries != null) {
         url += '?';
@@ -319,7 +319,7 @@ class CustomHttp {
     http.Response response,
     bool showFloatingError,
   ) {
-    if (response.statusCode == 200) {
+    if (response.statusCode == 200 || response.statusCode == 201) {
       Uint8List encodedJson = Uint8List.fromList(response.body.codeUnits);
       return CustomHttpResult(
         statusCode: response.statusCode,
