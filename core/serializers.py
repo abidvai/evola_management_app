@@ -50,7 +50,6 @@ class ContentSerializer(serializers.ModelSerializer):
     def validate_banner(self, value):
         size_in_mb = 5
         max_size = size_in_mb * 1024 * 1024
-        print(max_size, value.size)
         if value.size > max_size:
             raise serializers.ValidationError(f"Banner size must not exceed %s mb" % str(size_in_mb))
 

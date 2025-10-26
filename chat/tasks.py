@@ -36,5 +36,6 @@ def connect_user_to_app(user_id):
         user.is_online = True
         user.last_login = timezone.now()
         user.save(update_fields=['is_online', "last_login", ])
-    except Exception as e:
+    except\
+            Exception as e:
         print("Error updating database while connecting: ", str(e))

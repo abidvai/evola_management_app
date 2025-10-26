@@ -76,9 +76,24 @@ class OrderDetailsSerializer(OrderSerializer):
         buyer = instance.user
         service = instance.service.service
         additionals = instance.additionals.all()
-        response['seller'] = {"id": seller.id, "full_name": seller.full_name, "photo": seller.get_photo()}
-        response['buyer'] = {"id": buyer.id, "full_name": buyer.full_name, "photo": buyer.get_photo()}
-        response['service'] = {"id": service.id, "title": service.title, "cover_photo": service.get_cover_photo()}
+        response['seller'] = {
+            "id": seller.id,
+            "full_name": seller.full_name,
+            "email_address": seller.email_address,
+            "photo": seller.get_photo()
+        }
+        response['buyer'] = {
+            "id": buyer.id,
+            "full_name": buyer.full_name,
+            "email_address": buyer.email_address,
+            "photo": buyer.get_photo()
+        }
+        response['service'] = {
+            "id": service.id,
+            "title": service.title,
+            "cover_photo": service.get_cover_photo(),
+            "description": service.description
+        }
         response['additionals'] = OrderedAdditionalSerializer(additionals, many=True).data
         return response
 
