@@ -13,7 +13,9 @@ from .views import (
     CreateContent,
     UpdateServiceRequest,
     SubscriberList,
-    SendMarketingEmails
+    SendMarketingEmails,
+    CreateCategory,
+    ListCategory
 )
 
 urlpatterns = [
@@ -30,4 +32,6 @@ urlpatterns = [
     path("site/content/create", CreateContent.as_view(), name='admin-create-content'),
     path("subscriber/list", SubscriberList.as_view(), name='admin-subscriber-list'),
     path("marketing/send-emails", SendMarketingEmails.as_view(), name='admin-send-marketing-emails'),
+    path("category/create", CreateCategory.as_view(), name='create-category'),
+    path("category/list", ListCategory.as_view(), name='list-category'),
 ]

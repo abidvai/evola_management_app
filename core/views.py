@@ -99,6 +99,6 @@ class SearchService(APIView):
                 Q(title__icontains=keyword) |
                 Q(category__title__icontains=keyword)
             ).filter(status="Approved")
-            response = ServiceSerializer(queryset, many=True).data
+            response = ServiceSerializer(queryset, many=True, context={"request": self.request}).data
 
         return Response(response, status=status.HTTP_200_OK)

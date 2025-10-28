@@ -102,8 +102,26 @@ class Review(models.Model):
         return self.user.full_name
 
 
+class SaveList(Timestamp):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, related_name='save_lists', on_delete=models.CASCADE)
+    title = models.CharField(max_length=250)
+
+    class Meta:
+        ordering = ['title']
+
+    def __str__(self):
+        return self.title
+
+    def get_saved_items(self):
+        return self.items.all()
+
+
 class Saved(models.Model):
-    user = models.ForeignKey(settings.AUTH_USER_MODEL, related_name='saved_services', on_delete=models.CASCADE)
+    listing = models.ForeignKey(
+        SaveList,
+        related_name='items',
+        on_delete=models.CASCADE
+    )
     service = models.ForeignKey(Service, on_delete=models.CASCADE)
     created_at = models.DateTimeField(auto_now_add=True)
 

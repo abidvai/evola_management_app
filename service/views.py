@@ -3,8 +3,6 @@ from django.shortcuts import get_object_or_404
 from rest_framework import status
 from rest_framework import parsers
 from rest_framework import generics
-from rest_framework import permissions
-from rest_framework.status import HTTP_403_FORBIDDEN
 from rest_framework.views import APIView
 from rest_framework.response import Response
 

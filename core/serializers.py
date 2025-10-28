@@ -11,11 +11,27 @@ from service.serializers import (
 
 from .models import Category, Subscriber, PrivacyPolicy, Content
 
+from core.utils import image_dimension_is_valid
+
 
 class CategorySerializer(serializers.ModelSerializer):
     class Meta:
         model = Category
         fields = ("id", "title", "slug", "logo", )
+
+    def validate_logo(self, value):
+        size_in_mb = 1
+        size = 1024 * 1024 * size_in_mb
+
+        if value.size > size:
+            raise serializers.ValidationError(f"Logo must not exceed {size_in_mb} MB")
+
+        width, height = (512, 512)
+
+        if not image_dimension_is_valid(value, width, height):
+            raise serializers.ValidationError(f"Logo must not exceed dimension {width}X{height}")
+
+        return value
 
 
 class ServiceDetailsSerializer(ServiceSerializer):

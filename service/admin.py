@@ -7,7 +7,8 @@ from .models import (
     Benefit,
     Review,
     Saved,
-    Offer
+    Offer,
+    SaveList
 )
 
 
@@ -35,11 +36,15 @@ class ServiceAdmin(admin.ModelAdmin):
     inlines = [GalleryTabular, AdditionalTabular, BenefitTabular, ]
 
 
+class SavedAdmin(admin.ModelAdmin):
+    list_display = ["__str__", "listing__user"]
+
 
 admin.site.register(Service, ServiceAdmin)
 admin.site.register(Gallery, GalleryAdmin)
 admin.site.register(Additional)
 admin.site.register(Benefit)
 admin.site.register(Review)
-admin.site.register(Saved)
+admin.site.register(SaveList)
+admin.site.register(Saved, SavedAdmin)
 admin.site.register(Offer)

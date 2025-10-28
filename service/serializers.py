@@ -12,6 +12,7 @@ from .models import (
     Additional,
     Benefit,
     Review,
+    SaveList,
     Saved,
     Offer
 )
@@ -93,15 +94,24 @@ class ServiceSerializer(serializers.ModelSerializer):
         return service
     
     def to_representation(self, instance):
+        request = self.context.get("request", None)
         response = super().to_representation(instance)
         category = instance.category
         seller = instance.seller
-        response['seller'] = {"id": seller.id, "full_name": seller.full_name, "photo": seller.get_photo()}
-        response['category'] = {"title": category.title, "slug": category.slug}
-        response['overview_video'] = instance.video_url
-        response['portfolio_photos'] = GallerySerializer(instance.gallery.all(), many=True).data
-        response['average_rating'] = instance.average_rating
-        response['cover_photo'] = instance.get_cover_photo()
+        response.update({
+            "seller": {"id": seller.id, "full_name": seller.full_name, "photo": seller.get_photo()},
+            "category": {"title": category.title, "slug": category.slug},
+            "overview_video": instance.video_url,
+            "portfolio_photos": GallerySerializer(instance.gallery.all(), many=True).data,
+            "average_rating": instance.average_rating,
+            "cover_photo": instance.get_cover_photo(),
+            "saved_as_favourite": False
+        })
+        if request:
+            user = request.user
+            if request.user.is_authenticated:
+                response['saved_as_favourite'] = Saved.objects.filter(listing__user=user, service=instance).exists()
+
         return response
         
 
@@ -151,12 +161,39 @@ class ReviewSerializer(serializers.ModelSerializer):
         return response
 
 
+class SaveListSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = SaveList
+        fields = "__all__"
+        read_only_fields = ("id", "user", )
+
+    def create(self, validated_data):
+        request = self.context.get("request")
+        validated_data['user'] = request.user
+        return super().create(validated_data)
+
+    def to_representation(self, instance):
+        response = super().to_representation(instance)
+        services = [ {
+            "id": item.service.id,
+            "title": item.service.title,
+            "price": item.service.price,
+            "cover_photo": item.service.get_cover_photo(),
+            "seller": {
+                "full_name": item.service.seller.full_name,
+                "photo": item.service.seller.get_photo()
+            },
+        } for item in instance.get_saved_items()]
+        response['services'] = services
+        return response
+
+
 class SavedServiceSerializer(serializers.ModelSerializer):
     class Meta:
         model = Saved
         fields = (
             "id",
-            "user",
+            "listing",
             "service",
             "created_at"
         )
@@ -174,8 +211,22 @@ class SavedServiceSerializer(serializers.ModelSerializer):
                 "photo": service.seller.get_photo()
             },
         }
+        listing = instance.listing
+        response['listing'] = {"id": listing.id, "title": listing.title}
         response['average_rating'] = instance.service.average_rating
         return response
+
+
+class AddToFavouriteSerializer(serializers.Serializer):
+    list_title = serializers.CharField()
+    service_id = serializers.IntegerField()
+
+    def validate(self, attrs):
+        try:
+            Service.objects.get(id=attrs.get("service_id"))
+        except Service.DoesNotExist:
+            raise serializers.ValidationError({"service_id": "No such service found with the provided ID"})
+        return attrs
 
 
 class CreateGallerySerializer(serializers.ModelSerializer):
@@ -187,7 +238,7 @@ class CreateGallerySerializer(serializers.ModelSerializer):
         response = super().to_representation(instance)
         response['image'] = instance.get_image()
         return response
-        
+
 
 class CreateAdditionalSerializer(serializers.ModelSerializer):
     class Meta:

@@ -12,8 +12,12 @@ from core.utils import pop_fields
 from core.serializers import SellerDetailsSerializer
 from core.paginations import StandardResultsSetPagination
 
-from service.models import Saved, Service
-from service.serializers import SavedServiceSerializer
+from service.models import Saved, Service, SaveList
+from service.serializers import (
+    SavedServiceSerializer,
+    AddToFavouriteSerializer,
+    SaveListSerializer
+)
 
 from order.models import Order, OrderedAdditional
 from order.serializers import CheckoutSerializer, OrderSerializer, BookingSerializer
@@ -88,9 +92,13 @@ class SaveService(APIView):
     permission_classes = [permissions.IsAuthenticated, ]
 
     def post(self, *args, **kwargs):
-        service_id = kwargs.get("service_id")
-        service = get_object_or_404(Service, id=service_id)
-        saved_service, _ = Saved.objects.get_or_create(user=self.request.user, service=service)
+        serializer = AddToFavouriteSerializer(data=self.request.data)
+        serializer.is_valid(raise_exception=True)
+        listing, _ = SaveList.objects.get_or_create(
+            title=serializer.data['list_title'],
+            user=self.request.user
+        )
+        saved_service, _ = Saved.objects.get_or_create(listing=listing, service=Service.objects.get(id=serializer.data['service_id']))
         serializer = SavedServiceSerializer(saved_service)
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 
@@ -100,7 +108,8 @@ class ListSavedService(generics.ListAPIView):
     serializer_class = SavedServiceSerializer
     
     def get_queryset(self):
-        return self.request.user.saved_services.all()
+        queryset = Saved.objects.filter(listing__user=self.request.user)
+        return queryset
 
 
 class RemoveSavedService(generics.DestroyAPIView):
@@ -108,7 +117,21 @@ class RemoveSavedService(generics.DestroyAPIView):
     serializer_class = SavedServiceSerializer
 
     def get_queryset(self):
-        return Saved.objects.filter(user=self.request.user)
+        return Saved.objects.filter(listing__user=self.request.user)
+
+
+class CreateFavouriteListing(generics.CreateAPIView):
+    permission_classes = [permissions.IsAuthenticated, ]
+    serializer_class = SaveListSerializer
+    queryset = SaveList.objects.all()
+
+
+class UserFavouriteListings(generics.ListAPIView):
+    permission_classes = [permissions.IsAuthenticated, ]
+    serializer_class = SaveListSerializer
+
+    def get_queryset(self):
+        return self.request.user.save_lists.all()
 
 
 # Order

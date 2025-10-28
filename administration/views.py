@@ -16,12 +16,13 @@ from rest_framework_simplejwt.views import (
 from core.paginations import LargeResultsSetPagination
 
 from service.models import Service
-from core.models import PrivacyPolicy, Content, Subscriber
+from core.models import PrivacyPolicy, Content, Subscriber, Category
 
 from core.serializers import (
     PrivacyPolicySerializer,
     ContentSerializer,
-    SubscriberSerializer
+    SubscriberSerializer,
+    CategorySerializer
 )
 
 from order.models import Order
@@ -178,3 +179,16 @@ class SendMarketingEmails(generics.GenericAPIView):
             {"message": "Successful. Emails will be sent in a while"},
             status=status.HTTP_201_CREATED
         )
+
+
+class CreateCategory(generics.CreateAPIView):
+    permission_classes = [permissions.IsAdminUser, ]
+    serializer_class = CategorySerializer
+    parser_classes = [parsers.MultiPartParser, parsers.FormParser, ]
+    queryset = Category.objects.all()
+
+
+class ListCategory(generics.ListAPIView):
+    permission_classes = [permissions.IsAdminUser, ]
+    serializer_class = CategorySerializer
+    queryset = Category.objects.order_by("title")
