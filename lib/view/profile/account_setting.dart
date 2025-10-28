@@ -1,19 +1,25 @@
+import 'dart:io';
+
 import 'package:evola/constants/app_colors.dart';
 import 'package:evola/routes.dart';
+import 'package:evola/view/profile/controller/profile_controller.dart';
 import 'package:evola/widgets/input_field_v_one.dart';
 import 'package:evola/widgets/primary_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:get/get.dart';
 
 class AccountSetting extends StatefulWidget {
-  const AccountSetting({super.key});
+  AccountSetting({super.key});
 
   @override
   State<AccountSetting> createState() => _AccountSettingState();
 }
 
 class _AccountSettingState extends State<AccountSetting> {
+  final ProfileController profileController = Get.find<ProfileController>();
+
   Widget _settingsItem({
     required String title,
     required String text,
@@ -118,43 +124,63 @@ class _AccountSettingState extends State<AccountSetting> {
               ),
             ),
             SizedBox(height: 18.h),
-            _settingsItem(
-              title: 'Email',
-              text: 'danialpagla556@gmail.com',
-              showEditOption: false,
-            ),
-            _settingsItem(
-              title: 'Full name',
-              text: 'Danial Pagla Smith',
-              onEditClick: () {
-                showDialog(
-                  context: context,
-                  builder: (context) {
-                    return CustomModal(
-                      title: 'Full name',
-                      text: 'Danial Pagla Smith',
-                      limit: 32,
-                    );
-                  },
-                );
-              },
-            ),
-            _settingsItem(
-              title: 'Phone Number',
-              text: '+1 25556 5585 99',
-              onEditClick: () {
-                showDialog(
-                  context: context,
-                  builder: (context) {
-                    return CustomModal(
-                      title: 'Phone Number',
-                      text: '+1 25556 5585 99',
-                      limit: 18,
-                    );
-                  },
-                );
-              },
-            ),
+            profileController.isLoading.value
+                ? Center(child: CircularProgressIndicator())
+                : _settingsItem(
+                    title: 'Email',
+                    text:
+                        profileController.profileInfo.value?.emailAddress ?? '',
+                    showEditOption: false,
+                  ),
+            Obx(() {
+              return _settingsItem(
+                title: 'Full name',
+                text:
+                    profileController.profileInfo.value?.fullName ??
+                    'unknown name',
+                onEditClick: () {
+                  showDialog(
+                    context: context,
+                    builder: (context) {
+                      return CustomModal(
+                        title: 'Full name',
+                        text:
+                            profileController.profileInfo.value?.fullName ?? '',
+                        limit: 32,
+                      );
+                    },
+                  );
+                },
+              );
+            }),
+            Obx(() {
+              return _settingsItem(
+                title: 'Phone Number',
+                text: profileController.profileInfo.value?.phoneNumber ?? '',
+                onEditClick: () {
+                  showDialog(
+                    context: context,
+                    builder: (context) {
+                      return CustomModal(
+                        title: 'Phone Number',
+                        text:
+                            profileController.profileInfo.value?.phoneNumber ??
+                            '+',
+                        limit: 18,
+                        onTap: () {
+                          profileController.updatePhoneNumber(
+                            profileController.textController.text
+                                .trim()
+                                .toString(),
+                          );
+                          Navigator.pop(context);
+                        },
+                      );
+                    },
+                  );
+                },
+              );
+            }),
             _settingsItem(
               title: 'Password',
               text: '●●●●●●●●●●●●',
@@ -174,12 +200,14 @@ class CustomModal extends StatefulWidget {
   final String title;
   final String text;
   final int limit;
+  final VoidCallback? onTap;
 
   const CustomModal({
     super.key,
     required this.limit,
     required this.text,
     required this.title,
+    this.onTap,
   });
 
   @override
@@ -187,30 +215,30 @@ class CustomModal extends StatefulWidget {
 }
 
 class _CustomModalState extends State<CustomModal> {
-  final TextEditingController _textController = TextEditingController();
-  int _textCharCount = 0;
+  final ProfileController profileController = Get.find<ProfileController>();
 
   @override
   void initState() {
     super.initState();
-    _textController.text = widget.text;
+    profileController.textController.text = widget.text;
 
-    setState(() {
-      _textCharCount = _textController.text.length;
-    });
-
-    _textController.addListener(() {
-      setState(() {
-        _textCharCount = _textController.text.length;
-      });
-    });
+    // setState(() {
+    //   profileController.textCharCount = _textController.text.length;
+    // });
+    //
+    // _textController.addListener(() {
+    //   setState(() {
+    //     _textCharCount = _textController.text.length;
+    //   });
+    // });
   }
 
-  @override
-  void dispose() {
-    _textController.dispose();
-    super.dispose();
-  }
+  //
+  // @override
+  // void dispose() {
+  //   _textController.dispose();
+  //   super.dispose();
+  // }
 
   @override
   Widget build(BuildContext context) {
@@ -237,13 +265,16 @@ class _CustomModalState extends State<CustomModal> {
                 ),
               ),
               SizedBox(height: 6.h),
-              InputFieldVOne(hintText: 'text', controller: _textController),
+              InputFieldVOne(
+                hintText: 'text',
+                controller: profileController.textController,
+              ),
               SizedBox(height: 6.h),
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   Text(
-                    '${_textCharCount}/${widget.limit}',
+                    '${profileController.textCharCount.value}/${widget.limit}',
                     style: TextStyle(
                       color: AppColors.hintText,
                       fontSize: 14.sp,
@@ -274,9 +305,7 @@ class _CustomModalState extends State<CustomModal> {
                     child: PrimaryButton(
                       text: 'Save',
                       height: 48.h,
-                      onTap: () {
-                        Navigator.of(context).pop();
-                      },
+                      onTap: widget.onTap,
                       backgroundColor: AppColors.text,
                       textStyle: TextStyle(
                         color: AppColors.surface,

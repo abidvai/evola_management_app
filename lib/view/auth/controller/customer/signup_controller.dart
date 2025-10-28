@@ -67,7 +67,7 @@ class SignupController extends GetxController {
 
       if (role == null) return;
       await authService.signup(name, email, password, repass, role).then((value) {
-        if(value.data!) {
+        if(value.data == true) {
           utils.showCustomToast(
             text: 'Please verify your email',
             toastType: utils.ToastTypesInfo(utils.ToastTypes.info),

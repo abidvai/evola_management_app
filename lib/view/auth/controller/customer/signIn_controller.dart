@@ -7,7 +7,7 @@ import '../../../../utils.dart' as utils;
 
 class SignInController extends GetxController {
   final TextEditingController emailController = TextEditingController(text: 'abid1660@gmail.com');
-  final TextEditingController passwordController = TextEditingController(text: '1660');
+  final TextEditingController passwordController = TextEditingController(text: '1550');
 
   AuthService authService = AuthService();
 
@@ -30,14 +30,14 @@ class SignInController extends GetxController {
       }
 
       await authService.signIn(email, password).then((value) {
-        if (value.data != null) {
+        if (value.success) {
           utils.showCustomToast(
             text: 'login successfully',
             toastType: utils.ToastTypesInfo(utils.ToastTypes.success),
           );
           myRoutes.go(CustomRouts.customerHome);
         } else {
-          utils.showCustomToast(text: value.error ?? 'something went wrong');
+          utils.showCustomToast(text: value.error ?? 'login error');
         }
       });
     } catch (e) {

@@ -8,8 +8,6 @@ import 'package:flutter_otp_text_field/flutter_otp_text_field.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:evola/utils.dart' as utils;
 import 'package:get/get.dart';
-import 'package:get/get_core/src/get_main.dart';
-
 import '../../../constants/helper/App_helper.dart';
 import '../../../services/endpoints/endPoints.dart';
 
@@ -31,12 +29,11 @@ class VerifyResetEmail extends StatelessWidget {
     final response = await utils.CustomHttp.post(
       endpoint: ApiEndPoints.enterEmail,
       needAuth: false,
+      showFloatingError: false,
       body: {'user_id': userId},
     );
     if (response.statusCode == 204) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('code resend to your email')));
+      utils.showCustomToast(text: 'resend code to your email', toastType: utils.ToastTypesInfo(utils.ToastTypes.success));
     }
   }
 

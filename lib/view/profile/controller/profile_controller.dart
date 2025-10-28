@@ -1,0 +1,87 @@
+import 'dart:developer';
+import 'dart:io';
+
+import 'package:evola/constants/helper/App_helper.dart';
+import 'package:evola/model/personalizarion/ProfileInfo.dart';
+import 'package:evola/services/auth_service/personalization.dart';
+import 'package:flutter/cupertino.dart';
+import 'package:get/get.dart';
+
+import '../../../utils.dart' as utils;
+
+class ProfileController extends GetxController {
+  RxBool isLoading = RxBool(false);
+  ProfileAuth profileAuth = ProfileAuth();
+  Rxn<ProfileInfo> profileInfo = Rxn(null);
+  var profilePic = Rxn<File>();
+
+  TextEditingController textController = TextEditingController();
+  RxInt textCharCount = 0.obs;
+
+  Future<void> fetchProfileData() async {
+    try {
+      isLoading.value = true;
+
+      final token = await AppHelper.instance.getAccessToken();
+
+      if (token == null) return;
+      final response = await profileAuth.fetchProfile(token);
+
+      if (response != null) {
+        profileInfo.value = response;
+      } else {
+        utils.showCustomToast(text: 'fetching data not found');
+      }
+    } catch (e) {
+      print(e);
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  Future<void> updatePhoneNumber(String number) async {
+    try {
+      isLoading.value = true;
+      final token = await AppHelper.instance.getAccessToken();
+      if (token == null) return;
+
+      await profileAuth.updateNumber(token, number).then((value) {
+        if (value) {
+          utils.showCustomToast(
+            text: 'number updated',
+            toastType: utils.ToastTypesInfo(utils.ToastTypes.success),
+          );
+          profileInfo.refresh();
+        } else {
+          utils.showCustomToast(text: 'Something went wrong');
+        }
+      });
+    } catch (e) {
+      print(e);
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  // Future<void> uploadImage() async {
+  //   final response = await profileAuth;
+  //
+  //   if (response) {
+  //     utils.showCustomToast(
+  //       text: 'upload image successfully',
+  //       toastType: utils.ToastTypesInfo(utils.ToastTypes.success),
+  //     );
+  //     profileInfo.refresh();
+  //   } else {
+  //     utils.showCustomToast(
+  //       text: 'not working!!!',
+  //     );
+  //   }
+  // }
+
+  @override
+  void onInit() {
+    super.onInit();
+    fetchProfileData();
+  }
+}

@@ -3,6 +3,7 @@ library utils;
 import 'dart:async';
 import 'dart:io';
 import 'dart:convert';
+import 'package:evola/constants/helper/App_helper.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:evola/constants/app_colors.dart';
 import 'package:evola/main.dart';

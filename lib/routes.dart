@@ -205,7 +205,7 @@ final myRoutes = GoRouter(
     GoRoute(
       path: CustomRouts.accountSettings,
       builder: (context, state) {
-        return const AccountSetting();
+        return AccountSetting();
       },
     ),
     GoRoute(

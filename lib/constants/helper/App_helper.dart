@@ -57,9 +57,9 @@ class AppHelper {
     return pref.setString('refresh_token', refresh_token);
   }
 
-  Future<String?>AccessToken() async {
+  Future<String?>getRefToken() async {
     final pref = await SharedPreferences.getInstance();
-    return pref.getString('access_token');
+    return pref.getString('refresh_token');
   }
 
   Future<bool> setSecretKey(String secretKey) async {
@@ -72,6 +72,16 @@ class AppHelper {
     return pref.getString('secret_key');
   }
 
+  Future<bool> setTokenValidity(int tokenValidity) async {
+    final pref = await SharedPreferences.getInstance();
+    return pref.setInt('access_token_valid_till', tokenValidity);
+  }
+
+  Future<int?> getTokenValidity() async {
+    final pref = await SharedPreferences.getInstance();
+    return pref.getInt('access_token_valid_till');
+  }
+
   Future<bool> clearAllPrefValue() async {
     final pref = await SharedPreferences.getInstance();
     try {
@@ -82,3 +92,26 @@ class AppHelper {
     }
   }
 }
+
+
+// log('api token : $token');
+// final response = await http.get(
+// Uri.parse('${AppCredentials.domain}/api/user/retrieve'),
+// headers: {
+// 'Content_Type' : 'application/json',
+// 'Authorization' : 'Bearer $token'
+// }
+// );
+//
+// if(response.statusCode == 200 || response.statusCode == 204 || response.statusCode == 201) {
+// final json = jsonDecode(response.body);
+// final data = ProfileInfo.fromJson(json);
+// return ApiResponse.success(data);
+// } else {
+// print(response.statusCode);
+// final json = jsonDecode(response.body);
+// final error = json['message'];
+//
+// return ApiResponse.error(error);
+// }
+

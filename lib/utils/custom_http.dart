@@ -219,7 +219,7 @@ class CustomHttp {
           }
         }
 
-        String? accessToken = localStorage.getString('access_token');
+        String? accessToken = await AppHelper.instance.getAccessToken();
 
         _headers['Authorization'] = 'Bearer $accessToken';
 
@@ -285,8 +285,8 @@ class CustomHttp {
 
   static Future<bool> setNewAccessToken() async {
     SharedPreferences localStorage = await SharedPreferences.getInstance();
-    String? refreshToken = localStorage.getString('refresh_token');
-    int? userId = localStorage.getInt('user_id');
+    String? refreshToken = await AppHelper.instance.getRefToken();
+    int? userId = await AppHelper.instance.getUserId();
 
     if (refreshToken == null || userId == null) {
       await localStorage.clear();
@@ -294,7 +294,7 @@ class CustomHttp {
     }
 
     var response = await http.get(
-      Uri.parse('${AppCredentials.domain}/api/auth/get-access-token'),
+      Uri.parse('${AppCredentials.domain}/api/auth/refresh'),
       headers: {
         'Content-Type': 'application/json',
         'Authorization': 'Bearer $refreshToken',

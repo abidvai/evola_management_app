@@ -105,6 +105,9 @@ class _ImageUploaderVOneState extends State<ImageUploaderVOne> {
                           height: widget.height * 0.8,
                           fit: BoxFit.cover,
                           color: AppColors.textDeemed,
+                          errorBuilder: (context, error, stackTrace){
+                            return SvgPicture.asset('assets/icons/user.svg');
+                          },
                         ),
                       ),
                     )

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 
 import 'package:evola/constants/helper/App_helper.dart';
 import 'package:evola/model/auth/loginModel.dart';
@@ -7,6 +8,24 @@ import 'package:evola/services/endpoints/endPoints.dart';
 import 'package:evola/utils.dart';
 
 class AuthService {
+  /// ------------------ Refresh token ------------------------------- ///
+  Future<void> getRefAccessToken() async {
+    final refToken = await AppHelper.instance.getRefToken();
+    final response = await CustomHttp.post(
+      endpoint: '/auth/refresh',
+      needAuth: false,
+      body: {'refresh_token': refToken},
+    );
+
+    if (response.statusCode == 201 ||
+        response.statusCode == 200 ||
+        response.statusCode == 204) {
+      await AppHelper.instance.setAccessToken('access_token');
+    } else {
+      print(response.statusCode);
+    }
+  }
+
   /// ------------------------- signup --------------------------------- ///
   Future<ApiResponse<bool>> signup(
     String name,
@@ -25,17 +44,17 @@ class AuthService {
         'role': role,
       },
       needAuth: false,
+      showFloatingError: false,
     );
 
     if (response.statusCode == 201 || response.statusCode == 200) {
-      print(response.data);
       await AppHelper.instance.setUserId(response.data['user_id']);
       return ApiResponse.success(true);
     } else {
-      final decoded = jsonDecode(response.error ?? 'something went wrong');
-      String emailError = decoded['message'] ?? 'Unknown error';
+      final json = jsonDecode(response.error!);
+      final errorMessage = json['email_address'];
 
-      return ApiResponse.error(emailError);
+      return ApiResponse.error(errorMessage!);
     }
   }
 
@@ -48,16 +67,21 @@ class AuthService {
       endpoint: ApiEndPoints.verifyEmailSignup,
       body: {'user_id': user_id, 'verification_code': verification_code},
       needAuth: false,
+      showFloatingError: false,
     );
 
     if (response.statusCode == 200 || response.statusCode == 201) {
       AppHelper.instance.setAccessToken(response.data['access_token']);
       AppHelper.instance.setAccessToken(response.data['refresh_token']);
+      AppHelper.instance.setTokenValidity(response.data['access_token_valid_till']);
 
       final loginModel = LoginModel.fromJson(response.data);
       return ApiResponse.success(loginModel);
     } else {
-      return ApiResponse.error(response.error ?? 'something went wrong');
+      final json = jsonDecode(response.error!);
+      final errorMessage = json['message'];
+
+      return ApiResponse.error(errorMessage!);
     }
   }
 
@@ -67,35 +91,47 @@ class AuthService {
       endpoint: ApiEndPoints.signIn,
       body: {'email_address': email, 'password': password},
       needAuth: false,
+      showFloatingError: false,
     );
 
-    if (response.statusCode == 201 || response.statusCode == 200) {
+    if (response.statusCode == 200 || response.statusCode == 201) {
       AppHelper.instance.setAccessToken(response.data['access_token']);
-      AppHelper.instance.setAccessToken(response.data['refresh_token']);
+      AppHelper.instance.setRefToken(response.data['refresh_token']);
+      AppHelper.instance.setTokenValidity(response.data['access_token_valid_till']);
+      AppHelper.instance.setUserId(response.data['user_id']);
+
 
       final loginModel = LoginModel.fromJson(response.data);
       return ApiResponse.success(loginModel);
-    } else {
-      final decoded = jsonDecode(response.error ?? 'something went wrong');
-      String emailError = decoded['message'] ?? 'Unknown error';
+    } else
+      try {
+        if (response.data != null && response.data.isNotEmpty) {
+          final json = jsonDecode(response.error!);
+          final errorMessage = json['message'];
 
-      return ApiResponse.error(emailError);
-    }
+          return ApiResponse.error(errorMessage!);
+        }
+      } catch (e) {
+        print("Failed to parse error JSON: $e");
+      }
+
+    return ApiResponse.error('Email and password is not matched!');
   }
 
   /// ------------------------- forget password or reset password   --------------------------------- ///
-  Future<ApiResponse<bool>> ForgetPassEmail(String email) async {
+  Future<ApiResponse<bool>> forgetPassEmail(String email) async {
     final response = await CustomHttp.post(
       endpoint: ApiEndPoints.enterEmail,
       body: {'email_address': email},
       needAuth: false,
+      showFloatingError: false,
     );
 
     if (response.statusCode == 201 || response.statusCode == 200) {
-      return ApiResponse.success(true);
-    } else {
       await AppHelper.instance.setUserId(response.data['user_id']);
 
+      return ApiResponse.success(true);
+    } else {
       final decoded = jsonDecode(response.error ?? 'something went wrong');
       String emailError = decoded['message'] ?? 'Unknown error';
 
@@ -103,22 +139,26 @@ class AuthService {
     }
   }
 
-  /// ------------------------- forget password verification --------------------------------- ///
+  /// ------------------------- forget password Email OTP verification --------------------------------- ///
   Future<ApiResponse<bool>> resetPassEmailVerify(
     String verification_code,
     int user_id,
   ) async {
     final response = await CustomHttp.post(
-      endpoint: ApiEndPoints.verifyEmailSignup,
+      endpoint: ApiEndPoints.verifyCodeForgotPass,
       body: {'user_id': user_id, 'verification_code': verification_code},
       needAuth: false,
+      showFloatingError: false,
     );
 
     if (response.statusCode == 200 || response.statusCode == 201) {
       AppHelper.instance.setSecretKey(response.data['secret_key']);
-      return ApiResponse(success: true);
+      return ApiResponse(success: true, data: true);
     } else {
-      return ApiResponse.error(response.error ?? 'something went wrong');
+      final json = jsonDecode(response.error!);
+      final errorMessage = json['message'];
+
+      return ApiResponse.error(errorMessage!);
     }
   }
 
@@ -136,12 +176,18 @@ class AuthService {
         'new_password': new_password,
       },
       needAuth: false,
+      showFloatingError: false,
     );
 
-    if (response.statusCode == 200 || response.statusCode == 201) {
+    if (response.statusCode == 200 ||
+        response.statusCode == 201 ||
+        response.statusCode == 204) {
       return ApiResponse(data: true, success: true);
     } else {
-      return ApiResponse.error(response.error ?? 'something went wrong');
+      final decoded = jsonDecode(response.error ?? 'something went wrong');
+      String emailError = decoded['message'] ?? 'Unknown error';
+
+      return ApiResponse.error(emailError);
     }
   }
 }

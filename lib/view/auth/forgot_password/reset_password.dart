@@ -90,7 +90,7 @@ class ResetPassword extends StatelessWidget {
                   text: 'Confirm',
                   onTap: () async {
                     await forgotController.resetPass(forgotController.confirmPasswordController.text.toString());
-                    myRoutes.go(CustomRouts.signIn);
+                    // myRoutes.go(CustomRouts.signIn);
                   },
                   loading: forgotController.isLoading.value,
                 );

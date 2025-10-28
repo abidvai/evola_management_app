@@ -1,19 +1,14 @@
-import 'dart:async';
-import 'dart:developer';
 import 'package:evola/constants/app_colors.dart';
 import 'package:evola/constants/helper/App_helper.dart';
 import 'package:evola/routes.dart';
 import 'package:evola/services/endpoints/endPoints.dart';
+import 'package:evola/utils.dart' as utils;
 import 'package:evola/view/auth/controller/customer/signup_controller.dart';
 import 'package:evola/widgets/primary_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_otp_text_field/flutter_otp_text_field.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:evola/utils.dart' as utils;
 import 'package:get/get.dart';
-import 'package:get/get_core/src/get_main.dart';
-import 'package:http/http.dart' as http;
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'controller/customer/signup_verification_controller.dart';
 
@@ -38,11 +33,13 @@ class SignUpVerification extends StatelessWidget {
       endpoint: ApiEndPoints.resendCode,
       needAuth: false,
       body: {'user_id': userId},
+      showFloatingError: false,
     );
     if (response.statusCode == 204) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('code resend to your email')));
+      utils.showCustomToast(
+        text: 'resend code to your email',
+        toastType: utils.ToastTypesInfo(utils.ToastTypes.success),
+      );
     }
   }
 

@@ -1,11 +1,18 @@
+import 'dart:io';
+
 import 'package:evola/constants/app_colors.dart';
 import 'package:evola/constants/helper/App_helper.dart';
 import 'package:evola/routes.dart';
+import 'package:evola/view/profile/controller/profile_controller.dart';
 import 'package:evola/widgets/image_uploader_v_one.dart';
 import 'package:evola/widgets/primary_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:get/get.dart';
+import 'package:get/get_core/src/get_main.dart';
+
+import '../../../utils.dart' as utils;
 
 class CustomerProfileSetting extends StatefulWidget {
   const CustomerProfileSetting({super.key});
@@ -15,6 +22,8 @@ class CustomerProfileSetting extends StatefulWidget {
 }
 
 class _CustomerProfileSettingState extends State<CustomerProfileSetting> {
+  final ProfileController profileController = Get.put(ProfileController());
+
   Widget _sellerPromptWidget() {
     return Container(
       width: double.infinity,
@@ -214,19 +223,34 @@ class _CustomerProfileSettingState extends State<CustomerProfileSetting> {
                 ),
                 child: Column(
                   children: [
-                    ImageUploaderVOne(
-                      defaultImage: 'assets/icons/user.svg',
-                      height: 124.w,
-                    ),
+                    Obx(() {
+                      return ImageUploaderVOne(
+                        defaultImage:
+                            profileController.profileInfo.value?.photo ?? '',
+                        height: 124.w,
+                        currentImage:
+                            profileController.profileInfo.value?.photo != null
+                            ? NetworkImage(
+                                profileController.profileInfo.value!.photo!,
+                              )
+                            : null,
+                        onImageSelected: (image) {
+                          profileController.profilePic.value = image;
+                        },
+                      );
+                    }),
                     SizedBox(height: 12.h),
-                    Text(
-                      'Sabbir Hassan',
-                      style: TextStyle(
-                        color: AppColors.text,
-                        fontSize: 24.sp,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
+                    Obx(() {
+                      return Text(
+                        profileController.profileInfo.value?.fullName ??
+                            'Unknown name',
+                        style: TextStyle(
+                          color: AppColors.text,
+                          fontSize: 24.sp,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      );
+                    }),
                     Text(
                       '1901 Thornridge Cir. Shiloh',
                       style: TextStyle(

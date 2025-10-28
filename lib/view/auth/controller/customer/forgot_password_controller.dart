@@ -6,6 +6,8 @@ import 'package:get/get.dart';
 
 import '../../../../constants/helper/App_helper.dart';
 import '../../../../routes.dart';
+import '../../../../services/auth_service/auth_api.dart';
+import '../../../../utils.dart' as utils;
 
 class ForgotPasswordController extends GetxController {
   String? otp;
@@ -22,8 +24,8 @@ class ForgotPasswordController extends GetxController {
   RxnString confirmPasswordError = RxnString();
 
   final TextEditingController passwordController = TextEditingController();
-  final TextEditingController confirmPasswordController = TextEditingController();
-
+  final TextEditingController confirmPasswordController =
+      TextEditingController();
 
   void startTimer() {
     secondCounter.value = 59;
@@ -31,7 +33,7 @@ class ForgotPasswordController extends GetxController {
     canSendCodeAgain.value = false;
 
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (secondCounter == 0 && minuteCounter == 0) {
+      if (secondCounter.value == 0 && minuteCounter.value == 0) {
         _timer?.cancel();
         canSendCodeAgain.value = true;
       } else {
@@ -58,7 +60,7 @@ class ForgotPasswordController extends GetxController {
         return;
       }
 
-      await authService.ForgetPassEmail(email).then((value) {
+      await authService.forgetPassEmail(email).then((value) {
         if (value.isSuccess) {
           myRoutes.push(CustomRouts.verifyEmail);
         }
@@ -79,8 +81,10 @@ class ForgotPasswordController extends GetxController {
       if (userId == null) return;
 
       await authService.resetPassEmailVerify(otp, userId).then((value) {
-        if (value.data != null) {
+        if (value.data == true) {
           myRoutes.go(CustomRouts.resetPassword);
+        } else {
+          // utils
         }
       });
     } catch (e) {
@@ -90,14 +94,16 @@ class ForgotPasswordController extends GetxController {
     }
   }
 
-
-  //TODO: Forget Password
   Future<void> resetPass(String new_password) async {
     try {
       isLoading.value = true;
 
       if (passwordController.text.isEmpty) {
         passwordError.value = '* Enter your password';
+        return;
+      }
+      if (passwordController.text.isEmpty) {
+        confirmPasswordError.value = '* Enter your password again';
         return;
       }
       if (passwordController.text != confirmPasswordController.text) {
@@ -108,10 +114,16 @@ class ForgotPasswordController extends GetxController {
       final userId = await AppHelper.instance.getUserId();
       final secretKey = await AppHelper.instance.getSecretKey();
 
-      if (userId == null) return;
+      if (userId == null || secretKey == null) return;
 
-      await authService.resetPass(userId, secretKey!, new_password).then((value) {
+      await authService.resetPass(userId, secretKey, new_password).then((
+        value,
+      ) {
         if (value.data == true) {
+          utils.showCustomToast(
+            text: 'Password reset successful',
+            toastType: utils.ToastTypesInfo(utils.ToastTypes.info),
+          );
           myRoutes.go(CustomRouts.signIn);
         }
       });
@@ -120,6 +132,13 @@ class ForgotPasswordController extends GetxController {
     } finally {
       isLoading.value = false;
     }
+  }
+
+  @override
+  void onInit() {
+
+    super.onInit();
+    startTimer();
   }
 
   @override

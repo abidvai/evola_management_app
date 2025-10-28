@@ -1,7 +1,6 @@
-
 /// App EndPoints
 
-class ApiEndPoints{
+class ApiEndPoints {
   ApiEndPoints._();
 
   // sign in
@@ -16,4 +15,8 @@ class ApiEndPoints{
   // forgot password
   static final String enterEmail = '/auth/forgot-password';
   static final String resetPass = '/auth/reset-password';
+
+  // profile
+  static final fetchProfile = '/user/retrieve';
+  static final uploadImage = '/user/upload-profile-photo';
 }
