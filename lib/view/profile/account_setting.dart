@@ -137,16 +137,25 @@ class _AccountSettingState extends State<AccountSetting> {
                 title: 'Full name',
                 text:
                     profileController.profileInfo.value?.fullName ??
-                    'unknown name',
+                    'unknown name' ,
                 onEditClick: () {
                   showDialog(
                     context: context,
                     builder: (context) {
                       return CustomModal(
+                        controller: profileController.nameController,
                         title: 'Full name',
                         text:
                             profileController.profileInfo.value?.fullName ?? '',
                         limit: 32,
+                        onTap: () {
+                          profileController.updateName(
+                            profileController.nameController.text
+                                .trim()
+                                .toString(),
+                          );
+                          Navigator.pop(context);
+                        },
                       );
                     },
                   );
@@ -162,6 +171,7 @@ class _AccountSettingState extends State<AccountSetting> {
                     context: context,
                     builder: (context) {
                       return CustomModal(
+                        controller: profileController.textController,
                         title: 'Phone Number',
                         text:
                             profileController.profileInfo.value?.phoneNumber ??
@@ -200,6 +210,7 @@ class CustomModal extends StatefulWidget {
   final String title;
   final String text;
   final int limit;
+  final TextEditingController controller;
   final VoidCallback? onTap;
 
   const CustomModal({
@@ -208,6 +219,7 @@ class CustomModal extends StatefulWidget {
     required this.text,
     required this.title,
     this.onTap,
+    required this.controller,
   });
 
   @override
@@ -267,7 +279,7 @@ class _CustomModalState extends State<CustomModal> {
               SizedBox(height: 6.h),
               InputFieldVOne(
                 hintText: 'text',
-                controller: profileController.textController,
+                controller: widget.controller,
               ),
               SizedBox(height: 6.h),
               Row(

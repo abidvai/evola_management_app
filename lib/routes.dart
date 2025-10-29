@@ -211,7 +211,7 @@ final myRoutes = GoRouter(
     GoRoute(
       path: CustomRouts.updatePassword,
       builder: (context, state) {
-        return const UpdatePasswordScreen();
+        return UpdatePasswordScreen();
       },
     ),
     GoRoute(
@@ -291,7 +291,7 @@ final myRoutes = GoRouter(
     GoRoute(
       path: CustomRouts.paymentHistory,
       builder: (context, state) {
-        return const PaymentHistory();
+        return PaymentHistory();
       },
     ),
 

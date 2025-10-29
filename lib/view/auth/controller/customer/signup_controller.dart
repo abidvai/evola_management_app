@@ -51,6 +51,10 @@ class SignupController extends GetxController {
         passwordError.value = '* Enter your password';
         return;
       }
+      if (passwordController.text.length < 6) {
+        passwordError.value = '* password should be greater than 6';
+        return;
+      }
       if (passwordController.text != rePassword.text) {
         rePasswordError.value = '* password not matched';
         return;

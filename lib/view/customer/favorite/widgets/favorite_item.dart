@@ -1,5 +1,6 @@
 import 'package:evola/constants/app_colors.dart';
 import 'package:evola/model/service.dart';
+import 'package:evola/model/service_model.dart';
 import 'package:evola/view/service/service_details.dart';
 import 'package:evola/widgets/heart_beat_animation.dart';
 import 'package:flutter/material.dart';
@@ -7,7 +8,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 
 class FavoriteItem extends StatefulWidget {
-  final ServiceModel model;
+  final ModelService model;
 
   const FavoriteItem({super.key, required this.model});
 
@@ -16,68 +17,65 @@ class FavoriteItem extends StatefulWidget {
 }
 
 class _FavoriteItemState extends State<FavoriteItem> {
-  late bool _favorite = widget.model.favorite;
-
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () {
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (context) {
-              return ServiceDetails(model: widget.model);
-            },
-          ),
-        );
+        // Navigator.of(context).push(
+        //   MaterialPageRoute(
+        //     builder: (context) {
+        //       return ServiceDetails(model: widget.model);
+        //     },
+        //   ),
+        // );
       },
       child: Container(
-        width: (1.sw - 32.w - 18.w) /2,
+        width: (1.sw - 32.w - 18.w) / 2,
         child: Column(
           children: [
-            Stack(
-              alignment: Alignment.topRight,
-              children: [
-                Hero(
-                  tag: widget.model.image,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(8.r),
-                    child: Image.asset(
-                      widget.model.image,
-                      width: (1.sw - 32.w - 18.w) /2,
-                      height: 136.w,
-                      fit: BoxFit.cover,
+            Flexible(
+              flex: 2,
+              child: Stack(
+                alignment: Alignment.topRight,
+                children: [
+                  Hero(
+                    tag: widget.model.id.toString(),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(8.r),
+                      child: Image.network(
+                        widget.model.service?.coverPhoto ?? '',
+                        width: (1.sw - 32.w - 18.w) / 2,
+                        height: 136.w,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) {
+                          return Container(
+                            width: (1.sw - 32.w - 18.w) / 2,
+                            height: 136.w,
+                            color: Colors.grey[300],
+                            child: Icon(Icons.image_not_supported, color: Colors.grey),
+                          );
+                        },
+                      ),
                     ),
                   ),
-                ),
-                Padding(
-                  padding: EdgeInsets.only(top: 8.h, right: 8.w),
-                  child: HeartBeatAnimation(
-                    selected: _favorite,
-                    selectedChild: SvgPicture.asset(
-                      'assets/icons/heart_fill.svg',
-                      width: 24.w,
+                  Padding(
+                    padding: EdgeInsets.only(top: 8.h, right: 8.w),
+                    child: IconButton(
+                      onPressed: () {
+                        // widget.model.servic
+                      },
+                      icon: Icon(Icons.favorite, color: Colors.red,),
                     ),
-                    unselectedChild: SvgPicture.asset(
-                      'assets/icons/heart.svg',
-                      width: 24.w,
-                    ),
-                    duration: Duration(milliseconds: 212),
-                    scale: 1.3,
-                    onChange: () {
-                      setState(() {
-                        _favorite = !_favorite;
-                      });
-                    },
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-            SizedBox(height: 8.h),
+            SizedBox(height: 2.h),
             Container(
-              height: 46.h,
+              height: 26.h,
               width: double.infinity,
               child: Text(
-                widget.model.title,
+                widget.model.service?.title ?? '',
                 style: TextStyle(
                   color: AppColors.text,
                   fontSize: 16.sp,
@@ -91,17 +89,10 @@ class _FavoriteItemState extends State<FavoriteItem> {
             Row(
               children: [
                 Text(
-                  '\$${widget.model.price.toString()}/',
+                  '\$${widget.model.service?.price.toString()}',
                   style: TextStyle(
                     color: AppColors.deselected,
                     fontSize: 15.sp,
-                  ),
-                ),
-                Text(
-                  'hrs',
-                  style: TextStyle(
-                    color: AppColors.deselected,
-                    fontSize: 12.sp,
                   ),
                 ),
                 Spacer(),
@@ -114,7 +105,7 @@ class _FavoriteItemState extends State<FavoriteItem> {
                   ),
                 ),
                 Text(
-                  '${widget.model.rating}',
+                  '${widget.model.averageRating.toString()}',
                   style: TextStyle(
                     color: AppColors.deselected,
                     fontSize: 15.sp,

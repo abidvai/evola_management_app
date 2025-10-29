@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:evola/constants/app_colors.dart';
 import 'package:evola/constants/helper/App_helper.dart';
 import 'package:evola/routes.dart';
+import 'package:evola/view/customer/controller/payment_history_controller.dart';
 import 'package:evola/view/profile/controller/profile_controller.dart';
 import 'package:evola/widgets/image_uploader_v_one.dart';
 import 'package:evola/widgets/primary_button.dart';
@@ -23,6 +24,7 @@ class CustomerProfileSetting extends StatefulWidget {
 
 class _CustomerProfileSettingState extends State<CustomerProfileSetting> {
   final ProfileController profileController = Get.put(ProfileController());
+  final PaymentHistoryController paymentHistoryController = Get.put(PaymentHistoryController());
 
   Widget _sellerPromptWidget() {
     return Container(
@@ -244,6 +246,9 @@ class _CustomerProfileSettingState extends State<CustomerProfileSetting> {
                       return Text(
                         profileController.profileInfo.value?.fullName ??
                             'Unknown name',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
                         style: TextStyle(
                           color: AppColors.text,
                           fontSize: 24.sp,
@@ -252,7 +257,7 @@ class _CustomerProfileSettingState extends State<CustomerProfileSetting> {
                       );
                     }),
                     Text(
-                      '1901 Thornridge Cir. Shiloh',
+                      profileController.profileInfo.value?.emailAddress ?? '',
                       style: TextStyle(
                         color: AppColors.hintText,
                         fontSize: 16.sp,
@@ -287,7 +292,8 @@ class _CustomerProfileSettingState extends State<CustomerProfileSetting> {
             _settingsOption(
               image: 'assets/icons/profile/clock.svg',
               name: 'Payment History',
-              onTap: () {
+              onTap: () async {
+                await paymentHistoryController.fetchPaymentHistory();
                 myRoutes.push(CustomRouts.paymentHistory);
               },
             ),

@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:evola/constants/helper/App_helper.dart';
 import 'package:evola/model/personalizarion/ProfileInfo.dart';
-import 'package:evola/services/auth_service/personalization.dart';
+import 'package:evola/services/personalization.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 
@@ -16,6 +16,7 @@ class ProfileController extends GetxController {
   var profilePic = Rxn<File>();
 
   TextEditingController textController = TextEditingController();
+  TextEditingController nameController = TextEditingController();
   RxInt textCharCount = 0.obs;
 
   Future<void> fetchProfileData() async {
@@ -45,17 +46,45 @@ class ProfileController extends GetxController {
       final token = await AppHelper.instance.getAccessToken();
       if (token == null) return;
 
-      await profileAuth.updateNumber(token, number).then((value) {
-        if (value) {
-          utils.showCustomToast(
-            text: 'number updated',
-            toastType: utils.ToastTypesInfo(utils.ToastTypes.success),
-          );
-          profileInfo.refresh();
-        } else {
-          utils.showCustomToast(text: 'Something went wrong');
-        }
-      });
+      final response = await profileAuth.updateNumber(token, number);
+
+      if (response) {
+        utils.showCustomToast(
+          text: 'number updated',
+          toastType: utils.ToastTypesInfo(utils.ToastTypes.success),
+        );
+        fetchProfileData();
+      } else {
+        log(response.toString());
+        utils.showCustomToast(text: 'Something went wrong');
+      }
+    } catch (e) {
+      print(e);
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  Future<void> updateName(String name) async {
+    try {
+      isLoading.value = true;
+      final token = await AppHelper.instance.getAccessToken();
+      if (token == null) return;
+
+      final response = await profileAuth.updateName(token, name);
+
+
+      if (response.success == true) {
+        log(response.toString());
+        utils.showCustomToast(
+          text: 'name updated',
+          toastType: utils.ToastTypesInfo(utils.ToastTypes.success),
+        );
+        fetchProfileData();
+      } else {
+        log(response.toString());
+        utils.showCustomToast(text: 'Something went wrong');
+      }
     } catch (e) {
       print(e);
     } finally {
@@ -83,5 +112,12 @@ class ProfileController extends GetxController {
   void onInit() {
     super.onInit();
     fetchProfileData();
+  }
+
+  @override
+  void onClose() {
+    // TODO: implement onClose
+    super.onClose();
+    textController.dispose();
   }
 }

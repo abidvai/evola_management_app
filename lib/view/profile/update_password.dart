@@ -1,29 +1,21 @@
 import 'package:evola/constants/app_colors.dart';
 import 'package:evola/routes.dart';
+import 'package:evola/view/profile/controller/change_pass_controller.dart';
 import 'package:evola/widgets/input_field_v_one.dart';
 import 'package:evola/widgets/primary_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
+import 'package:get/get_core/src/get_main.dart';
 
-class UpdatePasswordScreen extends StatefulWidget {
-  const UpdatePasswordScreen({super.key});
+import 'controller/change_pass_controller.dart';
 
-  @override
-  State<UpdatePasswordScreen> createState() => _UpdatePasswordScreenState();
-}
+class UpdatePasswordScreen extends StatelessWidget {
+  UpdatePasswordScreen({super.key});
 
-class _UpdatePasswordScreenState extends State<UpdatePasswordScreen> {
-  TextEditingController _currentPasswordController = TextEditingController();
-  TextEditingController _newPasswordController = TextEditingController();
-  TextEditingController _confirmPasswordController = TextEditingController();
-
-  @override
-  void dispose() {
-    _currentPasswordController.dispose();
-    _newPasswordController.dispose();
-    _confirmPasswordController.dispose();
-    super.dispose();
-  }
+  final ChangePassController changePassController = Get.put(
+    ChangePassController(),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -71,37 +63,60 @@ class _UpdatePasswordScreenState extends State<UpdatePasswordScreen> {
               ),
             ),
             SizedBox(height: 36.h),
-            InputFieldVOne(
+            Obx(() {
+              return InputFieldVOne(
               hintText: 'Current Password',
-              controller: _currentPasswordController,
+              error: changePassController.currentError.value,
+              controller: changePassController.currentPasswordController,
               isPasswordField: true,
-            ),
+              );
+            }),
             SizedBox(height: 24.h),
-            InputFieldVOne(
-              hintText: 'New Password',
-              controller: _newPasswordController,
-              isPasswordField: true,
-            ),
+            Obx(() {
+              return InputFieldVOne(
+                hintText: 'New Password',
+                error: changePassController.newPassError.value,
+                controller: changePassController.newPasswordController,
+                isPasswordField: true,
+              );
+            }),
             SizedBox(height: 24.h),
-            InputFieldVOne(
-              hintText: 'Confirm Password',
-              controller: _confirmPasswordController,
-              isPasswordField: true,
-            ),
+            Obx(() {
+              return InputFieldVOne(
+                hintText: 'Confirm Password',
+                error: changePassController.confirmError.value,
+                controller: changePassController.confirmPasswordController,
+                isPasswordField: true,
+              );
+            }),
             Spacer(),
             SafeArea(
-              child: PrimaryButton(
-                text: 'Update',
-                backgroundColor: AppColors.text,
-                textStyle: TextStyle(
-                  color: AppColors.surface,
-                  fontSize: 16.sp,
-                  fontWeight: FontWeight.w500,
-                ),
-                onTap: () {
-                  myRoutes.pop();
-                },
-              ),
+              bottom: true,
+              child: Obx(() {
+                return PrimaryButton(
+                  text: 'Update',
+                  backgroundColor: AppColors.text,
+                  textStyle: TextStyle(
+                    color: AppColors.surface,
+                    fontSize: 16.sp,
+                    fontWeight: FontWeight.w500,
+                  ),
+                  loading: changePassController.isLoading.value,
+                  onTap: () async {
+                    changePassController.changePass(
+                      changePassController.currentPasswordController.text
+                          .trim()
+                          .toString(),
+                      changePassController.newPasswordController.text
+                          .trim()
+                          .toString(),
+                      changePassController.confirmPasswordController.text
+                          .trim()
+                          .toString(),
+                    );
+                  },
+                );
+              }),
             ),
           ],
         ),

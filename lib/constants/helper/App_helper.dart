@@ -86,32 +86,11 @@ class AppHelper {
     final pref = await SharedPreferences.getInstance();
     try {
       pref.clear();
+      pref.reload();
       return true;
     } catch (e) {
       return false;
     }
   }
 }
-
-
-// log('api token : $token');
-// final response = await http.get(
-// Uri.parse('${AppCredentials.domain}/api/user/retrieve'),
-// headers: {
-// 'Content_Type' : 'application/json',
-// 'Authorization' : 'Bearer $token'
-// }
-// );
-//
-// if(response.statusCode == 200 || response.statusCode == 204 || response.statusCode == 201) {
-// final json = jsonDecode(response.body);
-// final data = ProfileInfo.fromJson(json);
-// return ApiResponse.success(data);
-// } else {
-// print(response.statusCode);
-// final json = jsonDecode(response.body);
-// final error = json['message'];
-//
-// return ApiResponse.error(error);
-// }
 

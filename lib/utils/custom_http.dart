@@ -129,6 +129,23 @@ class CustomHttp {
     );
   }
 
+  static Future<CustomHttpResult> put({
+    required String endpoint,
+    Map<String, String>? headers,
+    dynamic body,
+    bool showFloatingError = true,
+    bool needAuth = true,
+  }) async {
+    return await commonRequests(
+      endpoint: endpoint,
+      headers: headers,
+      body: body,
+      showFloatingError: showFloatingError,
+      needAuth: needAuth,
+      method: CommonCustomMethods.PUT,
+    );
+  }
+
   static Future<CustomHttpResult> multipart({
     required String endpoint,
     required CommonCustomMethods method,

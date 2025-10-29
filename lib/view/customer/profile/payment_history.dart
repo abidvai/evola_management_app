@@ -1,18 +1,20 @@
 import 'package:evola/constants/app_colors.dart';
 import 'package:evola/model/payment_list.dart';
+import 'package:evola/model/personalizarion/payment_history_model.dart';
 import 'package:evola/routes.dart';
+import 'package:evola/view/customer/controller/payment_history_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:get/get.dart';
+import 'package:get/get_core/src/get_main.dart';
 
-class PaymentHistory extends StatefulWidget {
-  const PaymentHistory({super.key});
+class PaymentHistory extends StatelessWidget {
+  PaymentHistory({super.key});
 
-  @override
-  State<PaymentHistory> createState() => _PaymentHistoryState();
-}
+  final PaymentHistoryController paymentHistoryController =
+      Get.find<PaymentHistoryController>();
 
-class _PaymentHistoryState extends State<PaymentHistory> {
   final _header = SafeArea(
     bottom: false,
     child: Row(
@@ -51,40 +53,8 @@ class _PaymentHistoryState extends State<PaymentHistory> {
     ),
   );
 
-  List<PaymentListModel> _paymentHistory = [
-    PaymentListModel(
-      title: 'Wedding Photography',
-      paymentId: 'JHBVB932JHB324',
-      method: PaymentMethod.stripe,
-      amount: 1500,
-    ),
-    PaymentListModel(
-      title: 'Wedding Photography',
-      paymentId: 'JHBVB932JHB324',
-      method: PaymentMethod.paypal,
-      amount: 100,
-    ),
-    PaymentListModel(
-      title: 'Wedding Photography',
-      paymentId: 'JHBVB932JHB324',
-      method: PaymentMethod.stripe,
-      amount: 1500,
-    ),
-    PaymentListModel(
-      title: 'Wedding Photography',
-      paymentId: 'JHBVB932JHB324',
-      method: PaymentMethod.stripe,
-      amount: 1000,
-    ),
-    PaymentListModel(
-      title: 'Wedding Photography',
-      paymentId: 'JHBVB932JHB324',
-      method: PaymentMethod.paypal,
-      amount: 2500,
-    ),
-  ];
 
-  Widget _paymentItemWidget(PaymentListModel item) {
+  Widget _paymentItemWidget(PaymentHistoryModel history) {
     return Container(
       width: double.infinity,
       padding: EdgeInsets.symmetric(vertical: 24.w),
@@ -93,33 +63,44 @@ class _PaymentHistoryState extends State<PaymentHistory> {
       ),
       child: Row(
         children: [
-          SvgPicture.asset(
-            'assets/icons/${item.method.name}.svg',
-            width: 36.w,
-            height: 36.w,
-          ),
+          if (history.paymentMethod == 'Paypal')
+            SvgPicture.asset(
+              'assets/icons/paypal.svg',
+              width: 36.w,
+              height: 36.w,
+            )
+          else if (history.paymentMethod == 'Stripe')
+            SvgPicture.asset(
+              'assets/icons/stripe.svg',
+              width: 36.w,
+              height: 36.w,
+            )
+          else Icon(Icons.wallet, size: 36.w, color: AppColors.info,),
+
+
           SizedBox(width: 12.w),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  item.title,
+                  history.service?.title ?? '',
                   style: TextStyle(
                     color: AppColors.text,
                     fontSize: 14.sp,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
+                SizedBox(height: 4.h,),
                 Text(
-                  'ID: ${item.paymentId}',
+                  'Order ID: ${history.orderId ?? ''}',
                   style: TextStyle(color: AppColors.hintText, fontSize: 12.sp),
                 ),
               ],
             ),
           ),
           Text(
-            '-\$${item.amount}',
+            '-\$${history.amount}',
             style: TextStyle(color: AppColors.hintText, fontSize: 13.sp),
           ),
         ],
@@ -139,8 +120,30 @@ class _PaymentHistoryState extends State<PaymentHistory> {
           child: Column(
             children: [
               _header,
-              SizedBox(height: 36.h),
-              ..._paymentHistory.map(_paymentItemWidget).toList(),
+              SizedBox(height: 6.h),
+              Obx(() {
+                if (paymentHistoryController.isLoading.value) {
+                  return Center(child: CircularProgressIndicator());
+                } else if (paymentHistoryController.paymentHistory.isEmpty) {
+                  return SizedBox(
+                    height: 1.sh - 200.h,
+                    child: Center(child: Text('No Payment history')),
+                  );
+                } else {
+                  return SizedBox(
+                    height: 1.sh,
+                    child: ListView.builder(
+                      padding: EdgeInsets.zero,
+                      itemCount: paymentHistoryController.paymentHistory.length,
+                      itemBuilder: (context, index) {
+                        final history =
+                            paymentHistoryController.paymentHistory[index];
+                        return _paymentItemWidget(history);
+                      },
+                    ),
+                  );
+                }
+              }),
             ],
           ),
         ),
