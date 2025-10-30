@@ -66,6 +66,12 @@ class UserSerializer(serializers.ModelSerializer):
             "is_active", "is_individual", "role", "team_size", "created_at",
         )
 
+    def validate_password(self, value):
+        max_len = 6
+        if len(value) < max_len:
+            raise serializers.ValidationError(f"Password must be at least {max_len} characters long.")
+        return value
+
     def validate_email_address(self, value):
         existing_user = User.objects.filter(email_address=value).first()
         if existing_user and existing_user.is_active:
@@ -391,6 +397,12 @@ class ChangePasswordSerializer(serializers.Serializer):
     new_password = serializers.CharField(required=True)
     confirm_password = serializers.CharField(required=True)
 
+    def validate_new_password(self, value):
+        max_len = 6
+        if len(value) < max_len:
+            raise serializers.ValidationError(f"Password must be at least {max_len} characters long.")
+        return value
+
     def validate_confirm_password(self, value):
         new_password = self.initial_data.get("new_password")
 
@@ -422,6 +434,12 @@ class PasswordResetConfirmSerializer(serializers.Serializer):
     secret_key = serializers.UUIDField()
     new_password = serializers.CharField(write_only=True)
     # confirm_password = serializers.CharField(write_only=True)
+
+    def validate_new_password(self, value):
+        max_len = 6
+        if len(value) < max_len:
+            raise serializers.ValidationError(f"Password must be at least {max_len} characters long.")
+        return value
 
     # def validate_confirm_password(self, value):
     #     new_password = self.initial_data.get("new_password")

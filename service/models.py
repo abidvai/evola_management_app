@@ -47,7 +47,7 @@ class Service(Timestamp):
     @property
     def average_rating(self):
         total = self.reviews.all().aggregate(models.Avg("rating"))
-        rating_avg = total['rating__avg'] if total['rating__avg'] is not None else 0
+        rating_avg = total['rating__avg'] if total['rating__avg'] is not None else 0.0
         return rating_avg
     
 

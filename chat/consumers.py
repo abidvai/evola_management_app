@@ -27,6 +27,13 @@ class SocketConsumer(WebsocketConsumer):
 
         self.accept()
 
+        self.send(text_data=json.dumps({
+            "type": "connection.open",
+            "message": "Connected to global socket",
+            "user": self.user.full_name,
+            "user_id": self.user.id,
+        }))
+
     def disconnect(self, code):
         disconnect_user_from_app.delay(self.user.id)
         return super().disconnect(code)
