@@ -241,12 +241,12 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     SizedBox(width: 20.w),
-                    ReviewWidget(padding: EdgeInsets.only(right: 18.w)),
-                    ReviewWidget(),
-                    ReviewWidget(
-                      padding: EdgeInsets.only(left: 18.w),
-                      border: null,
-                    ),
+                    // ReviewWidget(padding: EdgeInsets.only(right: 18.w)),
+                    // ReviewWidget(),
+                    // ReviewWidget(
+                    //   padding: EdgeInsets.only(left: 18.w),
+                    //   border: null,
+                    // ),
                   ],
                 ),
               ),

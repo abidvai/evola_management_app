@@ -1,14 +1,17 @@
 import 'package:evola/constants/app_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import '../../../model/home/service_deails_model.dart';
 
 class ReviewWidget extends StatefulWidget {
   final BoxBorder? border;
   final EdgeInsetsGeometry? padding;
+  final ServicesDetailsModel? servicesDetailsModel;
+
   const ReviewWidget({
     super.key,
     this.border = const Border(right: BorderSide(color: AppColors.border)),
-    this.padding,
+    this.padding, required this.servicesDetailsModel,
   });
 
   @override
@@ -28,11 +31,14 @@ class _ReviewWidgetState extends State<ReviewWidget> {
             children: [
               ClipRRect(
                 borderRadius: BorderRadius.circular(20.r),
-                child: Image.asset(
-                  'assets/images/temp/user_2.jpg',
+                child: Image.network(
+                  widget.servicesDetailsModel.reviews. ?? '',
                   width: 40.w,
                   height: 40.w,
                   fit: BoxFit.cover,
+                  errorBuilder: (context, error, stack) {
+                    return Icon(Icons.broken_image_outlined);
+                  },
                 ),
               ),
               SizedBox(width: 12.w),
@@ -40,7 +46,7 @@ class _ReviewWidgetState extends State<ReviewWidget> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Jhon D.',
+                    widget.review.user?.fullName ?? 'unknown',
                     style: TextStyle(
                       color: AppColors.text,
                       fontSize: 16.sp,
@@ -59,13 +65,6 @@ class _ReviewWidgetState extends State<ReviewWidget> {
                         );
                       }),
                       SizedBox(width: 6.w),
-                      Text(
-                        '3 weeks ago',
-                        style: TextStyle(
-                          color: AppColors.hintText,
-                          fontSize: 14.sp,
-                        ),
-                      ),
                     ],
                   ),
                 ],
@@ -74,7 +73,7 @@ class _ReviewWidgetState extends State<ReviewWidget> {
           ),
           SizedBox(height: 18.h),
           Text(
-            'is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry\'s standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make',
+            widget.review.text ?? '',
             style: TextStyle(
               color: AppColors.text,
               fontSize: 14.sp,

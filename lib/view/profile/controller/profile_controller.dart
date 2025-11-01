@@ -92,21 +92,22 @@ class ProfileController extends GetxController {
     }
   }
 
-  // Future<void> uploadImage() async {
-  //   final response = await profileAuth;
-  //
-  //   if (response) {
-  //     utils.showCustomToast(
-  //       text: 'upload image successfully',
-  //       toastType: utils.ToastTypesInfo(utils.ToastTypes.success),
-  //     );
-  //     profileInfo.refresh();
-  //   } else {
-  //     utils.showCustomToast(
-  //       text: 'not working!!!',
-  //     );
-  //   }
-  // }
+  Future<void> uploadImage() async {
+    final response = await profileAuth.uploadProImage(profilePic.value!);
+
+    if (response.data != null) {
+      utils.showCustomToast(
+        text: 'upload image successfully',
+        toastType: utils.ToastTypesInfo(utils.ToastTypes.success),
+      );
+
+      profileInfo.refresh();
+    } else {
+      utils.showCustomToast(
+        text: response.error!,
+      );
+    }
+  }
 
   @override
   void onInit() {

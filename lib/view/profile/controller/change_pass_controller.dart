@@ -35,6 +35,7 @@ class ChangePassController extends GetxController {
         newPassError.value = '* new password required';
         return;
       }
+
       if (newPasswordController.text.length < 6) {
         newPassError.value = '*password should be greater than 6';
         return;
@@ -53,8 +54,7 @@ class ChangePassController extends GetxController {
         newPass,
         confirmPass,
       );
-      log(resul.toString());
-      if (resul == true) {
+      if (resul.data!) {
         utils.showCustomToast(
           text: 'password changed',
           toastType: utils.ToastTypesInfo(utils.ToastTypes.success),

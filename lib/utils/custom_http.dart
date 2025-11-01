@@ -8,7 +8,7 @@ class CustomHttpResult {
   const CustomHttpResult({this.data, required this.statusCode, this.error});
 }
 
-enum CommonCustomMethods { POST, PUT, PATCH }
+enum CommonCustomMethods { POST, PUT, PATCH, DELETE }
 
 class CustomHttp {
   static Future<CustomHttpResult> get({
@@ -146,6 +146,24 @@ class CustomHttp {
     );
   }
 
+  static Future<CustomHttpResult> delete({
+    required String endpoint,
+    Map<String, String>? headers,
+    dynamic body,
+    bool showFloatingError = true,
+    bool needAuth = true,
+  }) async {
+    return await commonRequests(
+      endpoint: endpoint,
+      headers: headers,
+      body: body,
+      showFloatingError: showFloatingError,
+      needAuth: needAuth,
+      method: CommonCustomMethods.DELETE,
+    );
+  }
+
+
   static Future<CustomHttpResult> multipart({
     required String endpoint,
     required CommonCustomMethods method,
@@ -277,6 +295,13 @@ class CustomHttp {
         );
       } else if (method == CommonCustomMethods.PATCH) {
         response = await http.patch(
+          uri,
+          body: jsonEncode(body ?? {}),
+          headers: _headers,
+          encoding: Encoding.getByName('utf-8'),
+        );
+      } else {
+        response = await http.delete(
           uri,
           body: jsonEncode(body ?? {}),
           headers: _headers,

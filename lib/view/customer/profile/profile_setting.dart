@@ -154,6 +154,7 @@ class _CustomerProfileSettingState extends State<CustomerProfileSetting> {
                     height: 48.h,
                     onTap: () async {
                       await AppHelper.instance.clearAllPrefValue();
+                      Get.delete<ProfileController>();
                       myRoutes.go(CustomRouts.splash);
                     },
                     backgroundColor: AppColors.text,
@@ -236,8 +237,9 @@ class _CustomerProfileSettingState extends State<CustomerProfileSetting> {
                                 profileController.profileInfo.value!.photo!,
                               )
                             : null,
-                        onImageSelected: (image) {
+                        onImageSelected: (image) async {
                           profileController.profilePic.value = image;
+                          profileController.uploadImage();
                         },
                       );
                     }),

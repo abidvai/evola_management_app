@@ -1,12 +1,17 @@
 import 'package:evola/constants/app_colors.dart';
 import 'package:evola/model/service.dart';
+import 'package:evola/view/customer/home/controller/home_controller.dart';
+import 'package:evola/view/customer/home/popular_service_all.dart';
 import 'package:evola/view/customer/home/widgets/popular_destination_card.dart';
 import 'package:evola/view/customer/home/widgets/resent_review_card.dart';
 import 'package:evola/view/customer/home/widgets/option_selector.dart';
 import 'package:evola/view/customer/home/widgets/search_placeholder.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
 import 'package:liquid_pull_to_refresh/liquid_pull_to_refresh.dart';
+
+import '../../../testing/service_card_ex.dart';
 
 class CustomerHomeScreen extends StatefulWidget {
   const CustomerHomeScreen({super.key});
@@ -16,9 +21,15 @@ class CustomerHomeScreen extends StatefulWidget {
 }
 
 class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
+  final HomeController homeController = Get.put(HomeController());
   String _selectedOption = 'home';
 
-  Widget _sectionHeader({required String name}) {
+  @override
+  void initState() {
+    super.initState();
+  }
+
+  Widget _sectionHeader({required String name, required VoidCallback onTap}) {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 16.w),
       margin: EdgeInsets.only(top: 28.h, bottom: 16.h),
@@ -36,9 +47,7 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
                 ),
               ),
               GestureDetector(
-                onTap: () {
-                  //TODO:
-                },
+                onTap: onTap,
                 child: Text(
                   'See All',
                   style: TextStyle(color: AppColors.primary, fontSize: 14.sp),
@@ -113,41 +122,8 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
     ),
   ];
 
-  List<ServiceModel> _popularServices = [
-    ServiceModel(
-      favorite: true,
-      image: 'assets/images/temp/service_9.png',
-      price: 150,
-      rating: 4.5,
-      title: 'Rose garden wedding',
-    ),
-    ServiceModel(
-      favorite: false,
-      image: 'assets/images/temp/service_10.png',
-      price: 150,
-      rating: 4.5,
-      title: 'Photography services',
-    ),
-    ServiceModel(
-      favorite: false,
-      image: 'assets/images/temp/service_11.png',
-      price: 200,
-      rating: 4.5,
-      title: 'Grooming expert',
-    ),
-    ServiceModel(
-      favorite: false,
-      image: 'assets/images/temp/service_12.png',
-      price: 150,
-      rating: 4.5,
-      title: 'Rose garden wedding',
-    ),
-  ];
-
   Future<void> _refreshPage() async {
-    await Future.delayed(Duration(seconds: 2), () {
-      return null;
-    });
+    homeController.fetchServices();
   }
 
   @override
@@ -159,117 +135,211 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
       animSpeedFactor: 2.0,
       color: AppColors.surface,
       backgroundColor: AppColors.border,
-      child: Container(
-        width: double.infinity,
-        height: double.infinity,
-        child: SingleChildScrollView(
-          child: Column(
-            children: [
-              Container(
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Color(0xff3A0067).withValues(alpha: 0.12),
-                      blurRadius: 24.h,
-                      offset: Offset(0, 9.h),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  children: [
-                    SafeArea(child: SizedBox(height: 16.h), bottom: false),
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 16.w),
-                      child: SearchPlaceholder(),
-                    ),
-                    SizedBox(height: 24.h),
-                    Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 16.w),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          OptionSelector(
-                            image: 'home',
-                            name: 'Home',
-                            onClick: () {
-                              setState(() {
-                                _selectedOption = 'home';
-                              });
-                            },
-                            selected: _selectedOption == 'home',
-                          ),
-                          OptionSelector(
-                            image: 'event',
-                            name: 'Event Location',
-                            onClick: () {
-                              setState(() {
-                                _selectedOption = 'event';
-                              });
-                            },
-                            selected: _selectedOption == 'event',
-                          ),
-                          OptionSelector(
-                            image: 'services',
-                            name: 'Services',
-                            onClick: () {
-                              setState(() {
-                                _selectedOption = 'services';
-                              });
-                            },
-                            selected: _selectedOption == 'services',
-                          ),
-                        ],
+      child: SafeArea(
+        child: Container(
+          width: double.infinity,
+          height: double.infinity,
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Color(0xff3A0067).withValues(alpha: 0.12),
+                        blurRadius: 24.h,
+                        offset: Offset(0, 9.h),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
+        
+                  child: Column(
+                    children: [
+                      SafeArea(child: SizedBox(height: 16.h), bottom: false),
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 16.w),
+                        child: SearchPlaceholder(),
+                      ),
+                      SizedBox(height: 24.h),
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 16.w),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            OptionSelector(
+                              image: 'home',
+                              name: 'Home',
+                              onClick: () {
+                                setState(() {
+                                  _selectedOption = 'home';
+                                  _homeTab();
+                                });
+                              },
+                              selected: _selectedOption == 'home',
+                            ),
+                            OptionSelector(
+                              image: 'event',
+                              name: 'Events',
+                              onClick: () {
+                                setState(() {
+                                  _selectedOption = 'event';
+                                });
+                              },
+                              selected: _selectedOption == 'event',
+                            ),
+                            OptionSelector(
+                              image: 'services',
+                              name: 'Services',
+                              onClick: () {
+                                setState(() {
+                                  _selectedOption = 'services';
+                                });
+                              },
+                              selected: _selectedOption == 'services',
+                            ),
+                          ],
+                        ),
+                      ),
+                      SizedBox(height: 16.h),
+        
+                      AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 300),
+                        child: _selectedOption == 'home'
+                            ? _homeTab()
+                            : _selectedOption == 'event'
+                            ? _eventTab()
+                            : _serviceTab(),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              _sectionHeader(name: 'Recently Reviewed'),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    SizedBox(width: 16.w),
-                    ..._resentReviews.map((item) {
-                      return ResentReviewCard(model: item);
-                    }).toList(),
-                    SizedBox(width: 16.w),
-                  ],
-                ),
-              ),
-              _sectionHeader(name: 'Popular Destinations'),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    SizedBox(width: 16.w),
-                    ..._popularDestinations.map((item) {
-                      return PopularDestinationCard(model: item);
-                    }).toList(),
-                    SizedBox(width: 16.w),
-                  ],
-                ),
-              ),
-              _sectionHeader(name: 'Popular Services'),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    SizedBox(width: 16.w),
-                    ..._popularServices.map((item) {
-                      return PopularDestinationCard(model: item);
-                    }).toList(),
-                    SizedBox(width: 16.w),
-                  ],
-                ),
-              ),
-              SizedBox(height: 100.h),
-            ],
+              ],
+            ),
           ),
         ),
       ),
     );
+  }
+
+  Widget _homeTab() {
+    return Column(
+      children: [
+        _sectionHeader(
+          name: 'Recently Reviewed',
+          onTap: () {
+            //TODO:
+          },
+        ),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              SizedBox(width: 16.w),
+              ..._resentReviews.map((item) {
+                return ResentReviewCard(model: item);
+              }).toList(),
+              SizedBox(width: 16.w),
+            ],
+          ),
+        ),
+        _sectionHeader(name: 'Popular Events', onTap: () {}),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              SizedBox(width: 16.w),
+              ..._popularDestinations.map((item) {
+                return ResentReviewCard(model: item);
+              }).toList(),
+              SizedBox(width: 16.w),
+            ],
+          ),
+        ),
+        //TODO: popular destination
+        // _sectionHeader(name: 'Popular Destinations'),
+        // SingleChildScrollView(
+        //   scrollDirection: Axis.horizontal,
+        //   child: Row(
+        //     children: [
+        //       SizedBox(width: 16.w),
+        //       ..._popularDestinations.map((item) {
+        //         return PopularDestinationCard(model: item);
+        //       }).toList(),
+        //       SizedBox(width: 16.w),
+        //     ],
+        //   ),
+        // ),
+        _sectionHeader(
+          name: 'Popular Services',
+          onTap: () {
+            print('clicked');
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => PopularServiceAll()),
+            );
+          },
+        ),
+        Obx(() {
+          if (homeController.isLoading.value) {
+            return Center(child: CircularProgressIndicator());
+          } else if (homeController.serviceList.isEmpty) {
+            return Center(child: Text('No Data to show'));
+          } else {
+            return Container(
+              margin: EdgeInsets.symmetric(horizontal: 20.w),
+              height: 240.h,
+              child: ListView.builder(
+                scrollDirection: Axis.horizontal,
+                padding: EdgeInsets.zero,
+                itemCount: homeController.serviceList.length >= 5
+                    ? 5
+                    : homeController.serviceList.length,
+                itemBuilder: (context, index) {
+                  final service = homeController.serviceList[index];
+                  return PopularDestinationCardTest(model: service);
+                },
+              ),
+            );
+          }
+        }),
+      ],
+    );
+  }
+
+  Widget _eventTab() {
+    return Column(children: [Text('jvai 1')]);
+  }
+
+  Widget _serviceTab() {
+    return Column(children: [
+      _sectionHeader(name: 'Photography', onTap: (){}),
+      Obx(() {
+        if (homeController.isLoading.value) {
+          return Center(child: CircularProgressIndicator());
+        } else if (homeController.serviceList.isEmpty) {
+          return Center(child: Text('No Data to show'));
+        } else {
+          return Container(
+            margin: EdgeInsets.symmetric(horizontal: 20.w),
+            height: 190.h,
+            child: ListView.builder(
+              scrollDirection: Axis.horizontal,
+              padding: EdgeInsets.zero,
+              itemCount: homeController.serviceList.length >= 5
+                  ? 5
+                  : homeController.serviceList.length,
+              itemBuilder: (context, index) {
+                final service = homeController.serviceList[index];
+                return PopularDestinationCardTest(model: service);
+              },
+            ),
+          );
+        }
+      }),
+      _sectionHeader(name: 'Makeover', onTap: (){}),
+    ]);
   }
 }

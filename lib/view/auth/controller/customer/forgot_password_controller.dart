@@ -84,7 +84,7 @@ class ForgotPasswordController extends GetxController {
         if (value.data == true) {
           myRoutes.go(CustomRouts.resetPassword);
         } else {
-          // utils
+          utils.showCustomToast(text: value.error!);
         }
       });
     } catch (e) {

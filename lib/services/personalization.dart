@@ -1,9 +1,10 @@
 import 'dart:convert';
-
+import 'dart:io';
 import 'package:evola/model/personalizarion/ProfileInfo.dart';
 import 'package:evola/model/personalizarion/payment_history_model.dart';
 import 'package:evola/services/api_response.dart';
 import 'package:evola/utils.dart';
+import 'package:http/http.dart' as http;
 
 class ProfileAuth {
   Future<ProfileInfo?> fetchProfile(String token) async {
@@ -23,24 +24,35 @@ class ProfileAuth {
     }
   }
 
-  // Future<bool> uploadProImage(File image) async {
-  // final multipartFile = http.MultipartFile(
-  // 'image',
-  // filename: basename(image.path),
-  // );
+  Future<ApiResponse<String>> uploadProImage(File image) async {
+    try {
+      final multipartFile = await http.MultipartFile.fromPath(
+        'photo',
+        image.path,
+      );
 
-  // response = await CustomHttp.multipart(
-  //  endpoint: '/user/upload-profile-photo',
-  //  method: CommonCustomMethods.POST,
-  // files: [multipartFile],
-  // );
+      final response = await CustomHttp.multipart(
+        endpoint: '/user/upload-profile-photo',
+        method: CommonCustomMethods.POST,
+        files: [multipartFile],
+      );
 
-  // if (response.statusCode == 201 || response.statusCode == 204) {
-  //   return true;
-  // } else {
-  //   return false;
-  // }
-  // }
+      if (response.statusCode == 200 ||
+          response.statusCode == 204 ||
+          response.statusCode == 201) {
+        final json = jsonDecode(response.data);
+        final photoUrl = json['photo'];
+        return ApiResponse.success(photoUrl);
+      } else {
+        final json = jsonDecode(response.data);
+        final error = json['error'];
+        return ApiResponse.error(error);
+      }
+    } catch (e) {
+      print(e);
+      throw e;
+    }
+  }
 
   Future<bool> updateNumber(String token, String number) async {
     final response = await CustomHttp.put(
@@ -108,15 +120,11 @@ class ProfileAuth {
     }
   }
 
-  Future<List<PaymentHistoryModel>> getPaymentHistory(
-    String token,
-  ) async {
+  Future<List<PaymentHistoryModel>> getPaymentHistory(String token) async {
     final response = await CustomHttp.get(
       endpoint: '/api/user/payment-history',
       needAuth: true,
-      headers: {
-        'Authorization' : 'Bearer $token'
-      },
+      headers: {'Authorization': 'Bearer $token'},
       showFloatingError: false,
     );
 

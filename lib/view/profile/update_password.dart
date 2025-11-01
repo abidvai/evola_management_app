@@ -114,6 +114,7 @@ class UpdatePasswordScreen extends StatelessWidget {
                           .trim()
                           .toString(),
                     );
+                    Navigator.pop(context);
                   },
                 );
               }),

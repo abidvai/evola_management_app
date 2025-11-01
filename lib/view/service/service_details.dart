@@ -481,14 +481,14 @@ class _ServiceDetailsState extends State<ServiceDetails> {
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              ReviewWidget(
-                                padding: EdgeInsets.only(right: 18.w),
-                              ),
-                              ReviewWidget(),
-                              ReviewWidget(
-                                padding: EdgeInsets.only(left: 18.w),
-                                border: null,
-                              ),
+                              // ReviewWidget(
+                              //   padding: EdgeInsets.only(right: 18.w),
+                              // ),
+                              // ReviewWidget(),
+                              // ReviewWidget(
+                              //   padding: EdgeInsets.only(left: 18.w),
+                              //   border: null,
+                              // ),
                             ],
                           ),
                         ),
