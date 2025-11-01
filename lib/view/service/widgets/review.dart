@@ -6,12 +6,12 @@ import '../../../model/home/service_deails_model.dart';
 class ReviewWidget extends StatefulWidget {
   final BoxBorder? border;
   final EdgeInsetsGeometry? padding;
-  final ServicesDetailsModel? servicesDetailsModel;
+  final Review review;
 
   const ReviewWidget({
     super.key,
     this.border = const Border(right: BorderSide(color: AppColors.border)),
-    this.padding, required this.servicesDetailsModel,
+    this.padding, required this.review,
   });
 
   @override
@@ -32,7 +32,7 @@ class _ReviewWidgetState extends State<ReviewWidget> {
               ClipRRect(
                 borderRadius: BorderRadius.circular(20.r),
                 child: Image.network(
-                  widget.servicesDetailsModel.reviews. ?? '',
+                  widget.review.user?.photo ?? '',
                   width: 40.w,
                   height: 40.w,
                   fit: BoxFit.cover,
@@ -53,6 +53,8 @@ class _ReviewWidgetState extends State<ReviewWidget> {
                       fontWeight: FontWeight.w600,
                     ),
                   ),
+
+                  //TODO: reviews show if get from api
                   Row(
                     children: [
                       ...List.generate(5, (index) {

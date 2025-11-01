@@ -428,9 +428,9 @@ class _ServiceDetailsState extends State<ServiceDetails> {
                           ),
                         ),
                         SizedBox(height: 24.h),
-                        ServiceSubOption(),
-                        ServiceSubOption(),
-                        ServiceSubOption(),
+                        // ServiceSubOption(),
+                        // ServiceSubOption(),
+                        // ServiceSubOption(),
                         SizedBox(height: 24.h),
                         Text(
                           'What\'s Included?',

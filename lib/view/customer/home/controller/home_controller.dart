@@ -1,6 +1,6 @@
 import 'package:evola/model/home/service_deails_model.dart';
 import 'package:evola/model/home/services_model.dart';
-import 'package:evola/services/home/home_api.dart';
+import 'package:evola/services/home/home_section_api.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 
@@ -9,7 +9,7 @@ import '../../../../utils.dart' as utils;
 import '../../favorite/controller/favourite_controller.dart';
 
 class HomeController extends GetxController {
-  final HomeApi homeApi = HomeApi();
+  final HomeSectionApi homeApi = HomeSectionApi();
   final SavedService savedService = SavedService();
   final FavouriteController favouriteController =
       Get.find<FavouriteController>();

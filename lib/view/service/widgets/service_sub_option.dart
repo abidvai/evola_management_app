@@ -1,9 +1,11 @@
 import 'package:evola/constants/app_colors.dart';
+import 'package:evola/model/personalizarion/payment_history_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class ServiceSubOption extends StatefulWidget {
-  const ServiceSubOption({super.key});
+  final Additionals additional;
+  const ServiceSubOption({super.key, required this.additional});
 
   @override
   State<ServiceSubOption> createState() => _ServiceSubOptionState();
@@ -57,7 +59,7 @@ class _ServiceSubOptionState extends State<ServiceSubOption> {
           SizedBox(width: 12.w),
           ClipRRect(
             borderRadius: BorderRadius.circular(6.r),
-            child: Image.asset(
+            child: Image.network(
               'assets/images/temp/service_4.png',
               width: 72.w,
               height: 64.w,
@@ -72,7 +74,7 @@ class _ServiceSubOptionState extends State<ServiceSubOption> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Dining Area and location.',
+                    widget.additional.title ?? '',
                     style: TextStyle(
                       color: AppColors.text,
                       fontSize: 16.sp,
@@ -80,7 +82,7 @@ class _ServiceSubOptionState extends State<ServiceSubOption> {
                     ),
                   ),
                   Text(
-                    '200+ People capacity',
+                    widget.additional.price.toString(),
                     style: TextStyle(
                       color: AppColors.hintText,
                       fontSize: 12.sp,

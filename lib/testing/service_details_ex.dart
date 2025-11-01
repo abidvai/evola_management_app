@@ -178,81 +178,81 @@ class _ServiceDetailsState extends State<ServiceDetailsEx> {
       height: 302.h,
       child: _showControls
           ? Column(
+        children: [
+          SafeArea(
+            bottom: false,
+            child: Row(
               children: [
-                SafeArea(
-                  bottom: false,
-                  child: Row(
-                    children: [
-                      SizedBox(width: 16.w),
-                      GestureDetector(
-                        onTap: () {
-                          Navigator.of(context).pop();
-                        },
-                        child: GlassContainer(
-                          width: 40.w,
-                          height: 40.w,
-                          borderRadius: 20.r,
-                          child: Icon(
-                            Icons.arrow_back_ios_new_rounded,
-                            size: 16.w,
-                            color: AppColors.surface,
-                          ),
-                        ),
-                      ),
-                      Spacer(),
-                      GlassContainer(
-                        width: 40.w,
-                        height: 40.w,
-                        borderRadius: 20.r,
-                        child: Center(
-                          child: HeartBeatAnimation(
-                            selected: widget.model.savedAsFavourite!,
-                            selectedChild: SvgPicture.asset(
-                              'assets/icons/heart_fill.svg',
-                              width: 20.w,
-                            ),
-                            unselectedChild: SvgPicture.asset(
-                              'assets/icons/heart.svg',
-                              width: 20.w,
-                            ),
-                            duration: Duration(milliseconds: 212),
-                            scale: 1.3,
-                            onChange: () {
-                              setState(() {
-                                //TODO: favourite
-                                // {widget.model.savedAsFavourite!} = !_favorite;
-                              });
-                            },
-                          ),
-                        ),
-                      ),
-                      SizedBox(width: 16.w),
-                    ],
+                SizedBox(width: 16.w),
+                GestureDetector(
+                  onTap: () {
+                    Navigator.of(context).pop();
+                  },
+                  child: GlassContainer(
+                    width: 40.w,
+                    height: 40.w,
+                    borderRadius: 20.r,
+                    child: Icon(
+                      Icons.arrow_back_ios_new_rounded,
+                      size: 16.w,
+                      color: AppColors.surface,
+                    ),
                   ),
                 ),
                 Spacer(),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    GlassContainer(
-                      padding: EdgeInsets.symmetric(
-                        vertical: 4.w,
-                        horizontal: 12.w,
+                GlassContainer(
+                  width: 40.w,
+                  height: 40.w,
+                  borderRadius: 20.r,
+                  child: Center(
+                    child: HeartBeatAnimation(
+                      selected: widget.model.savedAsFavourite!,
+                      selectedChild: SvgPicture.asset(
+                        'assets/icons/heart_fill.svg',
+                        width: 20.w,
                       ),
-                      child: Text(
-                        '1 / 20',
-                        style: TextStyle(
-                          color: AppColors.surface,
-                          fontSize: 12.sp,
-                        ),
+                      unselectedChild: SvgPicture.asset(
+                        'assets/icons/heart.svg',
+                        width: 20.w,
                       ),
+                      duration: Duration(milliseconds: 212),
+                      scale: 1.3,
+                      onChange: () {
+                        setState(() {
+                          //TODO: favourite
+                          // {widget.model.savedAsFavourite!} = !_favorite;
+                        });
+                      },
                     ),
-                    SizedBox(width: 16.w),
-                  ],
+                  ),
                 ),
-                SizedBox(width: double.infinity, height: 36.h),
+                SizedBox(width: 16.w),
               ],
-            )
+            ),
+          ),
+          Spacer(),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              GlassContainer(
+                padding: EdgeInsets.symmetric(
+                  vertical: 4.w,
+                  horizontal: 12.w,
+                ),
+                child: Text(
+                  '1 / 20',
+                  style: TextStyle(
+                    color: AppColors.surface,
+                    fontSize: 12.sp,
+                  ),
+                ),
+              ),
+              SizedBox(width: 16.w),
+            ],
+          ),
+          SizedBox(width: double.infinity, height: 36.h),
+        ],
+      )
           : null,
     );
   }
@@ -434,9 +434,23 @@ class _ServiceDetailsState extends State<ServiceDetailsEx> {
                           ),
                         ),
                         SizedBox(height: 24.h),
-                        ServiceSubOption(),
-                        ServiceSubOption(),
-                        ServiceSubOption(),
+
+                        // TODO: additional have to done radio options
+                        Obx(() {
+                          final additional = serviceDetailsController
+                              .serviceDetails.value?.additionals ?? [];
+
+                          if (additional.isEmpty) {
+                            return SizedBox();
+                          }
+                          return ListView.separated(
+                            itemCount: additional.length,
+                            separatorBuilder: (context, index) =>
+                                SizedBox(height: 10.h),
+                            itemBuilder: (context, index) {
+                              return ServiceSubOption(additional: additional[index],);
+                            });
+                        }),
                         SizedBox(height: 24.h),
                         Text(
                           'What\'s Included?',
@@ -450,22 +464,22 @@ class _ServiceDetailsState extends State<ServiceDetailsEx> {
                         _includedWidget(
                           title: 'Mapping Room',
                           description:
-                              'Dusting, vacuuming, and mopping all rooms',
+                          'Dusting, vacuuming, and mopping all rooms',
                         ),
                         _includedWidget(
                           title: 'Sanitization',
                           description:
-                              'Bathroom sanitization (toilets, tubs, sinks, mirrors)',
+                          'Bathroom sanitization (toilets, tubs, sinks, mirrors)',
                         ),
                         _includedWidget(
                           title: 'Cleaning',
                           description:
-                              'Kitchen cleaning (counters, stovetops, exteriors of appliances)',
+                          'Kitchen cleaning (counters, stovetops, exteriors of appliances)',
                         ),
                         _includedWidget(
                           title: 'Optional',
                           description:
-                              'Interior windows, fridge, and oven cleaning',
+                          'Interior windows, fridge, and oven cleaning',
                         ),
                         SizedBox(height: 24.h),
                         Text(
@@ -483,21 +497,23 @@ class _ServiceDetailsState extends State<ServiceDetailsEx> {
                         ),
                         SizedBox(height: 36.h),
 
-                        // SizedBox(
-                        //   height: 200.h,
-                        //   child: ListView.builder(
-                        //     padding: EdgeInsets.zero,
-                        //     scrollDirection: Axis.horizontal,
-                        //     itemCount: ,
-                        //     itemBuilder: (Context, index) {
-                        //       final review = homeController.serviceDetailsList;
-                        //       return ReviewWidget(review: review);
-                        //     },
-                        //   ),
-                        // ),
                         Obx(() {
-                          return ListView.builder(itemCount: serviceDetailsController.serviceDetails.,)
+                          final reviews = serviceDetailsController
+                              .serviceDetails.value?.reviews ?? [];
+
+                          if (reviews.isEmpty) return SizedBox();
+                          return SizedBox(
+                            height: 200.h,
+                            child: ListView.builder(
+                              scrollDirection: Axis.horizontal,
+                              itemCount: reviews.length,
+                              itemBuilder: (context, index) {
+                                return ReviewWidget(review: reviews[index]);
+                              },
+                            ),
+                          );
                         }),
+
                         SizedBox(height: 96.h),
                       ],
                     ),

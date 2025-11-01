@@ -123,7 +123,7 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
   ];
 
   Future<void> _refreshPage() async {
-    homeController.fetchServices();
+    await homeController.fetchServices();
   }
 
   @override

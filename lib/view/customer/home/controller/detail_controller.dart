@@ -1,4 +1,4 @@
-import 'package:evola/services/home/home_api.dart';
+import 'package:evola/services/home/home_section_api.dart';
 import 'package:get/get.dart';
 
 import '../../../../model/home/service_deails_model.dart';
@@ -11,7 +11,7 @@ class ServiceDetailsController extends GetxController {
 
 
   RxBool isLoading = RxBool(false);
-  final homeApi = HomeApi();
+  final homeApi = HomeSectionApi();
   Rxn<ServicesDetailsModel> serviceDetails = Rxn(null);
 
   @override

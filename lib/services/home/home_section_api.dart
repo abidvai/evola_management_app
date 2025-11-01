@@ -6,7 +6,7 @@ import 'package:evola/services/api_response.dart';
 import 'package:evola/utils.dart';
 import 'package:flutter/material.dart';
 
-class HomeApi {
+class HomeSectionApi {
   
   /// Get All Services
   Future<ApiResponse<List<ServicesModel>>> getServices() async {
