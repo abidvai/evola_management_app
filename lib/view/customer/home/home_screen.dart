@@ -1,8 +1,8 @@
 import 'package:evola/constants/app_colors.dart';
 import 'package:evola/model/service.dart';
-import 'package:evola/view/customer/home/controller/home_controller.dart';
+import 'package:evola/view/customer/home/controller/homeTabController.dart';
+import 'package:evola/view/customer/home/controller/service_tab_controller.dart';
 import 'package:evola/view/customer/home/popular_service_all.dart';
-import 'package:evola/view/customer/home/widgets/popular_destination_card.dart';
 import 'package:evola/view/customer/home/widgets/resent_review_card.dart';
 import 'package:evola/view/customer/home/widgets/option_selector.dart';
 import 'package:evola/view/customer/home/widgets/search_placeholder.dart';
@@ -11,6 +11,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:liquid_pull_to_refresh/liquid_pull_to_refresh.dart';
 
+import '../../../services/services_api.dart';
 import '../../../testing/service_card_ex.dart';
 
 class CustomerHomeScreen extends StatefulWidget {
@@ -21,7 +22,10 @@ class CustomerHomeScreen extends StatefulWidget {
 }
 
 class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
-  final HomeController homeController = Get.put(HomeController());
+  final HomeTabController homeController = Get.put(HomeTabController());
+  final ServiceTabController serviceTabController = Get.put(
+    ServiceTabController(),
+  );
   String _selectedOption = 'home';
 
   @override
@@ -155,7 +159,7 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
                       ),
                     ],
                   ),
-        
+
                   child: Column(
                     children: [
                       SafeArea(child: SizedBox(height: 16.h), bottom: false),
@@ -204,7 +208,7 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
                         ),
                       ),
                       SizedBox(height: 16.h),
-        
+
                       AnimatedSwitcher(
                         duration: const Duration(milliseconds: 300),
                         child: _selectedOption == 'home'
@@ -290,7 +294,7 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
           } else {
             return Container(
               margin: EdgeInsets.symmetric(horizontal: 20.w),
-              height: 240.h,
+              height: 220.h,
               child: ListView.builder(
                 scrollDirection: Axis.horizontal,
                 padding: EdgeInsets.zero,
@@ -314,32 +318,52 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
   }
 
   Widget _serviceTab() {
-    return Column(children: [
-      _sectionHeader(name: 'Photography', onTap: (){}),
-      Obx(() {
-        if (homeController.isLoading.value) {
-          return Center(child: CircularProgressIndicator());
-        } else if (homeController.serviceList.isEmpty) {
-          return Center(child: Text('No Data to show'));
-        } else {
-          return Container(
-            margin: EdgeInsets.symmetric(horizontal: 20.w),
-            height: 190.h,
-            child: ListView.builder(
-              scrollDirection: Axis.horizontal,
-              padding: EdgeInsets.zero,
-              itemCount: homeController.serviceList.length >= 5
-                  ? 5
-                  : homeController.serviceList.length,
-              itemBuilder: (context, index) {
-                final service = homeController.serviceList[index];
-                return PopularDestinationCardTest(model: service);
+    return Obx(() {
+      if (serviceTabController.isLoading.value) {
+        return Center(child: CircularProgressIndicator());
+      } else if (serviceTabController.categoryList.isEmpty) {
+        return Center(child: Text('No categories found'));
+      } else {
+        return Column(
+          children: [
+            ...List.generate(
+              serviceTabController.categoryList.length,
+                  (index) {
+                final category = serviceTabController.categoryList[index];
+
+                //TODO: category wise services show
+                return FutureBuilder(
+                  future: ServiceSectionApi().getServiceByCategory(category.title ?? ''),
+                  builder: (context, snapshot) {
+                    if (!snapshot.hasData) {
+                      return CircularProgressIndicator();
+                    }
+                    final services = snapshot.data?.data ?? [];
+                    if (services!.isEmpty) return SizedBox.shrink();
+
+                    return Column(
+                      children: [
+                        _sectionHeader(name: category.title ?? '', onTap: () {}),
+                        SizedBox(
+                          height: 210,
+                          child: ListView.builder(
+                            scrollDirection: Axis.horizontal,
+                            itemCount: services.length,
+                            itemBuilder: (context, index) {
+                              return PopularDestinationCardTest(model: services[index]);
+                            },
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                );
               },
             ),
-          );
-        }
-      }),
-      _sectionHeader(name: 'Makeover', onTap: (){}),
-    ]);
+
+          ],
+        );
+      }
+    });
   }
 }

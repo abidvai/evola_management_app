@@ -1,6 +1,6 @@
 import 'package:evola/constants/app_colors.dart';
 import 'package:evola/testing/service_card_ex.dart';
-import 'package:evola/view/customer/home/controller/home_controller.dart';
+import 'package:evola/view/customer/home/controller/homeTabController.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -8,7 +8,7 @@ import 'package:get/get.dart';
 class PopularServiceAll extends StatelessWidget {
   PopularServiceAll({super.key});
 
-  final HomeController homeController = Get.find<HomeController>();
+  final HomeTabController homeController = Get.find<HomeTabController>();
 
   @override
   Widget build(BuildContext context) {
@@ -29,12 +29,12 @@ class PopularServiceAll extends StatelessWidget {
         } else {
           return Expanded(
             child: GridView.builder(
-              padding: EdgeInsets.symmetric(horizontal: 20.h, vertical: 5.h),
+              padding: EdgeInsets.fromLTRB(10, 6, 4, 6),
               scrollDirection: Axis.vertical,
               itemCount: homeController.serviceList.length,
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 2,
-                mainAxisSpacing: 10.h,
+                mainAxisSpacing: 5.h,
                 mainAxisExtent: 210.h,
                 crossAxisSpacing: 2.w,
               ),

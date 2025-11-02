@@ -1,3 +1,4 @@
+import 'dart:developer';
 import 'dart:ui';
 
 import 'package:evola/constants/app_colors.dart';
@@ -16,9 +17,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
-import 'package:get/get_core/src/get_main.dart';
-
-import '../view/customer/home/controller/home_controller.dart';
+import '../view/customer/home/controller/homeTabController.dart';
 
 class ServiceDetailsEx extends StatefulWidget {
   final ServicesModel model;
@@ -31,7 +30,7 @@ class ServiceDetailsEx extends StatefulWidget {
 
 class _ServiceDetailsState extends State<ServiceDetailsEx> {
   ScrollController _scrollController = ScrollController();
-  final HomeController homeController = Get.find<HomeController>();
+  final HomeTabController homeController = Get.find<HomeTabController>();
   late ServiceDetailsController serviceDetailsController;
 
   double coverOpacity = 0;
@@ -42,7 +41,7 @@ class _ServiceDetailsState extends State<ServiceDetailsEx> {
   void initState() {
     super.initState();
 
-    serviceDetailsController = Get.put(
+    serviceDetailsController = Get.put(tag: widget.model.id.toString(),
       ServiceDetailsController(serviceId: widget.model.id!),
     );
 
@@ -178,81 +177,81 @@ class _ServiceDetailsState extends State<ServiceDetailsEx> {
       height: 302.h,
       child: _showControls
           ? Column(
-        children: [
-          SafeArea(
-            bottom: false,
-            child: Row(
               children: [
-                SizedBox(width: 16.w),
-                GestureDetector(
-                  onTap: () {
-                    Navigator.of(context).pop();
-                  },
-                  child: GlassContainer(
-                    width: 40.w,
-                    height: 40.w,
-                    borderRadius: 20.r,
-                    child: Icon(
-                      Icons.arrow_back_ios_new_rounded,
-                      size: 16.w,
-                      color: AppColors.surface,
-                    ),
+                SafeArea(
+                  bottom: false,
+                  child: Row(
+                    children: [
+                      SizedBox(width: 16.w),
+                      GestureDetector(
+                        onTap: () {
+                          Navigator.of(context).pop();
+                        },
+                        child: GlassContainer(
+                          width: 40.w,
+                          height: 40.w,
+                          borderRadius: 20.r,
+                          child: Icon(
+                            Icons.arrow_back_ios_new_rounded,
+                            size: 16.w,
+                            color: AppColors.surface,
+                          ),
+                        ),
+                      ),
+                      Spacer(),
+                      GlassContainer(
+                        width: 40.w,
+                        height: 40.w,
+                        borderRadius: 20.r,
+                        child: Center(
+                          child: HeartBeatAnimation(
+                            selected: widget.model.savedAsFavourite!,
+                            selectedChild: SvgPicture.asset(
+                              'assets/icons/heart_fill.svg',
+                              width: 20.w,
+                            ),
+                            unselectedChild: SvgPicture.asset(
+                              'assets/icons/heart.svg',
+                              width: 20.w,
+                            ),
+                            duration: Duration(milliseconds: 212),
+                            scale: 1.3,
+                            onChange: () {
+                              setState(() {
+                                //TODO: favourite
+                                // {widget.model.savedAsFavourite!} = !_favorite;
+                              });
+                            },
+                          ),
+                        ),
+                      ),
+                      SizedBox(width: 16.w),
+                    ],
                   ),
                 ),
                 Spacer(),
-                GlassContainer(
-                  width: 40.w,
-                  height: 40.w,
-                  borderRadius: 20.r,
-                  child: Center(
-                    child: HeartBeatAnimation(
-                      selected: widget.model.savedAsFavourite!,
-                      selectedChild: SvgPicture.asset(
-                        'assets/icons/heart_fill.svg',
-                        width: 20.w,
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    GlassContainer(
+                      padding: EdgeInsets.symmetric(
+                        vertical: 4.w,
+                        horizontal: 12.w,
                       ),
-                      unselectedChild: SvgPicture.asset(
-                        'assets/icons/heart.svg',
-                        width: 20.w,
+                      child: Text(
+                        '1 / 20',
+                        style: TextStyle(
+                          color: AppColors.surface,
+                          fontSize: 12.sp,
+                        ),
                       ),
-                      duration: Duration(milliseconds: 212),
-                      scale: 1.3,
-                      onChange: () {
-                        setState(() {
-                          //TODO: favourite
-                          // {widget.model.savedAsFavourite!} = !_favorite;
-                        });
-                      },
                     ),
-                  ),
+                    SizedBox(width: 16.w),
+                  ],
                 ),
-                SizedBox(width: 16.w),
+                SizedBox(width: double.infinity, height: 36.h),
               ],
-            ),
-          ),
-          Spacer(),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              GlassContainer(
-                padding: EdgeInsets.symmetric(
-                  vertical: 4.w,
-                  horizontal: 12.w,
-                ),
-                child: Text(
-                  '1 / 20',
-                  style: TextStyle(
-                    color: AppColors.surface,
-                    fontSize: 12.sp,
-                  ),
-                ),
-              ),
-              SizedBox(width: 16.w),
-            ],
-          ),
-          SizedBox(width: double.infinity, height: 36.h),
-        ],
-      )
+            )
           : null,
     );
   }
@@ -425,31 +424,47 @@ class _ServiceDetailsState extends State<ServiceDetailsEx> {
                         SizedBox(height: 24.h),
                         _profileWidget(),
                         SizedBox(height: 24.h),
-                        Text(
-                          'Chose what you need',
-                          style: TextStyle(
-                            color: AppColors.text,
-                            fontSize: 18.sp,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        SizedBox(height: 24.h),
-
                         // TODO: additional have to done radio options
                         Obx(() {
-                          final additional = serviceDetailsController
-                              .serviceDetails.value?.additionals ?? [];
+                          final additional =
+                              serviceDetailsController
+                                  .serviceDetails
+                                  .value
+                                  ?.additionals ??
+                              [];
 
                           if (additional.isEmpty) {
                             return SizedBox();
                           }
-                          return ListView.separated(
-                            itemCount: additional.length,
-                            separatorBuilder: (context, index) =>
-                                SizedBox(height: 10.h),
-                            itemBuilder: (context, index) {
-                              return ServiceSubOption(additional: additional[index],);
-                            });
+                          return Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Chose what you need',
+                                style: TextStyle(
+                                  color: AppColors.text,
+                                  fontSize: 18.sp,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              SizedBox(height: 24.h),
+
+                              ListView.separated(
+                                padding: EdgeInsets.zero,
+                                scrollDirection: Axis.vertical,
+                                shrinkWrap: true,
+                                physics: NeverScrollableScrollPhysics(),
+                                itemCount: additional.length,
+                                separatorBuilder: (context, index) =>
+                                    SizedBox(height: 6.h),
+                                itemBuilder: (context, index) {
+                                  return ServiceSubOption(
+                                    additional: additional[index],
+                                  );
+                                },
+                              ),
+                            ],
+                          );
                         }),
                         SizedBox(height: 24.h),
                         Text(
@@ -464,22 +479,22 @@ class _ServiceDetailsState extends State<ServiceDetailsEx> {
                         _includedWidget(
                           title: 'Mapping Room',
                           description:
-                          'Dusting, vacuuming, and mopping all rooms',
+                              'Dusting, vacuuming, and mopping all rooms',
                         ),
                         _includedWidget(
                           title: 'Sanitization',
                           description:
-                          'Bathroom sanitization (toilets, tubs, sinks, mirrors)',
+                              'Bathroom sanitization (toilets, tubs, sinks, mirrors)',
                         ),
                         _includedWidget(
                           title: 'Cleaning',
                           description:
-                          'Kitchen cleaning (counters, stovetops, exteriors of appliances)',
+                              'Kitchen cleaning (counters, stovetops, exteriors of appliances)',
                         ),
                         _includedWidget(
                           title: 'Optional',
                           description:
-                          'Interior windows, fridge, and oven cleaning',
+                              'Interior windows, fridge, and oven cleaning',
                         ),
                         SizedBox(height: 24.h),
                         Text(
@@ -498,13 +513,21 @@ class _ServiceDetailsState extends State<ServiceDetailsEx> {
                         SizedBox(height: 36.h),
 
                         Obx(() {
-                          final reviews = serviceDetailsController
-                              .serviceDetails.value?.reviews ?? [];
+                          final reviews =
+                              serviceDetailsController
+                                  .serviceDetails
+                                  .value
+                                  ?.reviews ??
+                              [];
+                          log(reviews.toString());
+                          log(reviews.length.toString());
 
                           if (reviews.isEmpty) return SizedBox();
                           return SizedBox(
-                            height: 200.h,
+                            height: 220.h,
                             child: ListView.builder(
+                              shrinkWrap: true,
+                              // physics: NeverScrollableScrollPhysics(),
                               scrollDirection: Axis.horizontal,
                               itemCount: reviews.length,
                               itemBuilder: (context, index) {

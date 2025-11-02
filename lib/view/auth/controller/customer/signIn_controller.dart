@@ -31,10 +31,6 @@ class SignInController extends GetxController {
 
       await authService.signIn(email, password).then((value) {
         if (value.success) {
-          utils.showCustomToast(
-            text: 'login successfully',
-            toastType: utils.ToastTypesInfo(utils.ToastTypes.success),
-          );
           myRoutes.go(CustomRouts.customerHome);
         } else {
           utils.showCustomToast(text: value.error ?? 'login error');

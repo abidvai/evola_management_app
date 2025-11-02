@@ -1,3 +1,4 @@
+import 'package:evola/model/personalizarion/payment_history_model.dart';
 
 class ServicesDetailsModel {
   final int? id;
@@ -20,7 +21,7 @@ class ServicesDetailsModel {
   final List<PortfolioPhoto>? portfolioPhotos;
   final dynamic averageRating;
   final bool? savedAsFavourite;
-  final List<dynamic>? additionals;
+  final List<Additionals>? additionals;
   final List<dynamic>? benefits;
   final List<Review>? reviews;
 
@@ -71,40 +72,43 @@ class ServicesDetailsModel {
     List<PortfolioPhoto>? portfolioPhotos,
     dynamic averageRating,
     bool? savedAsFavourite,
-    List<dynamic>? additionals,
+    List<Additionals>? additionals,
     List<dynamic>? benefits,
     List<Review>? reviews,
-  }) =>
-      ServicesDetailsModel(
-        id: id ?? this.id,
-        seller: seller ?? this.seller,
-        category: category ?? this.category,
-        title: title ?? this.title,
-        description: description ?? this.description,
-        location: location ?? this.location,
-        placeId: placeId ?? this.placeId,
-        latitude: latitude ?? this.latitude,
-        longitude: longitude ?? this.longitude,
-        timeFrom: timeFrom ?? this.timeFrom,
-        timeTo: timeTo ?? this.timeTo,
-        coverPhoto: coverPhoto ?? this.coverPhoto,
-        overviewVideo: overviewVideo ?? this.overviewVideo,
-        price: price ?? this.price,
-        status: status ?? this.status,
-        createdAt: createdAt ?? this.createdAt,
-        updatedAt: updatedAt ?? this.updatedAt,
-        portfolioPhotos: portfolioPhotos ?? this.portfolioPhotos,
-        averageRating: averageRating ?? this.averageRating,
-        savedAsFavourite: savedAsFavourite ?? this.savedAsFavourite,
-        additionals: additionals ?? this.additionals,
-        benefits: benefits ?? this.benefits,
-        reviews: reviews ?? this.reviews,
-      );
+  }) => ServicesDetailsModel(
+    id: id ?? this.id,
+    seller: seller ?? this.seller,
+    category: category ?? this.category,
+    title: title ?? this.title,
+    description: description ?? this.description,
+    location: location ?? this.location,
+    placeId: placeId ?? this.placeId,
+    latitude: latitude ?? this.latitude,
+    longitude: longitude ?? this.longitude,
+    timeFrom: timeFrom ?? this.timeFrom,
+    timeTo: timeTo ?? this.timeTo,
+    coverPhoto: coverPhoto ?? this.coverPhoto,
+    overviewVideo: overviewVideo ?? this.overviewVideo,
+    price: price ?? this.price,
+    status: status ?? this.status,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    portfolioPhotos: portfolioPhotos ?? this.portfolioPhotos,
+    averageRating: averageRating ?? this.averageRating,
+    savedAsFavourite: savedAsFavourite ?? this.savedAsFavourite,
+    additionals: additionals ?? this.additionals,
+    benefits: benefits ?? this.benefits,
+    reviews: reviews ?? this.reviews,
+  );
 
-  factory ServicesDetailsModel.fromJson(Map<String, dynamic> json) => ServicesDetailsModel(
+  factory ServicesDetailsModel.fromJson(
+    Map<String, dynamic> json,
+  ) => ServicesDetailsModel(
     id: json["id"],
     seller: json["seller"] == null ? null : Seller.fromJson(json["seller"]),
-    category: json["category"] == null ? null : Category.fromJson(json["category"]),
+    category: json["category"] == null
+        ? null
+        : Category.fromJson(json["category"]),
     title: json["title"],
     description: json["description"],
     location: json["location"],
@@ -117,14 +121,30 @@ class ServicesDetailsModel {
     overviewVideo: json["overview_video"],
     price: json["price"],
     status: json["status"],
-    createdAt: json["created_at"] == null ? null : DateTime.parse(json["created_at"]),
-    updatedAt: json["updated_at"] == null ? null : DateTime.parse(json["updated_at"]),
-    portfolioPhotos: json["portfolio_photos"] == null ? [] : List<PortfolioPhoto>.from(json["portfolio_photos"]!.map((x) => PortfolioPhoto.fromJson(x))),
+    createdAt: json["created_at"] == null
+        ? null
+        : DateTime.parse(json["created_at"]),
+    updatedAt: json["updated_at"] == null
+        ? null
+        : DateTime.parse(json["updated_at"]),
+    portfolioPhotos: json["portfolio_photos"] == null
+        ? []
+        : List<PortfolioPhoto>.from(
+            json["portfolio_photos"]!.map((x) => PortfolioPhoto.fromJson(x)),
+          ),
     averageRating: json["average_rating"],
     savedAsFavourite: json["saved_as_favourite"],
-    additionals: json["additionals"] == null ? [] : List<dynamic>.from(json["additionals"]!.map((x) => x)),
-    benefits: json["benefits"] == null ? [] : List<dynamic>.from(json["benefits"]!.map((x) => x)),
-    reviews: json["reviews"] == null ? [] : List<Review>.from(json["reviews"]!.map((x) => Review.fromJson(x))),
+    additionals: json["additionals"] == null
+        ? []
+        : List<Additionals>.from(
+            json["additionals"]!.map((x) => Additionals.fromJson(x)),
+          ),
+    benefits: json["benefits"] == null
+        ? []
+        : List<dynamic>.from(json["benefits"]!.map((x) => x)),
+    reviews: json["reviews"] == null
+        ? []
+        : List<Review>.from(json["reviews"]!.map((x) => Review.fromJson(x))),
   );
 
   Map<String, dynamic> toJson() => {
@@ -145,12 +165,20 @@ class ServicesDetailsModel {
     "status": status,
     "created_at": createdAt?.toIso8601String(),
     "updated_at": updatedAt?.toIso8601String(),
-    "portfolio_photos": portfolioPhotos == null ? [] : List<dynamic>.from(portfolioPhotos!.map((x) => x.toJson())),
+    "portfolio_photos": portfolioPhotos == null
+        ? []
+        : List<dynamic>.from(portfolioPhotos!.map((x) => x.toJson())),
     "average_rating": averageRating,
     "saved_as_favourite": savedAsFavourite,
-    "additionals": additionals == null ? [] : List<dynamic>.from(additionals!.map((x) => x)),
-    "benefits": benefits == null ? [] : List<dynamic>.from(benefits!.map((x) => x)),
-    "reviews": reviews == null ? [] : List<dynamic>.from(reviews!.map((x) => x.toJson())),
+    "additionals": additionals == null
+        ? []
+        : List<dynamic>.from(additionals!.map((x) => x)),
+    "benefits": benefits == null
+        ? []
+        : List<dynamic>.from(benefits!.map((x) => x)),
+    "reviews": reviews == null
+        ? []
+        : List<dynamic>.from(reviews!.map((x) => x.toJson())),
   };
 }
 
@@ -158,79 +186,41 @@ class Category {
   final String? title;
   final String? slug;
 
-  Category({
-    this.title,
-    this.slug,
-  });
+  Category({this.title, this.slug});
 
-  Category copyWith({
-    String? title,
-    String? slug,
-  }) =>
-      Category(
-        title: title ?? this.title,
-        slug: slug ?? this.slug,
-      );
+  Category copyWith({String? title, String? slug}) =>
+      Category(title: title ?? this.title, slug: slug ?? this.slug);
 
-  factory Category.fromJson(Map<String, dynamic> json) => Category(
-    title: json["title"],
-    slug: json["slug"],
-  );
+  factory Category.fromJson(Map<String, dynamic> json) =>
+      Category(title: json["title"], slug: json["slug"]);
 
-  Map<String, dynamic> toJson() => {
-    "title": title,
-    "slug": slug,
-  };
+  Map<String, dynamic> toJson() => {"title": title, "slug": slug};
 }
 
 class PortfolioPhoto {
   final int? id;
   final String? image;
 
-  PortfolioPhoto({
-    this.id,
-    this.image,
-  });
+  PortfolioPhoto({this.id, this.image});
 
-  PortfolioPhoto copyWith({
-    int? id,
-    String? image,
-  }) =>
-      PortfolioPhoto(
-        id: id ?? this.id,
-        image: image ?? this.image,
-      );
+  PortfolioPhoto copyWith({int? id, String? image}) =>
+      PortfolioPhoto(id: id ?? this.id, image: image ?? this.image);
 
-  factory PortfolioPhoto.fromJson(Map<String, dynamic> json) => PortfolioPhoto(
-    id: json["id"],
-    image: json["image"],
-  );
+  factory PortfolioPhoto.fromJson(Map<String, dynamic> json) =>
+      PortfolioPhoto(id: json["id"], image: json["image"]);
 
-  Map<String, dynamic> toJson() => {
-    "id": id,
-    "image": image,
-  };
+  Map<String, dynamic> toJson() => {"id": id, "image": image};
 }
 
 class Review {
   final User? user;
   final int? service;
   final String? text;
-  final double? rating;
+  final int? rating;
 
-  Review({
-    this.user,
-    this.service,
-    this.text,
-    this.rating,
-  });
+  Review({this.user, this.service, this.text, this.rating});
 
-  Review copyWith({
-    User? user,
-    int? service,
-    String? text,
-    double? rating,
-  }) =>
+  Review copyWith({User? user, int? service, String? text, int? rating}) =>
       Review(
         user: user ?? this.user,
         service: service ?? this.service,
@@ -258,22 +248,13 @@ class User {
   final String? role;
   final String? photo;
 
-  User({
-    this.fullName,
-    this.role,
-    this.photo,
-  });
+  User({this.fullName, this.role, this.photo});
 
-  User copyWith({
-    String? fullName,
-    String? role,
-    String? photo,
-  }) =>
-      User(
-        fullName: fullName ?? this.fullName,
-        role: role ?? this.role,
-        photo: photo ?? this.photo,
-      );
+  User copyWith({String? fullName, String? role, String? photo}) => User(
+    fullName: fullName ?? this.fullName,
+    role: role ?? this.role,
+    photo: photo ?? this.photo,
+  );
 
   factory User.fromJson(Map<String, dynamic> json) => User(
     fullName: json["full_name"],
@@ -293,28 +274,16 @@ class Seller {
   final String? fullName;
   final String? photo;
 
-  Seller({
-    this.id,
-    this.fullName,
-    this.photo,
-  });
+  Seller({this.id, this.fullName, this.photo});
 
-  Seller copyWith({
-    int? id,
-    String? fullName,
-    String? photo,
-  }) =>
-      Seller(
-        id: id ?? this.id,
-        fullName: fullName ?? this.fullName,
-        photo: photo ?? this.photo,
-      );
-
-  factory Seller.fromJson(Map<String, dynamic> json) => Seller(
-    id: json["id"],
-    fullName: json["full_name"],
-    photo: json["photo"],
+  Seller copyWith({int? id, String? fullName, String? photo}) => Seller(
+    id: id ?? this.id,
+    fullName: fullName ?? this.fullName,
+    photo: photo ?? this.photo,
   );
+
+  factory Seller.fromJson(Map<String, dynamic> json) =>
+      Seller(id: json["id"], fullName: json["full_name"], photo: json["photo"]);
 
   Map<String, dynamic> toJson() => {
     "id": id,

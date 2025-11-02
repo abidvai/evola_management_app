@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../model/home/service_deails_model.dart';
 
-class ReviewWidget extends StatefulWidget {
+class ReviewWidget extends StatelessWidget {
   final BoxBorder? border;
   final EdgeInsetsGeometry? padding;
   final Review review;
@@ -15,16 +15,11 @@ class ReviewWidget extends StatefulWidget {
   });
 
   @override
-  State<ReviewWidget> createState() => _ReviewWidgetState();
-}
-
-class _ReviewWidgetState extends State<ReviewWidget> {
-  @override
   Widget build(BuildContext context) {
     return Container(
       width: 312.w,
-      decoration: BoxDecoration(border: widget.border),
-      padding: widget.padding ?? EdgeInsets.symmetric(horizontal: 18.w),
+      decoration: BoxDecoration(border: border),
+      padding: padding ?? EdgeInsets.symmetric(horizontal: 18.w),
       child: Column(
         children: [
           Row(
@@ -32,7 +27,7 @@ class _ReviewWidgetState extends State<ReviewWidget> {
               ClipRRect(
                 borderRadius: BorderRadius.circular(20.r),
                 child: Image.network(
-                  widget.review.user?.photo ?? '',
+                  review.user?.photo ?? '',
                   width: 40.w,
                   height: 40.w,
                   fit: BoxFit.cover,
@@ -46,7 +41,7 @@ class _ReviewWidgetState extends State<ReviewWidget> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    widget.review.user?.fullName ?? 'unknown',
+                    review.user?.fullName ?? 'unknown',
                     style: TextStyle(
                       color: AppColors.text,
                       fontSize: 16.sp,
@@ -75,7 +70,7 @@ class _ReviewWidgetState extends State<ReviewWidget> {
           ),
           SizedBox(height: 18.h),
           Text(
-            widget.review.text ?? '',
+            review.text ?? '',
             style: TextStyle(
               color: AppColors.text,
               fontSize: 14.sp,

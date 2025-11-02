@@ -197,10 +197,10 @@ class CustomHttp {
       if (response.statusCode == 200) {
         final body = await response.stream.bytesToString();
 
-        Uint8List encodedJson = Uint8List.fromList(body.codeUnits);
+        // Uint8List encodedJson = Uint8List.fromList(body.codeUnits);
         return CustomHttpResult(
           statusCode: response.statusCode,
-          data: jsonDecode(utf8.decode(encodedJson))['data'],
+          data: jsonDecode(body)['data'],
         );
       } else {
         return CustomHttpResult(
@@ -362,10 +362,10 @@ class CustomHttp {
     bool showFloatingError,
   ) {
     if (response.statusCode == 200 || response.statusCode == 201) {
-      Uint8List encodedJson = Uint8List.fromList(response.body.codeUnits);
+      // Uint8List encodedJson = Uint8List.fromList(response.body.codeUnits);
       return CustomHttpResult(
         statusCode: response.statusCode,
-        data: jsonDecode(utf8.decode(encodedJson)),
+        data: jsonDecode(response.body),
       );
     } else {
       debugPrint('<============ Response ===========>');

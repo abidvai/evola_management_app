@@ -2,7 +2,7 @@ import 'package:evola/constants/app_colors.dart';
 import 'package:evola/model/home/services_model.dart';
 import 'package:evola/testing/service_details_ex.dart';
 import 'package:evola/view/customer/favorite/controller/favourite_controller.dart';
-import 'package:evola/view/customer/home/controller/home_controller.dart';
+import 'package:evola/view/customer/home/controller/homeTabController.dart';
 import 'package:evola/widgets/input_field_v_one.dart';
 import 'package:evola/widgets/primary_button.dart';
 import 'package:flutter/material.dart';
@@ -14,7 +14,7 @@ class PopularDestinationCardTest extends StatelessWidget {
 
   PopularDestinationCardTest({super.key, required this.model});
 
-  final HomeController homeController = Get.find<HomeController>();
+  final HomeTabController homeController = Get.find<HomeTabController>();
 
   final FavouriteController favouriteController =
       Get.find<FavouriteController>();
@@ -33,7 +33,7 @@ class PopularDestinationCardTest extends StatelessWidget {
       },
       child: Container(
         width: 164.w,
-        margin: EdgeInsets.only(right: 16.w),
+        margin: EdgeInsets.only(right: 10.w),
         child: Column(
           children: [
             Stack(
@@ -129,7 +129,7 @@ class PopularDestinationCardTest extends StatelessWidget {
     );
   }
 
-  Widget _customModal(BuildContext context, HomeController homeController) {
+  Widget _customModal(BuildContext context, HomeTabController homeController) {
     return Center(
       child: Container(
         width: 1.sw - 40.w,
@@ -177,7 +177,6 @@ class PopularDestinationCardTest extends StatelessWidget {
                 PrimaryButton(
                   text: 'Create new list',
                   onTap: () {
-                    print('####################### clicked');
                     homeController.isVisibleInputField.value = true;
                     homeController.favTitle.add(
                       homeController.listTitleController.text,
@@ -194,7 +193,7 @@ class PopularDestinationCardTest extends StatelessWidget {
     );
   }
 
-  Widget createFavList(HomeController homeController) {
+  Widget createFavList(HomeTabController homeController) {
     return Column(
       children: [
         InputFieldVOne(

@@ -124,21 +124,59 @@ class Seller {
   }
 }
 
+// To parse this JSON data, do
+//
+
 class Additionals {
-  String? title;
-  int? price;
+  final int? id;
+  final int? service;
+  final String? title;
+  final String? description;
+  final String? image;
+  final dynamic price;
 
-  Additionals({this.title, this.price});
+  Additionals({
+    this.id,
+    this.service,
+    this.title,
+    this.description,
+    this.image,
+    this.price,
+  });
 
-  Additionals.fromJson(Map<String, dynamic> json) {
-    title = json['title'];
-    price = json['price'];
-  }
+  Additionals copyWith({
+    int? id,
+    int? service,
+    String? title,
+    String? description,
+    String? image,
+    dynamic price,
+  }) =>
+      Additionals(
+        id: id ?? this.id,
+        service: service ?? this.service,
+        title: title ?? this.title,
+        description: description ?? this.description,
+        image: image ?? this.image,
+        price: price ?? this.price,
+      );
 
-  Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['title'] = this.title;
-    data['price'] = this.price;
-    return data;
-  }
+  factory Additionals.fromJson(Map<String, dynamic> json) => Additionals(
+    id: json["id"],
+    service: json["service"],
+    title: json["title"],
+    description: json["description"],
+    image: json["image"],
+    price: json["price"],
+  );
+
+  Map<String, dynamic> toJson() => {
+    "id": id,
+    "service": service,
+    "title": title,
+    "description": description,
+    "image": image,
+    "price": price,
+  };
 }
+

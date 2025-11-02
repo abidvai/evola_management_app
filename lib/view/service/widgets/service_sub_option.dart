@@ -1,4 +1,5 @@
 import 'package:evola/constants/app_colors.dart';
+import 'package:evola/constants/credential.dart';
 import 'package:evola/model/personalizarion/payment_history_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -60,7 +61,7 @@ class _ServiceSubOptionState extends State<ServiceSubOption> {
           ClipRRect(
             borderRadius: BorderRadius.circular(6.r),
             child: Image.network(
-              'assets/images/temp/service_4.png',
+              '${widget.additional.image}' ?? '',
               width: 72.w,
               height: 64.w,
               fit: BoxFit.cover,
@@ -89,7 +90,7 @@ class _ServiceSubOptionState extends State<ServiceSubOption> {
                     ),
                   ),
                   Text(
-                    '+ Photography',
+                    widget.additional.description ?? '',
                     style: TextStyle(
                       color: AppColors.hintText,
                       fontSize: 12.sp,

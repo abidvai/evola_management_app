@@ -4,7 +4,7 @@ import 'package:evola/services/saved_service.dart';
 import 'package:get/get.dart';
 
 import '../../../../utils.dart' as utils;
-import '../../home/controller/home_controller.dart';
+import '../../home/controller/homeTabController.dart';
 
 class FavouriteController extends GetxController {
   final SavedService savedService = SavedService();

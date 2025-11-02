@@ -7,7 +7,7 @@ import 'package:evola/utils.dart';
 import 'package:flutter/material.dart';
 
 class HomeSectionApi {
-  
+
   /// Get All Services
   Future<ApiResponse<List<ServicesModel>>> getServices() async {
     try {
@@ -38,7 +38,7 @@ class HomeSectionApi {
   Future<ApiResponse<ServicesDetailsModel>> getServiceDetails(int serviceId) async {
     try {
       final response = await CustomHttp.get(
-        endpoint: 'site/service/details/$serviceId',
+        endpoint: '/api/site/service/details/$serviceId',
         showFloatingError: false,
         needAuth: true,
       );
@@ -59,15 +59,15 @@ class HomeSectionApi {
       throw e;
     }
   }
-  
-  /// Category wise Services
-  // Future<ApiResponse<List<ServicesModel>>> categoryWiseServices(String category, min) async {
-  //   final response = await CustomHttp.get(endpoint: '/site/service/list?category=makeover');
-  //
-  // }
 
-  // /// Search category and services
-  // Future<ApiResponse<List<ServicesModel>>> SearchCategoryServices() async {
-  //
-  // }
+/// Category wise Services
+// Future<ApiResponse<List<ServicesModel>>> categoryWiseServices(String category, min) async {
+//   final response = await CustomHttp.get(endpoint: '/site/service/list?category=makeover');
+//
+// }
+
+// /// Search category and services
+// Future<ApiResponse<List<ServicesModel>>> SearchCategoryServices() async {
+//
+// }
 }
