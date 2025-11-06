@@ -2,7 +2,7 @@ import 'package:evola/model/service_model.dart';
 import 'package:evola/services/api_response.dart';
 import 'package:evola/utils.dart';
 
-class SavedService {
+class FavouriteApi {
   Future<List<ModelService>> getSavedService() async {
     final response = await CustomHttp.get(
       endpoint: '/api/user/saved-list',

@@ -1,3 +1,4 @@
+import 'package:evola/common_widget/see_all_screen.dart';
 import 'package:evola/constants/app_colors.dart';
 import 'package:evola/model/service.dart';
 import 'package:evola/view/customer/home/controller/homeTabController.dart';
@@ -10,9 +11,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:liquid_pull_to_refresh/liquid_pull_to_refresh.dart';
-
 import '../../../services/services_api.dart';
-import '../../../testing/service_card_ex.dart';
+import '../../../common_widget/Service_showing_card.dart';
+import 'controller/search_controller.dart';
 
 class CustomerHomeScreen extends StatefulWidget {
   const CustomerHomeScreen({super.key});
@@ -26,6 +27,7 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
   final ServiceTabController serviceTabController = Get.put(
     ServiceTabController(),
   );
+  final SearchControllerEx searchController = Get.put(SearchControllerEx());
   String _selectedOption = 'home';
 
   @override
@@ -262,6 +264,7 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
             ],
           ),
         ),
+
         //TODO: popular destination
         // _sectionHeader(name: 'Popular Destinations'),
         // SingleChildScrollView(
@@ -279,7 +282,6 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
         _sectionHeader(
           name: 'Popular Services',
           onTap: () {
-            print('clicked');
             Navigator.push(
               context,
               MaterialPageRoute(builder: (context) => PopularServiceAll()),
@@ -293,17 +295,17 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
             return Center(child: Text('No Data to show'));
           } else {
             return Container(
-              margin: EdgeInsets.symmetric(horizontal: 20.w),
               height: 220.h,
               child: ListView.builder(
                 scrollDirection: Axis.horizontal,
-                padding: EdgeInsets.zero,
+                padding: EdgeInsets.only(left: 16),
+
                 itemCount: homeController.serviceList.length >= 5
                     ? 5
                     : homeController.serviceList.length,
                 itemBuilder: (context, index) {
                   final service = homeController.serviceList[index];
-                  return PopularDestinationCardTest(model: service);
+                  return ServiceShowingCard(model: service);
                 },
               ),
             );
@@ -326,41 +328,55 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
       } else {
         return Column(
           children: [
-            ...List.generate(
-              serviceTabController.categoryList.length,
-                  (index) {
-                final category = serviceTabController.categoryList[index];
+            ...List.generate(serviceTabController.categoryList.length, (index) {
+              final category = serviceTabController.categoryList[index];
 
-                //TODO: category wise services show
-                return FutureBuilder(
-                  future: ServiceSectionApi().getServiceByCategory(category.title ?? ''),
-                  builder: (context, snapshot) {
-                    if (!snapshot.hasData) {
-                      return CircularProgressIndicator();
-                    }
-                    final services = snapshot.data?.data ?? [];
-                    if (services!.isEmpty) return SizedBox.shrink();
+              //TODO: category wise services show
+              return FutureBuilder(
+                future: ServiceSectionApi().getServiceByCategory(
+                  category.title ?? '',
+                ),
+                builder: (context, snapshot) {
+                  if (!snapshot.hasData) {
+                    return CircularProgressIndicator();
+                  }
+                  final services = snapshot.data?.data ?? [];
+                  if (services.isEmpty) return SizedBox.shrink();
 
-                    return Column(
-                      children: [
-                        _sectionHeader(name: category.title ?? '', onTap: () {}),
-                        SizedBox(
-                          height: 210,
-                          child: ListView.builder(
-                            scrollDirection: Axis.horizontal,
-                            itemCount: services.length,
-                            itemBuilder: (context, index) {
-                              return PopularDestinationCardTest(model: services[index]);
-                            },
-                          ),
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _sectionHeader(
+                        name: category.title ?? '',
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => SeeAllScreen(
+                                title: category.title ?? '',
+                                serviceList: snapshot.data?.data ?? [],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                      Container(
+                        clipBehavior: Clip.none,
+                        height: 190.h,
+                        child: ListView.builder(
+                          padding: EdgeInsets.only(left: 16.h),
+                          scrollDirection: Axis.horizontal,
+                          itemCount: services.length,
+                          itemBuilder: (context, index) {
+                            return ServiceShowingCard(model: services[index]);
+                          },
                         ),
-                      ],
-                    );
-                  },
-                );
-              },
-            ),
-
+                      ),
+                    ],
+                  );
+                },
+              );
+            }),
           ],
         );
       }

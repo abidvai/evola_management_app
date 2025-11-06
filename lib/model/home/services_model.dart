@@ -18,7 +18,7 @@ class ServicesModel {
   final DateTime? updatedAt;
   final List<PortfolioPhoto>? portfolioPhotos;
   final dynamic averageRating;
-  final bool? savedAsFavourite;
+  final bool savedAsFavourite;
 
   ServicesModel({
     this.id,
@@ -40,7 +40,7 @@ class ServicesModel {
     this.updatedAt,
     this.portfolioPhotos,
     this.averageRating,
-    this.savedAsFavourite,
+    this.savedAsFavourite = false,
   });
 
   ServicesModel copyWith({

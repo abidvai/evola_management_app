@@ -1,10 +1,7 @@
 import 'dart:developer';
 import 'dart:ui';
-
 import 'package:evola/constants/app_colors.dart';
-import 'package:evola/model/home/service_deails_model.dart';
 import 'package:evola/model/home/services_model.dart';
-import 'package:evola/model/service.dart';
 import 'package:evola/routes.dart';
 import 'package:evola/view/customer/home/controller/detail_controller.dart';
 import 'package:evola/view/service/widgets/description_hide.dart';

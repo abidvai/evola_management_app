@@ -1,5 +1,5 @@
 import 'package:evola/constants/app_colors.dart';
-import 'package:evola/testing/service_card_ex.dart';
+import 'package:evola/common_widget/Service_showing_card.dart';
 import 'package:evola/view/customer/home/controller/homeTabController.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -40,7 +40,7 @@ class PopularServiceAll extends StatelessWidget {
               ),
               itemBuilder: (context, index) {
                 final service = homeController.serviceList[index];
-                return PopularDestinationCardTest(model: service);
+                return ServiceShowingCard(model: service);
               },
             ),
           );

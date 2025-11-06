@@ -14,37 +14,6 @@ class FavoriteScreen extends StatelessWidget {
     FavouriteController(),
   );
 
-  // List<ServiceModel> _favorites = [
-  //   ServiceModel(
-  //     favorite: true,
-  //     image: 'assets/images/temp/service_9.png',
-  //     price: 150,
-  //     rating: 4.5,
-  //     title: 'Rose garden wedding',
-  //   ),
-  //   ServiceModel(
-  //     favorite: false,
-  //     image: 'assets/images/temp/service_10.png',
-  //     price: 150,
-  //     rating: 4.5,
-  //     title: 'Photography services',
-  //   ),
-  //   ServiceModel(
-  //     favorite: false,
-  //     image: 'assets/images/temp/service_11.png',
-  //     price: 200,
-  //     rating: 4.5,
-  //     title: 'Grooming expert',
-  //   ),
-  //   ServiceModel(
-  //     favorite: false,
-  //     image: 'assets/images/temp/service_12.png',
-  //     price: 150,
-  //     rating: 4.5,
-  //     title: 'Rose garden wedding',
-  //   ),
-  // ];
-
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -81,7 +50,6 @@ class FavoriteScreen extends StatelessWidget {
               return Expanded(
                 child: GridView.builder(
                   padding: EdgeInsets.zero,
-                  // physics: NeverScrollableScrollPhysics(),
                   itemCount: favouriteController.savedServiceList.length,
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 2,
@@ -98,13 +66,6 @@ class FavoriteScreen extends StatelessWidget {
             }
           }),
           SizedBox(height: 20.h),
-          // Wrap(
-          //   spacing: 18.w,
-          //   runSpacing: 18.w,
-          //   children: _favorites.map((item) {
-          //     return FavoriteItem(model: item);
-          //   }).toList(),
-          // ),
         ],
       ),
     );

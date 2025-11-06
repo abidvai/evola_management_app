@@ -1,8 +1,6 @@
 import 'package:evola/constants/app_colors.dart';
 import 'package:evola/model/service.dart';
-import 'package:evola/view/customer/home/widgets/popular_destination_card.dart';
 import 'package:evola/view/service/widgets/glass_container.dart';
-import 'package:evola/view/service/widgets/review.dart';
 import 'package:evola/widgets/image_uploader_v_one.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -109,36 +107,36 @@ class CustomerProfileScreen extends StatelessWidget {
     );
   }
 
-  List<ServiceModel> _userServices = [
-    ServiceModel(
-      favorite: false,
-      image: 'assets/images/temp/service_5.png',
-      price: 150,
-      rating: 4.5,
-      title: 'Rose garden wedding',
-    ),
-    ServiceModel(
-      favorite: false,
-      image: 'assets/images/temp/service_6.png',
-      price: 150,
-      rating: 4.5,
-      title: 'Photography services',
-    ),
-    ServiceModel(
-      favorite: false,
-      image: 'assets/images/temp/service_7.png',
-      price: 200,
-      rating: 4.5,
-      title: 'Grooming expert',
-    ),
-    ServiceModel(
-      favorite: false,
-      image: 'assets/images/temp/service_8.png',
-      price: 150,
-      rating: 4.5,
-      title: 'Rose garden wedding',
-    ),
-  ];
+  // List<ServiceModel> _userServices = [
+  //   ServiceModel(
+  //     favorite: false,
+  //     image: 'assets/images/temp/service_5.png',
+  //     price: 150,
+  //     rating: 4.5,
+  //     title: 'Rose garden wedding',
+  //   ),
+  //   ServiceModel(
+  //     favorite: false,
+  //     image: 'assets/images/temp/service_6.png',
+  //     price: 150,
+  //     rating: 4.5,
+  //     title: 'Photography services',
+  //   ),
+  //   ServiceModel(
+  //     favorite: false,
+  //     image: 'assets/images/temp/service_7.png',
+  //     price: 200,
+  //     rating: 4.5,
+  //     title: 'Grooming expert',
+  //   ),
+  //   ServiceModel(
+  //     favorite: false,
+  //     image: 'assets/images/temp/service_8.png',
+  //     price: 150,
+  //     rating: 4.5,
+  //     title: 'Rose garden wedding',
+  //   ),
+  // ];
 
   @override
   Widget build(BuildContext context) {
@@ -220,11 +218,11 @@ class CustomerProfileScreen extends StatelessWidget {
                 scrollDirection: Axis.horizontal,
                 child: Row(
                   children: [
-                    SizedBox(width: 20.w),
-                    ..._userServices.map((item) {
-                      return PopularDestinationCard(model: item);
-                    }).toList(),
-                    SizedBox(width: 20.w),
+                    // SizedBox(width: 20.w),
+                    // ..._userServices.map((item) {
+                    //   return PopularDestinationCard(model: item);
+                    // }).toList(),
+                    // SizedBox(width: 20.w),
                   ],
                 ),
               ),

@@ -1,8 +1,6 @@
 import 'package:evola/constants/app_colors.dart';
 import 'package:evola/model/service.dart';
-import 'package:evola/view/customer/home/widgets/popular_destination_card.dart';
 import 'package:evola/view/service/widgets/glass_container.dart';
-import 'package:evola/view/service/widgets/review.dart';
 import 'package:evola/widgets/image_uploader_v_one.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -225,11 +223,11 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
                 scrollDirection: Axis.horizontal,
                 child: Row(
                   children: [
-                    SizedBox(width: 20.w),
-                    ..._userServices.map((item) {
-                      return PopularDestinationCard(model: item);
-                    }).toList(),
-                    SizedBox(width: 20.w),
+                    // SizedBox(width: 20.w),
+                    // ..._userServices.map((item) {
+                    //   return PopularDestinationCard(model: item);
+                    // }).toList(),
+                    // SizedBox(width: 20.w),
                   ],
                 ),
               ),
