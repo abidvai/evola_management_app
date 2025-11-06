@@ -14,11 +14,12 @@ class FavouriteController extends GetxController {
   final HomeTabController homeTabController = Get.put(HomeTabController());
 
   final FavouriteApi favService = FavouriteApi();
-  RxList<ModelService> savedServiceList = <ModelService>[].obs;
+  RxList<SavedServiceModel> savedServiceList = <SavedServiceModel>[].obs;
   RxBool isLoading = RxBool(false);
   RxString favListTitle = RxString('');
   RxList<String> userCreatedFavList = <String>[].obs;
   RxBool isSelected = RxBool(false);
+
 
   Future<void> toggleFav(int serviceId) async {
     final index = homeTabController.serviceList.indexWhere(
@@ -59,16 +60,20 @@ class FavouriteController extends GetxController {
     try {
       savedServiceList.removeWhere((e) => e.id == serviceId);
 
-
-      final index = homeTabController.serviceList.indexWhere((e) => e.id == serviceId);
+      final index = homeTabController.serviceList.indexWhere(
+        (e) => e.id == serviceId,
+      );
       if (index != -1) {
         final current = homeTabController.serviceList[index];
         final updated = current.copyWith(savedAsFavourite: false);
         homeTabController.serviceList[index] = updated;
-
-        homeTabController.serviceList.refresh();
+        homeTabController.serviceList.value = [...homeTabController.serviceList];
+        // homeTabController.serviceList.refresh();
       }
+      final result = await favouriteApi.removeSavedService(serviceId);
 
+      if (!result.success) {
+      }
     } catch (e) {
       print(e);
     } finally {
@@ -82,11 +87,12 @@ class FavouriteController extends GetxController {
 
       final index = savedServiceList.indexWhere((e) => e.id == id);
 
-
-      if(index != -1) {
+      if (index != -1) {
         final currentService = homeTabController.serviceList[index];
 
-        final updatedService = currentService.copyWith(savedAsFavourite: !currentService.savedAsFavourite);
+        final updatedService = currentService.copyWith(
+          savedAsFavourite: !currentService.savedAsFavourite,
+        );
 
         homeTabController.serviceList[index] = updatedService;
       } else {

@@ -190,12 +190,12 @@ final myRoutes = GoRouter(
         return const ProviderProfileScreen();
       },
     ),
-    GoRoute(
-      path: CustomRouts.orderDetails,
-      builder: (context, state) {
-        return const OrderDetailsScreen();
-      },
-    ),
+    // GoRoute(
+    //   path: CustomRouts.orderDetails,
+    //   builder: (context, state) {
+    //     return OrderDetailsScreen();
+    //   },
+    // ),
     GoRoute(
       path: CustomRouts.chatDetails,
       builder: (context, state) {

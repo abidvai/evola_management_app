@@ -1,66 +1,84 @@
 import 'package:evola/constants/app_colors.dart';
+import 'package:evola/model/order_model/order_history_model.dart';
 import 'package:evola/routes.dart';
+import 'package:evola/utils/date_formatter.dart';
+import 'package:evola/utils/time_formatter.dart';
+import 'package:evola/view/customer/order/controller/order_controller.dart';
+import 'package:evola/view/customer/order/order_details.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:get/get.dart';
+import 'package:get/get_core/src/get_main.dart';
+import 'package:path/path.dart';
 
-class OrderScreen extends StatefulWidget {
-  const OrderScreen({super.key});
+class OrderScreen extends StatelessWidget {
+  OrderScreen({super.key});
 
-  @override
-  State<OrderScreen> createState() => _OrderScreenState();
-}
-
-class _OrderScreenState extends State<OrderScreen> {
-  List<String> _options = ['Active', 'Pending', 'Completed', 'Canceled'];
-  String _selectedOption = 'Active';
+  final OrderController orderController = Get.put(OrderController());
 
   Widget _optionSelectorWidget() {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      child: Row(
-        children: [
-          SizedBox(width: 16.w),
-          ..._options.map((item) {
-            return GestureDetector(
-              onTap: () {
-                setState(() {
-                  _selectedOption = item;
-                });
-              },
-              child: AnimatedContainer(
-                duration: Duration(milliseconds: 272),
-                padding: EdgeInsets.symmetric(vertical: 8.w, horizontal: 16.w),
-                margin: EdgeInsets.only(right: 12.w),
-                decoration: BoxDecoration(
-                  color: _selectedOption == item
-                      ? AppColors.primary
-                      : AppColors.border,
-                  borderRadius: BorderRadius.circular(24.r),
-                ),
-                child: Text(
-                  item,
-                  style: TextStyle(
-                    color: _selectedOption == item
-                        ? AppColors.surface
-                        : AppColors.text,
-                    fontSize: 14.sp,
-                    fontWeight: FontWeight.w500,
+      child: Obx(() {
+        return Row(
+          children: [
+            SizedBox(width: 16.w),
+            ...orderController.options.map((item) {
+              return GestureDetector(
+                onTap: () {
+                  orderController.selectedOption.value = item;
+                },
+                child: AnimatedContainer(
+                  duration: Duration(milliseconds: 272),
+                  padding: EdgeInsets.symmetric(
+                    vertical: 8.w,
+                    horizontal: 16.w,
+                  ),
+                  margin: EdgeInsets.only(right: 12.w),
+                  decoration: BoxDecoration(
+                    color: orderController.selectedOption.value == item
+                        ? AppColors.primary
+                        : AppColors.border,
+                    borderRadius: BorderRadius.circular(24.r),
+                  ),
+                  child: Text(
+                    item,
+                    style: TextStyle(
+                      color: orderController.selectedOption.value == item
+                          ? AppColors.surface
+                          : AppColors.text,
+                      fontSize: 14.sp,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
-              ),
-            );
-          }).toList(),
-          SizedBox(width: 16.w),
-        ],
-      ),
+              );
+            }).toList(),
+            SizedBox(width: 16.w),
+          ],
+        );
+      }),
     );
   }
 
-  Widget _orderItem({required String image, required String name}) {
+  Widget _orderItem({
+    required String image,
+    required String name,
+    required DateTime date,
+    required String time,
+    required BuildContext context,
+    required OrderHistoryModel orderHistoryModel,
+  }) {
     return GestureDetector(
       onTap: () {
-        myRoutes.push(CustomRouts.orderDetails);
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) =>
+                OrderDetailsScreen(orderHistoryModel: orderHistoryModel),
+          ),
+        );
       },
       child: Container(
         width: double.infinity,
@@ -75,7 +93,7 @@ class _OrderScreenState extends State<OrderScreen> {
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(12.r),
-              child: Image.asset(
+              child: Image.network(
                 image,
                 width: double.infinity,
                 height: 160.h,
@@ -86,6 +104,7 @@ class _OrderScreenState extends State<OrderScreen> {
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 12.w),
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     name,
@@ -106,7 +125,7 @@ class _OrderScreenState extends State<OrderScreen> {
                       ),
                       SizedBox(width: 4.w),
                       Text(
-                        'Mar 25',
+                        DateFormatter.formatDate(date),
                         style: TextStyle(
                           color: AppColors.hintText,
                           fontSize: 14.sp,
@@ -121,7 +140,7 @@ class _OrderScreenState extends State<OrderScreen> {
                       ),
                       SizedBox(width: 4.w),
                       Text(
-                        '3:00 PM',
+                        TimeFormatter.formatTime(time),
                         style: TextStyle(
                           color: AppColors.hintText,
                           fontSize: 14.sp,
@@ -166,31 +185,204 @@ class _OrderScreenState extends State<OrderScreen> {
             SizedBox(height: 18.h),
             _optionSelectorWidget(),
             SizedBox(height: 24.h),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16.w),
-              child: Column(
-                children: [
-                  _orderItem(
-                    image: 'assets/images/temp/service_6.png',
-                    name:
-                        'Open destination engagement and wedding hall, California',
-                  ),
-                  _orderItem(
-                    image: 'assets/images/temp/service_7.png',
-                    name:
-                        'Open destination engagement and wedding hall, California',
-                  ),
-                  _orderItem(
-                    image: 'assets/images/temp/service_4.png',
-                    name:
-                        'Open destination engagement and wedding hall, California',
-                  ),
-                ],
-              ),
-            ),
+            Obx(() {
+              switch (orderController.selectedOption.value) {
+                case 'Active':
+                  return _activeOrder();
+                case 'Pending':
+                  return _pendingOrder();
+                case 'Completed':
+                  return _CompletedOrder();
+                case 'Canceled':
+                  return _CanceledOrder();
+                default:
+                  return Text('None bro default');
+              }
+            }),
           ],
         ),
       ),
     );
+  }
+
+  Widget _activeOrder() {
+    return Obx(() {
+      if (orderController.isLoading.value) {
+        return Center(child: CircularProgressIndicator());
+      }
+
+      final orders = orderController.filteredOrderList;
+
+      if (orders.isEmpty) {
+        return SizedBox(
+          height: 1.sh - 300.h,
+          child: Center(
+            child: Text(
+              'No ${orderController.selectedOption.value} orders found',
+              style: TextStyle(color: Colors.grey, fontSize: 16.sp),
+            ),
+          ),
+        );
+      }
+
+      return ListView.separated(
+        padding: EdgeInsets.zero,
+        physics: NeverScrollableScrollPhysics(),
+        shrinkWrap: true,
+        itemCount: orders.length,
+        separatorBuilder: (_, __) => SizedBox(height: 10.h),
+        itemBuilder: (context, index) {
+          final order = orders[index];
+          return Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16.w),
+            child: _orderItem(
+              orderHistoryModel: order,
+              context: context,
+              time: order.eventTime ?? '',
+              date: order.eventDate ?? DateTime.now(),
+              image:
+                  order.service?.coverPhoto ??
+                  'assets/images/temp/service_6.png',
+              name: order.service?.title ?? 'Unknown order',
+            ),
+          );
+        },
+      );
+    });
+  }
+
+  Widget _pendingOrder() {
+    return Obx(() {
+      if (orderController.isLoading.value) {
+        return Center(child: CircularProgressIndicator());
+      }
+      final pendingList = orderController.filteredOrderList;
+
+      if (pendingList.isEmpty) {
+        return SizedBox(
+          height: 1.sh - 300.h,
+          child: Center(
+            child: Text(
+              'No ${orderController.selectedOption.value} orders found',
+              style: TextStyle(color: Colors.grey, fontSize: 16.sp),
+            ),
+          ),
+        );
+      }
+
+      return ListView.separated(
+        padding: EdgeInsets.zero,
+        physics: NeverScrollableScrollPhysics(),
+        shrinkWrap: true,
+        itemCount: pendingList.length,
+        separatorBuilder: (_, __) => SizedBox(height: 10.h),
+        itemBuilder: (context, index) {
+          final pending = pendingList[index];
+          return Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16.w),
+            child: _orderItem(
+              context: context,
+              orderHistoryModel: pending,
+              time: pending.eventTime ?? '',
+              date: pending.eventDate ?? DateTime.now(),
+              image:
+                  pending.service?.coverPhoto ??
+                  'assets/images/temp/service_6.png',
+              name: pending.service?.title ?? 'Unknown order',
+            ),
+          );
+        },
+      );
+    });
+  }
+
+  Widget _CompletedOrder() {
+    return Obx(() {
+      if (orderController.isLoading.value) {
+        return Center(child: CircularProgressIndicator());
+      }
+      final completedList = orderController.filteredOrderList;
+
+      if (completedList.isEmpty) {
+        return SizedBox(
+          height: 1.sh - 300.h,
+          child: Center(
+            child: Text(
+              'No ${orderController.selectedOption.value} orders found',
+              style: TextStyle(color: Colors.grey, fontSize: 16.sp),
+            ),
+          ),
+        );
+      }
+
+      return ListView.separated(
+        padding: EdgeInsets.zero,
+        physics: NeverScrollableScrollPhysics(),
+        shrinkWrap: true,
+        itemCount: completedList.length,
+        separatorBuilder: (_, __) => SizedBox(height: 10.h),
+        itemBuilder: (context, index) {
+          final completed = completedList[index];
+          return Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16.w),
+            child: _orderItem(
+              context: context,
+              orderHistoryModel: completed,
+              time: completed.eventTime ?? '',
+              date: completed.eventDate ?? DateTime.now(),
+              image:
+                  completed.service?.coverPhoto ??
+                  'assets/images/temp/service_6.png',
+              name: completed.service?.title ?? 'Unknown order',
+            ),
+          );
+        },
+      );
+    });
+  }
+
+  Widget _CanceledOrder() {
+    return Obx(() {
+      if (orderController.isLoading.value) {
+        return Center(child: CircularProgressIndicator());
+      }
+      final canceledOrderList = orderController.filteredOrderList;
+
+      if (canceledOrderList.isEmpty) {
+        return SizedBox(
+          height: 1.sh - 300.h,
+          child: Center(
+            child: Text(
+              'No ${orderController.selectedOption.value} orders found',
+              style: TextStyle(color: Colors.grey, fontSize: 16.sp),
+            ),
+          ),
+        );
+      }
+
+      return ListView.separated(
+        padding: EdgeInsets.zero,
+        physics: NeverScrollableScrollPhysics(),
+        shrinkWrap: true,
+        itemCount: canceledOrderList.length,
+        separatorBuilder: (_, __) => SizedBox(height: 10.h),
+        itemBuilder: (context, index) {
+          final canceled = canceledOrderList[index];
+          return Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16.w),
+            child: _orderItem(
+              context: context,
+              orderHistoryModel: canceled,
+              time: canceled.eventTime ?? '',
+              date: canceled.eventDate ?? DateTime.now(),
+              image:
+                  canceled.service?.coverPhoto ??
+                  'assets/images/temp/service_6.png',
+              name: canceled.service?.title ?? 'Unknown order',
+            ),
+          );
+        },
+      );
+    });
   }
 }

@@ -9,6 +9,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
+import '../utils.dart' as utils;
+
 class ServiceShowingCard extends StatelessWidget {
   final ServicesModel model;
 
@@ -64,23 +66,31 @@ class ServiceShowingCard extends StatelessWidget {
                   ),
                 ),
                 Obx(() {
-                  final service = homeController.serviceList
-                      .firstWhereOrNull((e) => e.id == model.id);
+                  final service = homeController.serviceList.firstWhereOrNull(
+                        (e) => e.id == model.id,
+                  );
 
-                  final isFav = service?.savedAsFavourite ?? model.savedAsFavourite;
+                  final isFav = service?.savedAsFavourite ?? false;
 
                   return IconButton(
                     padding: EdgeInsets.zero,
                     onPressed: () {
-                      showDialog(
-                        context: context,
-                        builder: (context) => _showFavModal(context),
-                      );
+                      if (!isFav) {
+                        showDialog(
+                          context: context,
+                          builder: (context) => _showFavModal(context),
+                        );
+                      } else {
+                        utils.showCustomToast(text: 'Already saved');
+                      }
                     },
                     icon: isFav
                         ? Icon(Icons.favorite, color: Colors.red)
-                        : Icon(Icons.favorite_border_outlined,
-                        color: Colors.white, size: 22.h),
+                        : Icon(
+                            Icons.favorite_border_outlined,
+                            color: Colors.white,
+                            size: 22.h,
+                          ),
                   );
                 }),
               ],

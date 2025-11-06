@@ -1,12 +1,8 @@
 import 'package:evola/constants/app_colors.dart';
-import 'package:evola/model/service.dart';
 import 'package:evola/common_widget/Service_showing_card.dart';
-import 'package:evola/view/customer/search/widgets/search_item.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:get/get_core/src/get_main.dart';
-
 import '../home/controller/search_controller.dart';
 
 class SearchScreen extends StatelessWidget {
@@ -14,42 +10,6 @@ class SearchScreen extends StatelessWidget {
 
   final searchController = Get.put(SearchControllerEx());
 
-  // Widget _suggestionWidget({
-  //   required String image,
-  //   required String title,
-  //   required String subTitle,
-  // }) {
-  //   return Padding(
-  //     padding: EdgeInsets.only(top: 20.h),
-  //     child: Row(
-  //       children: [
-  //         Image.asset(image, width: 28.w, height: 28.w),
-  //         SizedBox(width: 12.w),
-  //         Expanded(
-  //           child: Column(
-  //             crossAxisAlignment: CrossAxisAlignment.start,
-  //             children: [
-  //               Text(
-  //                 title,
-  //                 style: TextStyle(
-  //                   fontSize: 16.sp,
-  //                   color: AppColors.text,
-  //                   fontWeight: FontWeight.w600,
-  //                 ),
-  //                 overflow: TextOverflow.ellipsis,
-  //                 maxLines: 1,
-  //               ),
-  //               Text(
-  //                 subTitle,
-  //                 style: TextStyle(fontSize: 14.sp, color: AppColors.hintText),
-  //               ),
-  //             ],
-  //           ),
-  //         ),
-  //       ],
-  //     ),
-  //   );
-  // }
 
   Widget _searchWidget() {
     return Container(

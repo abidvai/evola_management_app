@@ -2,10 +2,10 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:evola/constants/helper/App_helper.dart';
-import 'package:evola/model/auth/loginModel.dart';
 import 'package:evola/services/api_response.dart';
 import 'package:evola/services/endpoints/endPoints.dart';
 import 'package:evola/utils.dart';
+import '../../model/auth/loginModel.dart';
 
 class AuthService {
   /// ------------------ Refresh token ------------------------------- ///

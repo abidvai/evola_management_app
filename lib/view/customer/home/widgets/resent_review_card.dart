@@ -1,6 +1,5 @@
 import 'package:evola/constants/app_colors.dart';
 import 'package:evola/model/service.dart';
-import 'package:evola/view/service/service_details.dart';
 import 'package:evola/widgets/heart_beat_animation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -22,13 +21,13 @@ class _ResentReviewCardState extends State<ResentReviewCard> {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () {
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (context) {
-              return ServiceDetails(model: widget.model);
-            },
-          ),
-        );
+        // Navigator.of(context).push(
+        //   MaterialPageRoute(
+        //     builder: (context) {
+        //       return ServiceDetails(model: widget.model);
+        //     },
+        //   ),
+        // );
       },
       child: Container(
         width: 104.w,

@@ -1,9 +1,9 @@
-import 'dart:convert';
-
-import 'package:evola/model/home/services_model.dart';
 import 'package:evola/model/services/category_list_model.dart';
 import 'package:evola/services/api_response.dart';
 import 'package:evola/utils.dart';
+
+import '../model/home/services_model.dart';
+
 
 class ServiceSectionApi {
   Future<ApiResponse<List<CategoryListModel>>> getCategoryList() async {

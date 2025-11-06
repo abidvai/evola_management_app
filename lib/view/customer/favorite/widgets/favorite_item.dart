@@ -1,17 +1,12 @@
 import 'package:evola/constants/app_colors.dart';
-import 'package:evola/model/service.dart';
 import 'package:evola/model/service_model.dart';
 import 'package:evola/view/customer/favorite/controller/favourite_controller.dart';
-import 'package:evola/view/service/service_details.dart';
-import 'package:evola/widgets/heart_beat_animation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
-import 'package:get/get_core/src/get_main.dart';
 
 class FavoriteItem extends StatefulWidget {
-  final ModelService model;
+  final SavedServiceModel model;
 
   const FavoriteItem({super.key, required this.model});
 

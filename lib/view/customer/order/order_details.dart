@@ -1,18 +1,19 @@
 import 'package:evola/constants/app_colors.dart';
+import 'package:evola/model/order_model/order_history_model.dart';
+import 'package:evola/model/personalizarion/payment_history_model.dart';
 import 'package:evola/routes.dart';
+import 'package:evola/utils/date_formatter.dart';
+import 'package:evola/utils/time_formatter.dart';
 import 'package:evola/widgets/primary_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 
-class OrderDetailsScreen extends StatefulWidget {
-  const OrderDetailsScreen({super.key});
+class OrderDetailsScreen extends StatelessWidget {
+  final OrderHistoryModel orderHistoryModel;
 
-  @override
-  State<OrderDetailsScreen> createState() => _OrderDetailsScreenState();
-}
+  OrderDetailsScreen({super.key, required this.orderHistoryModel});
 
-class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
   final _header = SafeArea(
     bottom: false,
     child: Row(
@@ -51,18 +52,18 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
     ),
   );
 
-  Widget _serviceSubOption() {
+  Widget _serviceSubOption({required Additional additionals}) {
     return Container(
       width: double.infinity,
-      margin: EdgeInsets.only(bottom: 18.h),
+      margin: EdgeInsets.only(bottom: 10.h),
       child: Row(
         children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(6.r),
-            child: Image.asset(
-              'assets/images/temp/service_4.png',
-              width: 72.w,
-              height: 64.w,
+            child: Image.network(
+              orderHistoryModel.service?.coverPhoto ?? '',
+              width: 62.w,
+              height: 46.w,
               fit: BoxFit.cover,
             ),
           ),
@@ -74,25 +75,19 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Dining Area and location.',
+                    additionals.title ?? '',
                     style: TextStyle(
-                      color: AppColors.text,
-                      fontSize: 16.sp,
+                      color: AppColors.textSecondary,
+                      fontSize: 12.sp,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                   Text(
-                    '200+ People capacity',
+                    additionals.price.toString() ?? '',
                     style: TextStyle(
-                      color: AppColors.hintText,
+                      color: AppColors.text,
                       fontSize: 12.sp,
-                    ),
-                  ),
-                  Text(
-                    '+ Photography',
-                    style: TextStyle(
-                      color: AppColors.hintText,
-                      fontSize: 12.sp,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ],
@@ -107,7 +102,9 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
   Widget _infoOption({
     required String image,
     required String feature,
-    required String value,
+    String? time,
+    DateTime? date,
+    String? location,
   }) {
     return Padding(
       padding: EdgeInsets.only(bottom: 12.h),
@@ -124,20 +121,39 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
             ),
           ),
           Spacer(),
-          Text(
-            value,
-            style: TextStyle(
-              color: AppColors.text,
-              fontSize: 16.sp,
-              fontWeight: FontWeight.w500,
+          if (time != null)
+            Text(
+              TimeFormatter.formatTime(time),
+              style: TextStyle(
+                color: AppColors.text,
+                fontSize: 16.sp,
+                fontWeight: FontWeight.w500,
+              ),
             ),
-          ),
+          if (date != null)
+            Text(
+              DateFormatter.formatDate(date),
+              style: TextStyle(
+                color: AppColors.text,
+                fontSize: 16.sp,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          if (location != null)
+            Text(
+              location,
+              style: TextStyle(
+                color: AppColors.text,
+                fontSize: 16.sp,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
         ],
       ),
     );
   }
 
-  Widget _priceOption({required String feature, required int price}) {
+  Widget _priceOption({required String feature, required dynamic price}) {
     return Padding(
       padding: EdgeInsets.only(bottom: 12.h),
       child: Row(
@@ -166,6 +182,17 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final mainServicePrice = orderHistoryModel.service?.price ?? 0;
+
+    final additionalsTotal =
+        orderHistoryModel.additionals
+            ?.fold<double>(0, (sum, item) => sum + (item.price ?? 0))
+            .toInt() ??
+        0;
+
+    final totalPrice = mainServicePrice + additionalsTotal;
+    final timeLeft = orderHistoryModel.eventDate?.difference(DateTime.now());
+
     return Scaffold(
       body: Container(
         width: double.infinity,
@@ -184,8 +211,8 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                     SizedBox(height: 18.h),
                     ClipRRect(
                       borderRadius: BorderRadius.circular(12.r),
-                      child: Image.asset(
-                        'assets/images/temp/service_3.png',
+                      child: Image.network(
+                        orderHistoryModel.service?.coverPhoto ?? '',
                         width: double.infinity,
                         height: 172.h,
                         fit: BoxFit.cover,
@@ -193,14 +220,14 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                     ),
                     SizedBox(height: 18.h),
                     Text(
-                      'Open destination engagement and wedding hall, California',
+                      orderHistoryModel.service?.title ?? '',
                       style: TextStyle(
                         color: AppColors.text,
                         fontSize: 18.sp,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
-                    SizedBox(height: 48.h),
+                    SizedBox(height: 38.h),
                     Text(
                       'Included Services',
                       style: TextStyle(
@@ -211,8 +238,16 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                       textAlign: TextAlign.left,
                     ),
                     SizedBox(height: 18.h),
-                    _serviceSubOption(),
-                    _serviceSubOption(),
+
+                    /// Aditionals
+                    Column(
+                      children: [
+                        ...?orderHistoryModel.additionals?.map((add) {
+                          return _serviceSubOption(additionals: add);
+                        }),
+                      ],
+                    ),
+
                     SizedBox(height: 18.h),
                     Container(
                       width: double.infinity,
@@ -232,17 +267,17 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                     SizedBox(height: 18.h),
                     _infoOption(
                       feature: 'Event Time',
-                      value: '3:00 PM',
+                      time: orderHistoryModel.eventTime ?? '',
                       image: 'assets/icons/clock.svg',
                     ),
                     _infoOption(
                       feature: 'Event Date',
-                      value: 'Mar 25, 2025',
+                      date: orderHistoryModel.eventDate,
                       image: 'assets/icons/calender.svg',
                     ),
                     _infoOption(
                       feature: 'Location',
-                      value: '775 Rolling Green Rd.',
+                      location: orderHistoryModel.location,
                       image: 'assets/icons/location.svg',
                     ),
                     SizedBox(height: 24.h),
@@ -255,18 +290,21 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                       ),
                     ),
                     SizedBox(height: 18.h),
-                    _priceOption(feature: '20+ Videos', price: 80),
-                    _priceOption(feature: 'Shorts', price: 20),
-                    _priceOption(feature: 'Unlimited Photos', price: 60),
-                    _priceOption(feature: 'Editing', price: 40),
-                    _priceOption(feature: 'Hourly charge', price: 99),
+                    _priceOption(
+                      feature: 'Main Service Price',
+                      price: mainServicePrice,
+                    ),
+                    _priceOption(
+                      feature: 'Additionals Price',
+                      price: additionalsTotal,
+                    ),
                     Container(
                       width: double.infinity,
                       height: 1,
                       color: AppColors.border,
                     ),
                     SizedBox(height: 12.h),
-                    _priceOption(feature: 'Total', price: 200),
+                    _priceOption(feature: 'Total', price: totalPrice),
                     SizedBox(height: 200.h),
                   ],
                 ),
@@ -302,7 +340,7 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                             ),
                           ),
                           Text(
-                            '20 Days',
+                            '${timeLeft?.inDays ?? 0} Days left',
                             style: TextStyle(
                               color: Color(0xffF58E09),
                               fontSize: 18.sp,
@@ -323,38 +361,6 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
                             },
                           ),
                         ),
-                        SizedBox(width: 8.w),
-                        Container(
-                          width: 56.w,
-                          height: 56.w,
-                          decoration: BoxDecoration(
-                            color: Color(0xffF6EFFF),
-                            borderRadius: BorderRadius.circular(14.r),
-                          ),
-                          child: Center(
-                            child: SvgPicture.asset(
-                              'assets/icons/phone.svg',
-                              width: 24.w,
-                              height: 24.w,
-                            ),
-                          ),
-                        ),
-                        SizedBox(width: 8.w),
-                        Container(
-                          width: 56.w,
-                          height: 56.w,
-                          decoration: BoxDecoration(
-                            color: Color(0xffF6EFFF),
-                            borderRadius: BorderRadius.circular(14.r),
-                          ),
-                          child: Center(
-                            child: SvgPicture.asset(
-                              'assets/icons/support.svg',
-                              width: 24.w,
-                              height: 24.w,
-                            ),
-                          ),
-                        ),
                       ],
                     ),
                   ],
@@ -366,4 +372,12 @@ class _OrderDetailsScreenState extends State<OrderDetailsScreen> {
       ),
     );
   }
+}
+
+extension on DateTime {
+  operator -(DateTime other) {}
+}
+
+extension on String {
+  operator -(DateTime other) {}
 }

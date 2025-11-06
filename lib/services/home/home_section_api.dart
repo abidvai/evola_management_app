@@ -1,10 +1,10 @@
 import 'dart:convert';
-
-import 'package:evola/model/home/service_deails_model.dart';
-import 'package:evola/model/home/services_model.dart';
 import 'package:evola/services/api_response.dart';
 import 'package:evola/utils.dart';
-import 'package:flutter/material.dart';
+
+import '../../model/home/service_deails_model.dart';
+import '../../model/home/services_model.dart';
+
 
 class HomeSectionApi {
 

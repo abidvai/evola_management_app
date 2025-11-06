@@ -3,7 +3,7 @@ import 'package:evola/services/api_response.dart';
 import 'package:evola/utils.dart';
 
 class FavouriteApi {
-  Future<List<ModelService>> getSavedService() async {
+  Future<List<SavedServiceModel>> getSavedService() async {
     final response = await CustomHttp.get(
       endpoint: '/api/user/saved-list',
       needAuth: true,
@@ -15,8 +15,8 @@ class FavouriteApi {
         response.statusCode == 204) {
       final List<dynamic> json = response.data;
 
-      final List<ModelService> data = json
-          .map((e) => ModelService.fromJson(e))
+      final List<SavedServiceModel> data = json
+          .map((e) => SavedServiceModel.fromJson(e))
           .toList();
       print(data);
       return data;

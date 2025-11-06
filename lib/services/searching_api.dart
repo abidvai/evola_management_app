@@ -1,8 +1,9 @@
 import 'dart:convert';
-
-import 'package:evola/model/home/services_model.dart';
 import 'package:evola/services/api_response.dart';
 import 'package:evola/utils.dart';
+
+import '../model/home/services_model.dart';
+
 
 class SearchService {
   Future<ApiResponse<List<ServicesModel>>> searchFeature(String query) async {

@@ -6,8 +6,8 @@ import 'package:get/get.dart';
 import '../../../../utils.dart' as utils;
 
 class SignInController extends GetxController {
-  final TextEditingController emailController = TextEditingController(text: 'abid1660@gmail.com');
-  final TextEditingController passwordController = TextEditingController(text: 'abid1660');
+  final TextEditingController emailController = TextEditingController(text: 'buyer@example.com');
+  final TextEditingController passwordController = TextEditingController(text: '012012012');
 
   AuthService authService = AuthService();
 

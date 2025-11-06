@@ -1,21 +1,11 @@
-// To parse this JSON data, do
-//
-//     final modelService = modelServiceFromJson(jsonString);
-
-import 'dart:convert';
-
-List<ModelService> modelServiceFromJson(String str) => List<ModelService>.from(json.decode(str).map((x) => ModelService.fromJson(x)));
-
-String modelServiceToJson(List<ModelService> data) => json.encode(List<dynamic>.from(data.map((x) => x.toJson())));
-
-class ModelService {
+class SavedServiceModel {
   final int? id;
   final Listing? listing;
   final Service? service;
   final DateTime? createdAt;
   final dynamic averageRating;
 
-  ModelService({
+  SavedServiceModel({
     this.id,
     this.listing,
     this.service,
@@ -23,14 +13,14 @@ class ModelService {
     this.averageRating,
   });
 
-  ModelService copyWith({
+  SavedServiceModel copyWith({
     int? id,
     Listing? listing,
     Service? service,
     DateTime? createdAt,
     dynamic averageRating,
   }) =>
-      ModelService(
+      SavedServiceModel(
         id: id ?? this.id,
         listing: listing ?? this.listing,
         service: service ?? this.service,
@@ -38,7 +28,7 @@ class ModelService {
         averageRating: averageRating ?? this.averageRating,
       );
 
-  factory ModelService.fromJson(Map<String, dynamic> json) => ModelService(
+  factory SavedServiceModel.fromJson(Map<String, dynamic> json) => SavedServiceModel(
     id: json["id"],
     listing: json["listing"] == null ? null : Listing.fromJson(json["listing"]),
     service: json["service"] == null ? null : Service.fromJson(json["service"]),
