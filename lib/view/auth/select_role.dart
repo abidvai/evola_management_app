@@ -2,6 +2,7 @@ import 'package:evola/constants/app_colors.dart';
 import 'package:evola/constants/helper/App_helper.dart';
 import 'package:evola/routes.dart';
 import 'package:evola/view/auth/controller/customer/select_role_controller.dart';
+import 'package:evola/view/auth/provider/provider_signup.dart';
 import 'package:evola/widgets/primary_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -111,8 +112,8 @@ class SelectRoleScreen extends StatelessWidget {
                     myRoutes.push(CustomRouts.signIn);
                   } else {
                     await AppHelper.instance.setRole('Seller');
-                    // TODO: Seller Auth Screen
-                    myRoutes.push(CustomRouts.providerHome);
+                    myRoutes.push(CustomRouts.signIn);
+                    // Navigator.push(context, MaterialPageRoute(builder: (_) => ProviderSignup()));
                   }
                 },
               ),

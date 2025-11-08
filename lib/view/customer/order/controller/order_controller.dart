@@ -48,11 +48,8 @@ class OrderController extends GetxController {
 
     filteredOrderList.assignAll(
       orderHistoryList.where((order) {
-        print('Order status: ${order.status}');
         return order.status == selected;
       }).toList(),
     );
-    print('Filtered count: ${filteredOrderList.length}');
-
   }
 }

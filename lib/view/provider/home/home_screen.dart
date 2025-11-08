@@ -1,22 +1,23 @@
-import 'package:evola/constants/app_colors.dart';
-import 'package:evola/routes.dart';
+import 'package:evola/common_widget/see_all_screen.dart';
+import 'package:evola/view/provider/home/controller/my_service_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:get/get.dart';
 import 'package:liquid_pull_to_refresh/liquid_pull_to_refresh.dart';
+import 'package:path/path.dart';
 
-class ProviderHomeScreen extends StatefulWidget {
-  const ProviderHomeScreen({super.key});
+import '../../../constants/app_colors.dart';
+import '../../../routes.dart';
+import 'controller/home_controller.dart';
 
-  @override
-  State<ProviderHomeScreen> createState() => _ProviderHomeScreenState();
-}
+class ProviderHomeScreen extends StatelessWidget {
+  ProviderHomeScreen({super.key});
 
-class _ProviderHomeScreenState extends State<ProviderHomeScreen> {
+  final HomeController homeController = Get.put(HomeController());
+
   Future<void> _refreshPage() async {
-    await Future.delayed(Duration(seconds: 2), () {
-      return null;
-    });
+    homeController.fetchAnalytics();
   }
 
   Widget _wrapWidget({
@@ -53,7 +54,7 @@ class _ProviderHomeScreenState extends State<ProviderHomeScreen> {
     );
   }
 
-  Widget _overviewWidget() {
+  Widget _overviewWidget(HomeController homeController) {
     return Container(
       width: double.infinity,
       padding: EdgeInsets.all(20.w),
@@ -86,22 +87,30 @@ class _ProviderHomeScreenState extends State<ProviderHomeScreen> {
             children: [
               _wrapWidget(
                 name: 'Total Services',
-                value: '10',
+                value:
+                    homeController.analytics.value?.totalServices.toString() ??
+                    '00',
                 image: 'assets/icons/home/check.svg',
               ),
               _wrapWidget(
                 name: 'Total Booking',
-                value: '21',
+                value:
+                    homeController.analytics.value?.totalBookings.toString() ??
+                    '00',
                 image: 'assets/icons/home/box.svg',
               ),
               _wrapWidget(
                 name: 'Total Sales',
-                value: '10',
+                value:
+                    homeController.analytics.value?.totalCompleted.toString() ??
+                    '00',
                 image: 'assets/icons/home/filter.svg',
               ),
               _wrapWidget(
                 name: 'Total Income',
-                value: '\$2,799',
+                value:
+                    homeController.analytics.value?.totalIncome.toString() ??
+                    '00',
                 image: 'assets/icons/home/dollar.svg',
               ),
             ],
@@ -208,12 +217,13 @@ class _ProviderHomeScreenState extends State<ProviderHomeScreen> {
       child: Row(
         children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(10.r),
-            child: Image.asset(
-              image,
-              width: 56.w,
-              height: 56.w,
+            borderRadius: BorderRadius.circular(8.r),
+            child: FadeInImage.assetNetwork(
+              height: 48.h,
+              width: 48.w,
               fit: BoxFit.cover,
+              placeholder: 'assets/images/logo.png',
+              image: image,
             ),
           ),
           SizedBox(width: 12.w),
@@ -247,7 +257,9 @@ class _ProviderHomeScreenState extends State<ProviderHomeScreen> {
     );
   }
 
-  Widget _activeOrderWidget() {
+  Widget _activeOrderWidget(HomeController homeController) {
+    final serviceController = Get.find<MyServiceController>();
+
     return Container(
       width: double.infinity,
       padding: EdgeInsets.all(20.w),
@@ -277,7 +289,7 @@ class _ProviderHomeScreenState extends State<ProviderHomeScreen> {
               ),
               GestureDetector(
                 onTap: () {
-                  //TODO:
+
                 },
                 child: Text(
                   'See All',
@@ -291,26 +303,18 @@ class _ProviderHomeScreenState extends State<ProviderHomeScreen> {
             ],
           ),
           SizedBox(height: 24.h),
-          _activeOrderItem(
-            image: 'assets/images/temp/service_4.png',
-            amount: 2,
-            name: 'Creating services for home events',
-          ),
-          _activeOrderItem(
-            image: 'assets/images/temp/service_5.png',
-            amount: 1,
-            name: 'Creating services for home events',
-          ),
-          _activeOrderItem(
-            image: 'assets/images/temp/service_6.png',
-            amount: 3,
-            name: 'Creating services for home events',
-          ),
-          _activeOrderItem(
-            image: 'assets/images/temp/service_1.png',
-            amount: 1,
-            name: 'Creating services for home events',
-            bottomMargin: false,
+          Column(
+            children:
+                homeController.analytics.value?.serviceAndActiveOrders
+                    ?.map(
+                      (e) => _activeOrderItem(
+                        image: e.coverPhoto ?? '',
+                        name: e.title ?? '',
+                        amount: e.totalOrders ?? 0,
+                      ),
+                    )
+                    .toList() ??
+                [],
           ),
         ],
       ),
@@ -326,41 +330,51 @@ class _ProviderHomeScreenState extends State<ProviderHomeScreen> {
       animSpeedFactor: 2.0,
       color: Color(0xffFBFBFB),
       backgroundColor: AppColors.border,
-      child: Container(
-        width: double.infinity,
-        height: double.infinity,
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SafeArea(child: SizedBox(height: 20.h), bottom: false),
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 20.w),
-                child: Text(
-                  'Hey Danial 👋',
-                  style: TextStyle(
-                    color: AppColors.text,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 18.sp,
+      child: SafeArea(
+        child: Container(
+          width: double.infinity,
+          height: double.infinity,
+          child: SingleChildScrollView(
+            child: Obx(() {
+              if (homeController.isLoading.value) {
+                return Center(child: CircularProgressIndicator());
+              }
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SafeArea(child: SizedBox(height: 20.h), bottom: false),
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 20.w),
+                    child: Text(
+                      'Hey ${homeController.analytics.value?.fullName ?? 'boss'} 👋',
+                      style: TextStyle(
+                        color: AppColors.text,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 18.sp,
+                      ),
+                    ),
                   ),
-                ),
-              ),
-              SizedBox(height: 4),
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 20.w),
-                child: Text(
-                  'Welcome back to your dashboard!',
-                  style: TextStyle(color: AppColors.hintText, fontSize: 14.sp),
-                ),
-              ),
-              SizedBox(height: 24),
-              _overviewWidget(),
-              SizedBox(height: 24),
-              _activeOrderWidget(),
-              SizedBox(height: 24),
-              _myServicesWidget(),
-              SizedBox(height: 48),
-            ],
+                  SizedBox(height: 4),
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 20.w),
+                    child: Text(
+                      'Welcome back to your dashboard!',
+                      style: TextStyle(
+                        color: AppColors.hintText,
+                        fontSize: 14.sp,
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: 24),
+                  _overviewWidget(homeController),
+                  SizedBox(height: 24),
+                  _activeOrderWidget(homeController),
+                  SizedBox(height: 24),
+                  _myServicesWidget(),
+                  SizedBox(height: 48),
+                ],
+              );
+            }),
           ),
         ),
       ),

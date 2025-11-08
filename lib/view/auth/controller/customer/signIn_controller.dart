@@ -6,7 +6,7 @@ import 'package:get/get.dart';
 import '../../../../utils.dart' as utils;
 
 class SignInController extends GetxController {
-  final TextEditingController emailController = TextEditingController(text: 'buyer@example.com');
+  final TextEditingController emailController = TextEditingController(text: 'seller@example.com');
   final TextEditingController passwordController = TextEditingController(text: '012012012');
 
   AuthService authService = AuthService();
@@ -15,37 +15,39 @@ class SignInController extends GetxController {
   RxnString passwordError = RxnString();
   RxBool isLoading = RxBool(false);
 
-  Future<void> signIn(String email, String password) async {
+  Future<bool?> signIn(String email, String password) async {
     try {
       isLoading.value = true;
 
       if (emailController.text.isEmpty) {
         emailError.value = '* Please enter your email address';
-        return;
+        return null;
       }
 
       if (passwordController.text.isEmpty) {
         passwordError.value = '* Enter your password';
-        return;
+        return null;
       }
 
-      await authService.signIn(email, password).then((value) {
-        if (value.success) {
-          myRoutes.go(CustomRouts.customerHome);
-        } else {
-          utils.showCustomToast(text: value.error ?? 'login error');
-        }
-      });
+      final result = await authService.signIn(email, password);
+
+      if(result.data != null) {
+        return true;
+      }else {
+        return false;
+      }
+
     } catch (e) {
       print(e.toString());
+      return false;
     } finally {
       isLoading.value = false;
     }
+    return null;
   }
 
   @override
   void onClose() {
-    // TODO: implement onClose
     super.onClose();
     emailController.dispose();
     passwordController.dispose();

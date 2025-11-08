@@ -1,6 +1,8 @@
 import 'package:evola/constants/app_colors.dart';
+import 'package:evola/constants/helper/App_helper.dart';
 import 'package:evola/routes.dart';
 import 'package:evola/view/auth/controller/customer/signIn_controller.dart';
+import 'package:evola/view/auth/provider/provider_signup.dart';
 import 'package:evola/widgets/input_field_v_one.dart';
 import 'package:evola/widgets/primary_button.dart';
 import 'package:flutter/material.dart';
@@ -15,12 +17,9 @@ class SignInScreen extends StatelessWidget {
 
   final signInController = Get.put(SignInController());
 
-  void _signIn() async {
-    await signInController.signIn(
-      signInController.emailController.text.toString(),
-      signInController.passwordController.text.toString(),
-    );
-  }
+  // void _signIn() async {
+  //
+  // }
 
   @override
   Widget build(BuildContext context) {
@@ -95,11 +94,26 @@ class SignInScreen extends StatelessWidget {
                     final selectedRole = localStorage.getString(
                       'selected_role',
                     );
-                    if (selectedRole == 'Buyer') {
-                      _signIn();
-                    } else {
-                      myRoutes.push(CustomRouts.providerHome);
+                    final result = await signInController.signIn(
+                      signInController.emailController.text.toString(),
+                      signInController.passwordController.text.toString(),
+                    );
+                    if(result == true) {
+                      if (selectedRole == 'Buyer') {
+                        myRoutes.go(CustomRouts.customerHome);
+                      }else if(selectedRole == 'Seller') {
+                        myRoutes.go(CustomRouts.providerHome);
+                      }
                     }
+
+                    // if (selectedRole == 'Buyer') {
+                    //   _signIn();
+                    // } else {
+                    //   await signInController.signIn(
+                    //     signInController.emailController.text.toString(),
+                    //     signInController.passwordController.text.toString(),
+                    //   );
+                    // }
                   },
                   loading: signInController.isLoading.value,
                 );
@@ -191,8 +205,16 @@ class SignInScreen extends StatelessWidget {
                     ),
                   ),
                   GestureDetector(
-                    onTap: () {
-                      myRoutes.push(CustomRouts.signUp);
+                    onTap: () async {
+                      final role = await AppHelper.instance.getRole();
+                      if (role == 'Buyer') {
+                        myRoutes.push(CustomRouts.signUp);
+                      } else {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (_) => ProviderSignup()),
+                        );
+                      }
                     },
                     child: Text(
                       'Sign Up',

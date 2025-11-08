@@ -363,6 +363,7 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
                       Container(
                         clipBehavior: Clip.none,
                         height: 190.h,
+                        width: double.infinity,
                         child: ListView.builder(
                           padding: EdgeInsets.only(left: 16.h),
                           scrollDirection: Axis.horizontal,

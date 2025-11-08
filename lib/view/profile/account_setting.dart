@@ -1,4 +1,3 @@
-import 'dart:io';
 
 import 'package:evola/constants/app_colors.dart';
 import 'package:evola/routes.dart';
@@ -82,6 +81,7 @@ class _AccountSettingState extends State<AccountSetting> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColors.surface,
       body: Container(
         width: double.infinity,
         height: double.infinity,
@@ -233,24 +233,7 @@ class _CustomModalState extends State<CustomModal> {
   void initState() {
     super.initState();
     profileController.textController.text = widget.text;
-
-    // setState(() {
-    //   profileController.textCharCount = _textController.text.length;
-    // });
-    //
-    // _textController.addListener(() {
-    //   setState(() {
-    //     _textCharCount = _textController.text.length;
-    //   });
-    // });
   }
-
-  //
-  // @override
-  // void dispose() {
-  //   _textController.dispose();
-  //   super.dispose();
-  // }
 
   @override
   Widget build(BuildContext context) {

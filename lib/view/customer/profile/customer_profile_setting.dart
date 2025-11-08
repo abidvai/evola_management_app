@@ -1,5 +1,4 @@
 import 'dart:io';
-
 import 'package:evola/constants/app_colors.dart';
 import 'package:evola/constants/helper/App_helper.dart';
 import 'package:evola/routes.dart';
@@ -11,9 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
-import 'package:get/get_core/src/get_main.dart';
 
-import '../../../utils.dart' as utils;
 
 class CustomerProfileSetting extends StatefulWidget {
   const CustomerProfileSetting({super.key});
@@ -191,134 +188,136 @@ class _CustomerProfileSettingState extends State<CustomerProfileSetting> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      height: double.infinity,
-      padding: EdgeInsets.symmetric(horizontal: 16.w),
-      child: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SafeArea(
-              bottom: false,
-              child: Padding(
-                padding: EdgeInsetsGeometry.only(top: 12.h, bottom: 12.h),
-                child: Text(
-                  'Profile',
-                  style: TextStyle(
-                    color: AppColors.textSecondary,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 27.sp,
+    return Scaffold(
+      body: Container(
+        width: double.infinity,
+        height: double.infinity,
+        padding: EdgeInsets.symmetric(horizontal: 16.w),
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SafeArea(
+                bottom: false,
+                child: Padding(
+                  padding: EdgeInsetsGeometry.only(top: 12.h, bottom: 12.h),
+                  child: Text(
+                    'Profile',
+                    style: TextStyle(
+                      color: AppColors.textSecondary,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 27.sp,
+                    ),
                   ),
                 ),
               ),
-            ),
-            GestureDetector(
-              onTap: () {
-                myRoutes.push(CustomRouts.customerProfile);
-              },
-              child: Container(
-                width: double.infinity,
-                padding: EdgeInsets.all(28.w),
-                decoration: BoxDecoration(
-                  border: Border.all(color: AppColors.border),
-                  borderRadius: BorderRadius.circular(16.r),
-                ),
-                child: Column(
-                  children: [
-                    Obx(() {
-                      return ImageUploaderVOne(
-                        defaultImage:
-                            profileController.profileInfo.value?.photo ?? '',
-                        height: 124.w,
-                        currentImage:
-                            profileController.profileInfo.value?.photo != null
-                            ? NetworkImage(
-                                profileController.profileInfo.value!.photo!,
-                              )
-                            : null,
-                        onImageSelected: (image) async {
-                          profileController.profilePic.value = image;
-                          profileController.uploadImage();
-                        },
-                      );
-                    }),
-                    SizedBox(height: 12.h),
-                    Obx(() {
-                      return Text(
-                        profileController.profileInfo.value?.fullName ??
-                            'Unknown name',
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.center,
+              GestureDetector(
+                onTap: () {
+                  myRoutes.push(CustomRouts.customerProfile);
+                },
+                child: Container(
+                  width: double.infinity,
+                  padding: EdgeInsets.all(28.w),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: AppColors.border),
+                    borderRadius: BorderRadius.circular(16.r),
+                  ),
+                  child: Column(
+                    children: [
+                      Obx(() {
+                        return ImageUploaderVOne(
+                          defaultImage:
+                              profileController.profileInfo.value?.photo ?? '',
+                          height: 124.w,
+                          currentImage:
+                              profileController.profileInfo.value?.photo != null
+                              ? NetworkImage(
+                                  profileController.profileInfo.value!.photo!,
+                                )
+                              : null,
+                          onImageSelected: (image) async {
+                            profileController.profilePic.value = image;
+                            profileController.uploadImage();
+                          },
+                        );
+                      }),
+                      SizedBox(height: 12.h),
+                      Obx(() {
+                        return Text(
+                          profileController.profileInfo.value?.fullName ??
+                              'Unknown name',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: AppColors.text,
+                            fontSize: 24.sp,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        );
+                      }),
+                      Text(
+                        profileController.profileInfo.value?.emailAddress ?? '',
                         style: TextStyle(
-                          color: AppColors.text,
-                          fontSize: 24.sp,
-                          fontWeight: FontWeight.w600,
+                          color: AppColors.hintText,
+                          fontSize: 16.sp,
                         ),
-                      );
-                    }),
-                    Text(
-                      profileController.profileInfo.value?.emailAddress ?? '',
-                      style: TextStyle(
-                        color: AppColors.hintText,
-                        fontSize: 16.sp,
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            ),
-            SizedBox(height: 12.h),
-            _settingsOption(
-              image: 'assets/icons/profile/account.svg',
-              name: 'Account Settings',
-              onTap: () {
-                myRoutes.push(CustomRouts.accountSettings);
-              },
-            ),
-            _settingsOption(
-              image: 'assets/icons/profile/notification.svg',
-              name: 'Notifications',
-              onTap: () {
-                myRoutes.push(CustomRouts.notificationSettings);
-              },
-            ),
-            _settingsOption(
-              image: 'assets/icons/profile/privacy.svg',
-              name: 'Privacy & Policy',
-              onTap: () {
-                myRoutes.push(CustomRouts.privacyPolicy);
-              },
-            ),
-            _settingsOption(
-              image: 'assets/icons/profile/clock.svg',
-              name: 'Payment History',
-              onTap: () async {
-                await paymentHistoryController.fetchPaymentHistory();
-                myRoutes.push(CustomRouts.paymentHistory);
-              },
-            ),
-            _settingsOption(
-              image: 'assets/icons/profile/logout.svg',
-              name: 'Logout',
-              showArrow: false,
-              onTap: () {
-                showDialog(
-                  context: context,
-                  builder: (context) {
-                    return _customModal();
-                  },
-                );
-              },
-              background: LinearGradient(
-                colors: [Color(0xffFF5D8B), Color(0xffC82AA0)],
-                begin: Alignment.topRight,
-                end: Alignment.bottomLeft,
+              SizedBox(height: 12.h),
+              _settingsOption(
+                image: 'assets/icons/profile/account.svg',
+                name: 'Account Settings',
+                onTap: () {
+                  myRoutes.push(CustomRouts.accountSettings);
+                },
               ),
-            ),
-            SizedBox(height: 100.h),
-          ],
+              _settingsOption(
+                image: 'assets/icons/profile/notification.svg',
+                name: 'Notifications',
+                onTap: () {
+                  myRoutes.push(CustomRouts.notificationSettings);
+                },
+              ),
+              _settingsOption(
+                image: 'assets/icons/profile/privacy.svg',
+                name: 'Privacy & Policy',
+                onTap: () {
+                  myRoutes.push(CustomRouts.privacyPolicy);
+                },
+              ),
+              _settingsOption(
+                image: 'assets/icons/profile/clock.svg',
+                name: 'Payment History',
+                onTap: () async {
+                  await paymentHistoryController.fetchPaymentHistory();
+                  myRoutes.push(CustomRouts.paymentHistory);
+                },
+              ),
+              _settingsOption(
+                image: 'assets/icons/profile/logout.svg',
+                name: 'Logout',
+                showArrow: false,
+                onTap: () {
+                  showDialog(
+                    context: context,
+                    builder: (context) {
+                      return _customModal();
+                    },
+                  );
+                },
+                background: LinearGradient(
+                  colors: [Color(0xffFF5D8B), Color(0xffC82AA0)],
+                  begin: Alignment.topRight,
+                  end: Alignment.bottomLeft,
+                ),
+              ),
+              SizedBox(height: 100.h),
+            ],
+          ),
         ),
       ),
     );

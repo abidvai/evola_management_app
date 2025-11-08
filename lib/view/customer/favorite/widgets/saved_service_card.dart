@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
+import '../../../../common_widget/service_details_ex.dart';
 import '../../../../utils.dart' as utils;
 
 class SavedServiceCard extends StatelessWidget {
@@ -21,13 +22,16 @@ class SavedServiceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () {
-        // Navigator.of(context).push(
-        //   MaterialPageRoute(
-        //     builder: (context) {
-        //       return ServiceDetailsEx(model: model);
-        //     },
-        //   ),
-        // );
+        final index = homeController.serviceList.indexWhere((e) => e.id == model.service?.id);
+        if(index != -1) {
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (context) {
+                return ServiceDetailsEx(model: homeController.serviceList[index]);
+              },
+            ),
+          );
+        }
       },
       child: Container(
         width: 164.w,
@@ -64,8 +68,9 @@ class SavedServiceCard extends StatelessWidget {
                 ),
                 Obx(() {
                   final service = homeController.serviceList.firstWhereOrNull(
-                    (e) => e.id == model.id,
+                    (e) => e.id == model.service?.id,
                   );
+                  print(service?.id.toString());
 
                   final isFav = service?.savedAsFavourite ?? false;
 
