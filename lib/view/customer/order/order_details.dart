@@ -83,7 +83,7 @@ class OrderDetailsScreen extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    additionals.price.toString() ?? '',
+                    '\$${additionals.price.toString()}' ?? '',
                     style: TextStyle(
                       color: AppColors.text,
                       fontSize: 12.sp,

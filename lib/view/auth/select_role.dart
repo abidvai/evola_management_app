@@ -2,13 +2,10 @@ import 'package:evola/constants/app_colors.dart';
 import 'package:evola/constants/helper/App_helper.dart';
 import 'package:evola/routes.dart';
 import 'package:evola/view/auth/controller/customer/select_role_controller.dart';
-import 'package:evola/view/auth/provider/provider_signup.dart';
 import 'package:evola/widgets/primary_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:get/get_core/src/get_main.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class SelectRoleScreen extends StatelessWidget {
   SelectRoleScreen({super.key});
@@ -32,7 +29,9 @@ class SelectRoleScreen extends StatelessWidget {
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(18.r),
             border: Border.all(
-              color: selectRoleController.selectedRole.value == type ? AppColors.primary : AppColors.border,
+              color: selectRoleController.selectedRole.value == type
+                  ? AppColors.primary
+                  : AppColors.border,
               width: selectRoleController.selectedRole.value == type ? 3 : 1,
             ),
             boxShadow: [
@@ -61,7 +60,7 @@ class SelectRoleScreen extends StatelessWidget {
             ),
           ),
         );
-      })
+      }),
     );
   }
 
@@ -112,6 +111,7 @@ class SelectRoleScreen extends StatelessWidget {
                     myRoutes.push(CustomRouts.signIn);
                   } else {
                     await AppHelper.instance.setRole('Seller');
+                    // myRoutes.push(CustomRouts.selectProviderType);
                     myRoutes.push(CustomRouts.signIn);
                     // Navigator.push(context, MaterialPageRoute(builder: (_) => ProviderSignup()));
                   }

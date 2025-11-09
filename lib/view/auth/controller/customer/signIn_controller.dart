@@ -43,7 +43,6 @@ class SignInController extends GetxController {
     } finally {
       isLoading.value = false;
     }
-    return null;
   }
 
   @override

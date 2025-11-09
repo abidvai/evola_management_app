@@ -1,70 +1,85 @@
 import 'package:evola/constants/app_colors.dart';
 import 'package:evola/routes.dart';
+import 'package:evola/view/provider/order/model/provider_order_list.dart';
+import 'package:evola/view/provider/order/provider_order_details.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:get/get.dart';
+import 'package:get/get_core/src/get_main.dart';
 
-class ProviderOrderScreen extends StatefulWidget {
-  const ProviderOrderScreen({super.key});
+import 'controller/order_controller.dart';
 
-  @override
-  State<ProviderOrderScreen> createState() => _ProviderOrderScreenState();
-}
+class ProviderOrderScreen extends StatelessWidget {
+  ProviderOrderScreen({super.key});
 
-class _ProviderOrderScreenState extends State<ProviderOrderScreen> {
-  List<String> _options = ['Active', 'Req. Pending', 'Completed', 'Canceled'];
-  String _selectedOption = 'Active';
+  final ProviderOrderController providerOrderController = Get.put(
+    ProviderOrderController(),
+  );
 
   Widget _optionSelectorWidget() {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      child: Row(
-        children: [
-          SizedBox(width: 16.w),
-          ..._options.map((item) {
-            return GestureDetector(
-              onTap: () {
-                setState(() {
-                  _selectedOption = item;
-                });
-              },
-              child: AnimatedContainer(
-                duration: Duration(milliseconds: 272),
-                padding: EdgeInsets.symmetric(vertical: 8.w, horizontal: 16.w),
-                margin: EdgeInsets.only(right: 12.w),
-                decoration: BoxDecoration(
-                  color: _selectedOption == item
-                      ? AppColors.primary
-                      : AppColors.border,
-                  borderRadius: BorderRadius.circular(24.r),
-                ),
-                child: Text(
-                  item,
-                  style: TextStyle(
-                    color: _selectedOption == item
-                        ? AppColors.surface
-                        : AppColors.text,
-                    fontSize: 14.sp,
-                    fontWeight: FontWeight.w500,
+      child: Obx(() {
+        return Row(
+          children: [
+            SizedBox(width: 16.w),
+            ...providerOrderController.options.map((item) {
+              return GestureDetector(
+                onTap: () {
+                  providerOrderController.selectedOption.value = item;
+                },
+                child: AnimatedContainer(
+                  duration: Duration(milliseconds: 272),
+                  padding: EdgeInsets.symmetric(
+                    vertical: 8.w,
+                    horizontal: 16.w,
+                  ),
+                  margin: EdgeInsets.only(right: 12.w),
+                  decoration: BoxDecoration(
+                    color: providerOrderController.selectedOption.value == item
+                        ? AppColors.primary
+                        : AppColors.border,
+                    borderRadius: BorderRadius.circular(24.r),
+                  ),
+                  child: Text(
+                    item,
+                    style: TextStyle(
+                      color:
+                          providerOrderController.selectedOption.value == item
+                          ? AppColors.surface
+                          : AppColors.text,
+                      fontSize: 14.sp,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
-              ),
-            );
-          }).toList(),
-          SizedBox(width: 16.w),
-        ],
-      ),
+              );
+            }).toList(),
+            SizedBox(width: 16.w),
+          ],
+        );
+      }),
     );
   }
 
-  Widget _orderItem({required String image, required String name}) {
+  Widget _orderItem({
+    required ProviderOrderList order,
+    required BuildContext context,
+  }) {
+    final timeLeft = order.eventDate?.difference(DateTime.now());
     return GestureDetector(
       onTap: () {
-        myRoutes.push(CustomRouts.orderDetails);
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => ProviderOrderDetails(orderList: order),
+          ),
+        );
       },
       child: Container(
         width: double.infinity,
-        margin: EdgeInsets.only(bottom: 18.h),
+        margin: EdgeInsets.only(bottom: 8.h, left: 16.h, right: 16.h),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(16.r),
           color: AppColors.surface,
@@ -75,24 +90,25 @@ class _ProviderOrderScreenState extends State<ProviderOrderScreen> {
             ),
           ],
         ),
-        padding: EdgeInsets.all(6.w),
+        padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
         child: Row(
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(12.r),
-              child: Image.asset(
-                image,
-                width: 112.w,
-                height: 88.w,
-                fit: BoxFit.cover,
+              child: FadeInImage.assetNetwork(
+                width: 105.w,
+                height: 76.h,
+                placeholder: 'assets/images/logo.png',
+                image: order.service?.coverPhoto ?? '',
               ),
             ),
             SizedBox(width: 12.h),
             Expanded(
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    name,
+                    order.service?.title ?? '',
                     style: TextStyle(
                       color: AppColors.text.withValues(alpha: 0.8),
                       fontSize: 14.sp,
@@ -101,12 +117,12 @@ class _ProviderOrderScreenState extends State<ProviderOrderScreen> {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  SizedBox(height: 18.h),
+                  SizedBox(height: 14.h),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text(
-                        '\$150',
+                        order.amount ?? '0',
                         style: TextStyle(
                           color: AppColors.text,
                           fontSize: 14.sp,
@@ -114,7 +130,7 @@ class _ProviderOrderScreenState extends State<ProviderOrderScreen> {
                         ),
                       ),
                       Text(
-                        '20 days left',
+                        '${timeLeft?.inDays.toString()} days left',
                         style: TextStyle(
                           color: AppColors.primary,
                           fontSize: 14.sp,
@@ -159,28 +175,33 @@ class _ProviderOrderScreenState extends State<ProviderOrderScreen> {
             SizedBox(height: 18.h),
             _optionSelectorWidget(),
             SizedBox(height: 24.h),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16.w),
-              child: Column(
-                children: [
-                  _orderItem(
-                    image: 'assets/images/temp/service_6.png',
-                    name:
-                        'Open destination engagement and wedding hall, California',
+            Obx(() {
+              if (providerOrderController.isLoading.value) {
+                return Center(child: CircularProgressIndicator());
+              }
+              final order = providerOrderController.filteredList;
+
+              if (order.isEmpty) {
+                return Center(
+                  child: Text(
+                    'No ${providerOrderController.selectedOption} order yet',
                   ),
-                  _orderItem(
-                    image: 'assets/images/temp/service_7.png',
-                    name:
-                        'Open destination engagement and wedding hall, California',
-                  ),
-                  _orderItem(
-                    image: 'assets/images/temp/service_4.png',
-                    name:
-                        'Open destination engagement and wedding hall, California',
-                  ),
-                ],
-              ),
-            ),
+                );
+              }
+
+              return ListView.separated(
+                padding: EdgeInsets.zero,
+                physics: NeverScrollableScrollPhysics(),
+                shrinkWrap: true,
+                itemCount: order.length,
+                separatorBuilder: (context, index) {
+                  return SizedBox(height: 5.h);
+                },
+                itemBuilder: (context, index) {
+                  return _orderItem(order: order[index], context: context);
+                },
+              );
+            }),
           ],
         ),
       ),

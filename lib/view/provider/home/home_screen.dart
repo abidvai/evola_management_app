@@ -258,7 +258,6 @@ class ProviderHomeScreen extends StatelessWidget {
   }
 
   Widget _activeOrderWidget(HomeController homeController) {
-    final serviceController = Get.find<MyServiceController>();
 
     return Container(
       width: double.infinity,
@@ -287,19 +286,19 @@ class ProviderHomeScreen extends StatelessWidget {
                   fontSize: 18.sp,
                 ),
               ),
-              GestureDetector(
-                onTap: () {
-
-                },
-                child: Text(
-                  'See All',
-                  style: TextStyle(
-                    color: AppColors.primary,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 14.sp,
-                  ),
-                ),
-              ),
+              // GestureDetector(
+              //   onTap: () {
+              //
+              //   },
+              //   child: Text(
+              //     'See All',
+              //     style: TextStyle(
+              //       color: AppColors.primary,
+              //       fontWeight: FontWeight.w600,
+              //       fontSize: 14.sp,
+              //     ),
+              //   ),
+              // ),
             ],
           ),
           SizedBox(height: 24.h),

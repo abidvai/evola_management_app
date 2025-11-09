@@ -8,15 +8,17 @@ import '../../../../utils.dart' as utils;
 
 class SignupController extends GetxController {
   final TextEditingController nameController = TextEditingController(
-    text: 'abid',
+    text: 'jvai',
   );
   final TextEditingController emailController = TextEditingController(
-    text: 'abid@gmail.com',
+    text: 'jvai@example.com',
   );
   final TextEditingController passwordController = TextEditingController(
-    text: '1660',
+    text: 'jvai1660',
   );
-  final TextEditingController rePassword = TextEditingController(text: '1660');
+  final TextEditingController rePassword = TextEditingController(
+    text: 'jvai1660',
+  );
 
   AuthService authService = AuthService();
 
@@ -28,7 +30,12 @@ class SignupController extends GetxController {
   var passwordError = RxnString();
   var rePasswordError = RxnString();
 
-  Future<void> signup(String name, String email, String password, String repass) async {
+  Future<void> signup(
+    String name,
+    String email,
+    String password,
+    String repass,
+  ) async {
     final role = await AppHelper.instance.getRole();
 
     try {
@@ -70,20 +77,19 @@ class SignupController extends GetxController {
       isLoading.value = true;
 
       if (role == null) return;
-      await authService.signup(name, email, password, repass, role).then((value) {
-        if(value.data == true) {
-          utils.showCustomToast(
-            text: 'Please verify your email',
-            toastType: utils.ToastTypesInfo(utils.ToastTypes.info),
-          );
-          myRoutes.push(CustomRouts.signUpVerification);
-        } else {
-          utils.showCustomToast(
-            text: value.error ?? 'error creating account',
-          );
-        }
-      });
+      final result = await authService.signup(
+        name,
+        email,
+        password,
+        repass,
+        role,
+      );
 
+      if (result.data != null) {
+        myRoutes.push(CustomRouts.signUpVerification);
+      } else {
+        utils.showCustomToast(text: result.error ?? 'error creating account');
+      }
     } catch (e) {
       print(e);
     } finally {

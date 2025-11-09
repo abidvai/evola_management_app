@@ -7,6 +7,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:evola/utils.dart' as utils;
+import 'package:get/get.dart';
+import 'package:get/get_core/src/get_main.dart';
+
+import '../controller/provider/provider_signup_controller.dart';
 
 class UploadCoverScreen extends StatefulWidget {
   const UploadCoverScreen({super.key});
@@ -16,6 +20,9 @@ class UploadCoverScreen extends StatefulWidget {
 }
 
 class _UploadCoverScreenState extends State<UploadCoverScreen> {
+  final ProviderSignupController controller = Get.find<ProviderSignupController>();
+
+
   File? _selectedImageFile;
   Uint8List? _selectedImageData;
 
@@ -180,6 +187,7 @@ class _UploadCoverScreenState extends State<UploadCoverScreen> {
                 text: 'Continue',
                 onTap: () {
                   if (_selectedImageData != null) {
+                    controller.requestModel.coverPhoto = _selectedImageFile;
                     myRoutes.push(CustomRouts.userInformation);
                   }
                 },

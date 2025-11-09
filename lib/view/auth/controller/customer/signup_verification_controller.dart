@@ -50,12 +50,13 @@ class signupVerificationController extends GetxController {
 
       await authService.verifyEmailSign(otp, userId).then((value) {
         if(value.data != null) {
-          utils.showCustomToast(
-            text: 'Signup successfully',
-            toastType: utils.ToastTypesInfo(utils.ToastTypes.success),
-          );
-          myRoutes.go(CustomRouts.customerHome);
-        }else {
+          if(value.data?.role == 'Buyer'){
+            myRoutes.go(CustomRouts.customerHome);
+          } else if(value.data?.role == 'Seller') {
+            myRoutes.go(CustomRouts.selectProviderType);
+          }
+
+        } else {
           utils.showCustomToast(
             text: value.error!,
             toastType: utils.ToastTypesInfo(utils.ToastTypes.error),

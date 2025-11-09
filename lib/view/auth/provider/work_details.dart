@@ -10,7 +10,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:evola/utils.dart' as utils;
+import 'package:get/get.dart';
+import 'package:get/get_core/src/get_main.dart';
 import 'package:wechat_assets_picker/wechat_assets_picker.dart';
+
+import '../controller/provider/provider_signup_controller.dart';
 
 class WorkDetailsScreen extends StatefulWidget {
   const WorkDetailsScreen({super.key});
@@ -20,7 +24,12 @@ class WorkDetailsScreen extends StatefulWidget {
 }
 
 class _WorkDetailsScreenState extends State<WorkDetailsScreen> {
+  final ProviderSignupController controller =
+      Get.find<ProviderSignupController>();
+
   TextEditingController _experienceController = TextEditingController();
+  int? selectedCategoryId;
+  String? selectedCategoryName;
 
   @override
   void dispose() {
@@ -30,6 +39,7 @@ class _WorkDetailsScreenState extends State<WorkDetailsScreen> {
 
   List<File> _selectedFile = [];
   List<String> _selectedFileName = [];
+  String? selectedOption = '';
 
   @override
   Widget build(BuildContext context) {
@@ -63,19 +73,6 @@ class _WorkDetailsScreenState extends State<WorkDetailsScreen> {
                         ),
                       ),
                     ),
-                    GestureDetector(
-                      onTap: () {
-                        myRoutes.push(CustomRouts.workDetails);
-                      },
-                      child: Text(
-                        'Skip',
-                        style: TextStyle(
-                          color: AppColors.primary,
-                          fontSize: 16.sp,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
                   ],
                 ),
               ),
@@ -103,22 +100,45 @@ class _WorkDetailsScreenState extends State<WorkDetailsScreen> {
                 ),
               ),
               SizedBox(height: 6.h),
-              CustomDropDown(
-                selectedOption: 'Event Management',
-                options: [
-                  'Event Management',
-                  'Disco Jockey (DJ)',
-                  'Rent Location',
-                  'Event Center',
-                  'Photographer',
-                  'Others',
-                ],
-                icon: Icon(
-                  Icons.keyboard_arrow_down_rounded,
-                  size: 24.w,
-                  color: AppColors.hintText,
-                ),
-              ),
+
+              Obx(() {
+                if (controller.isLoading.value) {
+                  return Center(child: CircularProgressIndicator());
+                }
+
+                if (controller.categoryList.isEmpty) {
+                  return Text(
+                    'No categories found',
+                    style: TextStyle(color: AppColors.hintText),
+                  );
+                }
+
+                return CustomDropDown(
+                  selectedOption:
+                      selectedOption ??
+                      controller.categoryList.first.title ??
+                      '',
+                  options: controller.categoryList
+                      .map((e) => e.title ?? '')
+                      .toList(),
+                  onChanged: (value) {
+                    final selectedCategory = controller.categoryList.firstWhere(
+                      (element) => element.title == value,
+                    );
+
+                    setState(() {
+                      selectedCategoryName = selectedCategory.title;
+                      selectedCategoryId = selectedCategory.id;
+                    });
+                  },
+                  icon: Icon(
+                    Icons.keyboard_arrow_down_rounded,
+                    size: 24.w,
+                    color: AppColors.hintText,
+                  ),
+                );
+              }),
+
               SizedBox(height: 18.h),
               InputFieldVOne(
                 title: 'Experience',
@@ -196,7 +216,8 @@ class _WorkDetailsScreenState extends State<WorkDetailsScreen> {
                     radius: Radius.circular(10.r),
                     color: AppColors.primary.withValues(alpha: 0.5),
                     strokeWidth: 1,
-                    dashPattern: [6, 3], // [dash length, gap length]
+                    dashPattern: [6, 3],
+                    // [dash length, gap length]
                     borderPadding: EdgeInsets.zero,
                     padding: EdgeInsets.zero,
                   ),
@@ -253,6 +274,11 @@ class _WorkDetailsScreenState extends State<WorkDetailsScreen> {
                 child: PrimaryButton(
                   text: 'Continue',
                   onTap: () {
+                    controller.requestModel.workDetails?.experience =
+                        _experienceController.text.toString();
+                    controller.requestModel.workDetails?.category =
+                        selectedCategoryId;
+                    controller.requestModel.attachments?.addAll(_selectedFile);
                     myRoutes.push(CustomRouts.congratulations);
                   },
                 ),

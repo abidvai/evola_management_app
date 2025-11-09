@@ -95,7 +95,7 @@ class ProfileController extends GetxController {
   Future<void> uploadImage() async {
     final response = await profileAuth.uploadProImage(profilePic.value!);
 
-    if (response.data != null) {
+    if (response?.data != null) {
       utils.showCustomToast(
         text: 'upload image successfully',
         toastType: utils.ToastTypesInfo(utils.ToastTypes.success),
@@ -104,7 +104,7 @@ class ProfileController extends GetxController {
       profileInfo.refresh();
     } else {
       utils.showCustomToast(
-        text: response.error!,
+        text: response?.error ?? 'something went wrong',
       );
     }
   }

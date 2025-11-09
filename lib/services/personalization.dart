@@ -24,7 +24,7 @@ class ProfileAuth {
     }
   }
 
-  Future<ApiResponse<String>> uploadProImage(File image) async {
+  Future<ApiResponse<String>?> uploadProImage(File image) async {
     try {
       final multipartFile = await http.MultipartFile.fromPath(
         'photo',
@@ -50,7 +50,7 @@ class ProfileAuth {
       }
     } catch (e) {
       print(e);
-      throw e;
+      return null;
     }
   }
 

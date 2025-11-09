@@ -4,6 +4,10 @@ import 'package:evola/widgets/input_field_v_one.dart';
 import 'package:evola/widgets/primary_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
+import 'package:get/get_core/src/get_main.dart';
+
+import '../controller/provider/provider_signup_controller.dart';
 
 class UserInformationScreen extends StatefulWidget {
   const UserInformationScreen({super.key});
@@ -13,6 +17,9 @@ class UserInformationScreen extends StatefulWidget {
 }
 
 class _UserInformationScreenState extends State<UserInformationScreen> {
+  final ProviderSignupController controller = Get.find<ProviderSignupController>();
+
+
   TextEditingController _occupationController = TextEditingController();
   TextEditingController _descriptionController = TextEditingController();
 
@@ -31,6 +38,8 @@ class _UserInformationScreenState extends State<UserInformationScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      resizeToAvoidBottomInset: false,
+
       body: Container(
         width: double.infinity,
         height: double.infinity,
@@ -118,6 +127,8 @@ class _UserInformationScreenState extends State<UserInformationScreen> {
               child: PrimaryButton(
                 text: 'Continue',
                 onTap: () {
+                  controller.requestModel.information?.name = _occupationController.text.trim().toString();
+                  controller.requestModel.information?.description = _descriptionController.text.trim().toString();
                   myRoutes.push(CustomRouts.workDetails);
                 },
               ),

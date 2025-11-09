@@ -3,6 +3,10 @@ import 'package:evola/routes.dart';
 import 'package:evola/widgets/primary_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
+import 'package:get/get_core/src/get_main.dart';
+
+import '../controller/provider/provider_signup_controller.dart';
 
 class TeamSizeScreen extends StatefulWidget {
   const TeamSizeScreen({super.key});
@@ -12,6 +16,8 @@ class TeamSizeScreen extends StatefulWidget {
 }
 
 class _TeamSizeScreenState extends State<TeamSizeScreen> {
+  final ProviderSignupController controller = Get.find<ProviderSignupController>();
+
   List<String> _sizeRange = ['5-10', '11-20', '21-30', '41-50', '100+'];
   String _selectedRange = '21-30';
 
@@ -94,6 +100,7 @@ class _TeamSizeScreenState extends State<TeamSizeScreen> {
               child: PrimaryButton(
                 text: 'Continue',
                 onTap: () {
+                  controller.requestModel.teamSize = _selectedRange;
                   myRoutes.push(CustomRouts.uploadProfilePhoto);
                 },
               ),

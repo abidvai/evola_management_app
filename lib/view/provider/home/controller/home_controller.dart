@@ -1,4 +1,4 @@
-import 'package:evola/view/provider/model/provider_analysis_model.dart';
+import 'package:evola/view/provider/home/model/provider_analysis_model.dart';
 import 'package:evola/view/provider/services/home_service.dart';
 import 'package:get/get.dart';
 

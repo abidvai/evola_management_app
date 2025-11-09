@@ -3,7 +3,11 @@ import 'package:evola/routes.dart';
 import 'package:evola/widgets/primary_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
+import 'package:get/get_core/src/get_main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../controller/provider/provider_signup_controller.dart';
 
 class ProviderTypeScreen extends StatefulWidget {
   const ProviderTypeScreen({super.key});
@@ -13,6 +17,9 @@ class ProviderTypeScreen extends StatefulWidget {
 }
 
 class _ProviderTypeScreenState extends State<ProviderTypeScreen> {
+  final ProviderSignupController controller = Get.put(
+    ProviderSignupController(),
+  );
   String _selectedRole = 'individual';
 
   Widget _roleItem({
@@ -107,6 +114,7 @@ class _ProviderTypeScreenState extends State<ProviderTypeScreen> {
               child: PrimaryButton(
                 text: 'Continue',
                 onTap: () async {
+                  controller.requestModel.userType = _selectedRole;
                   myRoutes.push(CustomRouts.selectTeamSize);
                 },
               ),

@@ -121,7 +121,7 @@ class SignUpVerification extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12.r),
                 fieldWidth: 48.w,
                 borderWidth: 1.5,
-                fieldHeight: 48.w,
+                fieldHeight: 52.w,
                 textStyle: TextStyle(
                   color: AppColors.text,
                   fontSize: 16.sp,
