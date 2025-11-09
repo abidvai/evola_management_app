@@ -28,8 +28,8 @@ class ConversationSerializer(serializers.ModelSerializer):
         context = self.context
         request = context.get("request")
         user = request.user
-        user1, user2 = instance.members.all()[:2]
-        chat_with = user1 if user.id == user2.id else user2
+        members = list(instance.members.all())  # force evaluation
+
         response = super().to_representation(instance)
         last_message = None
         messages = Message.objects.filter(conversation=instance).order_by('-id')
@@ -37,17 +37,30 @@ class ConversationSerializer(serializers.ModelSerializer):
         if messages.exists():
             last_message = MessageSerializer(messages.first()).data
 
+        # Safely determine chat_with user
+        chat_with = None
+        if len(members) == 2:
+            user1, user2 = members
+            chat_with = user1 if user.id == user2.id else user2
+        elif len(members) == 1:
+            # Conversation only has one member
+            # You can skip or handle differently
+            chat_with = members[0] if members[0].id != user.id else None
+        else:
+            chat_with = None
 
-        response['chat_with'] = {
-            "id": chat_with.id,
-            "full_name": chat_with.full_name,
-            "photo": chat_with.get_photo(),
-            "is_online": chat_with.is_online,
-            "last_login": chat_with.last_login
-        }
+        response['chat_with'] = (
+            {
+                "id": chat_with.id,
+                "full_name": chat_with.full_name,
+                "photo": chat_with.get_photo(),
+                "is_online": chat_with.is_online,
+                "last_login": chat_with.last_login
+            }
+            if chat_with else None
+        )
         response['last_message'] = last_message
-
-        response.pop("members")
+        response.pop("members", None)
 
         return response
 

@@ -39,11 +39,19 @@ class SocketConsumer(WebsocketConsumer):
         return super().disconnect(code)
 
     def create_conversation(self, user_id_1, user_id_2):
+        if user_id_1 == user_id_2:
+            self.close(code=400)
+            return self.send(text_data=json.dumps({
+                "type": "chat.error",
+                "message": "You can't chat with yourself"
+            }))
+
         conversation_id = generate_conversation_id(user_id_1, user_id_2)
         conversation, created = Conversation.objects.get_or_create(conversation_id=conversation_id)
 
         if created:
             conversation.members.add(*[self.user.id, self.receiver.id])
+            conversation.refresh_from_db()
 
         return conversation
 

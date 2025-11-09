@@ -100,7 +100,7 @@ class ServiceSerializer(serializers.ModelSerializer):
         seller = instance.seller
         response.update({
             "seller": {"id": seller.id, "full_name": seller.full_name, "photo": seller.get_photo()},
-            "category": {"title": category.title, "slug": category.slug},
+            "category": {"id": category.id, "title": category.title, "slug": category.slug},
             "overview_video": instance.video_url,
             "portfolio_photos": GallerySerializer(instance.gallery.all(), many=True).data,
             "average_rating": instance.average_rating,

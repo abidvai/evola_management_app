@@ -56,6 +56,7 @@ class Order(Timestamp):
     status = models.CharField(max_length=20, choices=ORDER_STATUS)
     paid = models.BooleanField(default=False)
     ordered = models.BooleanField(default=False)
+    description = models.TextField(null=True, blank=True)
 
     def save(self, *args, **kwargs):
         if not self.order_id:

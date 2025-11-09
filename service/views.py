@@ -34,7 +34,7 @@ class UpdateServiceAndItsRelatedInformation(generics.GenericAPIView):
     permission_classes = [IsSeller, ]
     serializer_class = UpdateServiceSerializer
 
-    def post(self, *args, **kwargs):
+    def put(self, *args, **kwargs):
         service = get_object_or_404(Service, id=self.kwargs.get("pk"))
 
         if service.seller.pk != self.request.user.pk:
