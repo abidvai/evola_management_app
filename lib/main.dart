@@ -1,7 +1,10 @@
 import 'dart:io';
+import 'package:evola/view/auth/controller/provider/provider_signup_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:evola/routes.dart' as routes;
+import 'package:get/get.dart';
+import 'package:get/get_core/src/get_main.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:media_store_plus/media_store_plus.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -29,6 +32,7 @@ void main() async {
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
   ]);
+  
 
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   await dotenv.load(fileName: ".env");

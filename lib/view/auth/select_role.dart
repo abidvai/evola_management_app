@@ -111,7 +111,7 @@ class SelectRoleScreen extends StatelessWidget {
                     myRoutes.push(CustomRouts.signIn);
                   } else {
                     await AppHelper.instance.setRole('Seller');
-                    // myRoutes.push(CustomRouts.selectProviderType);
+                    // myRoutes.push(CustomRouts.workDetails);
                     myRoutes.push(CustomRouts.signIn);
                     // Navigator.push(context, MaterialPageRoute(builder: (_) => ProviderSignup()));
                   }
@@ -124,3 +124,4 @@ class SelectRoleScreen extends StatelessWidget {
     );
   }
 }
+

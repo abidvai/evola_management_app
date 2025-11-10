@@ -1,11 +1,13 @@
+import 'package:evola/view/provider/api_services/service_customization.dart';
 import 'package:evola/view/provider/home/model/provider_service_list_model.dart';
 import 'package:get/get.dart';
 
 import '../../../../utils.dart' as utils;
-import '../../services/home_service.dart';
+import '../../api_services/home_service.dart';
 
 class MyServiceController extends GetxController {
   ProviderHomeService providerHomeService = ProviderHomeService();
+  ServiceCustomization serviceCustomization = ServiceCustomization();
 
   List<String> options = ['Pending', 'Approved', 'Suspended', 'Declined'];
   RxString selectedOption = RxString('Pending');
@@ -25,7 +27,6 @@ class MyServiceController extends GetxController {
     }
   }
 
-
   @override
   void onInit() {
     super.onInit();
@@ -44,9 +45,9 @@ class MyServiceController extends GetxController {
       if (result.data!.isNotEmpty) {
         providerServiceList.assignAll(result.data!);
       } else {
-        utils.showCustomToast(
-          text: result.error ?? 'error while fetching data!',
-        );
+        // utils.showCustomToast(
+        //   text: result.error ?? 'error while fetching data!',
+        // );
       }
     } catch (e) {
       print(e);
@@ -58,7 +59,7 @@ class MyServiceController extends GetxController {
   Future<void> removeService(int serviceId) async {
     try {
       isLoading.value = true;
-      final result = await providerHomeService.deleteService(serviceId);
+      final result = await serviceCustomization.deleteService(serviceId);
 
       if (result.data!) {
         // int index = providerServiceList.indexWhere((e) => e.id == serviceId);
@@ -66,9 +67,9 @@ class MyServiceController extends GetxController {
         //
         fetchProviderService();
       } else {
-        utils.showCustomToast(
-          text: result.error ?? 'error while fetching data!',
-        );
+        // utils.showCustomToast(
+        //   text: result.error ?? 'error while fetching data!',
+        // );
       }
     } catch (e) {
       print(e);

@@ -101,11 +101,12 @@ class ProfileController extends GetxController {
         toastType: utils.ToastTypesInfo(utils.ToastTypes.success),
       );
 
-      profileInfo.refresh();
+      // profileInfo.refresh();
+      fetchProfileData();
     } else {
-      utils.showCustomToast(
-        text: response?.error ?? 'something went wrong',
-      );
+      // utils.showCustomToast(
+      //   text: response?.error ?? 'something went wrong',
+      // );
     }
   }
 

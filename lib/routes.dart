@@ -96,11 +96,11 @@ class CustomRouts {
   static final String withdrawOption = '/withdraw-option';
 
   //Services
-  static final String myServices = '/my-services';
+  static final String myServices = '/my-api_services';
   static final String createService = '/create-service';
   static final String createServicePhotos = '/create-service-photos';
-  static final String additionalServices = '/additional-services';
-  static final String addAdditionalServices = '/add-additional-services';
+  static final String additionalServices = '/additional-api_services';
+  static final String addAdditionalServices = '/add-additional-api_services';
   static final String spacialBenefits = '/spacial-benefits';
   static final String addSpacialBenefits = '/add-spacial-benefits';
 

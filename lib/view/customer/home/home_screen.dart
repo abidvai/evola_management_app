@@ -79,7 +79,7 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
       image: 'assets/images/temp/service_2.png',
       price: 150,
       rating: 4.5,
-      title: 'Photography services',
+      title: 'Photography api_services',
     ),
     ServiceModel(
       favorite: false,
@@ -110,7 +110,7 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
       image: 'assets/images/temp/service_6.png',
       price: 150,
       rating: 4.5,
-      title: 'Photography services',
+      title: 'Photography api_services',
     ),
     ServiceModel(
       favorite: false,

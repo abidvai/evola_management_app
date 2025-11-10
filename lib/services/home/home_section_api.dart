@@ -66,7 +66,7 @@ class HomeSectionApi {
 //
 // }
 
-// /// Search category and services
+// /// Search category and api_services
 // Future<ApiResponse<List<ServicesModel>>> SearchCategoryServices() async {
 //
 // }

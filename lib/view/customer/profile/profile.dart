@@ -120,7 +120,7 @@ class CustomerProfileScreen extends StatelessWidget {
   //     image: 'assets/images/temp/service_6.png',
   //     price: 150,
   //     rating: 4.5,
-  //     title: 'Photography services',
+  //     title: 'Photography api_services',
   //   ),
   //   ServiceModel(
   //     favorite: false,

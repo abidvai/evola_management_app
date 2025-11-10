@@ -71,10 +71,16 @@ class AuthService {
     );
 
     if (response.statusCode == 200 || response.statusCode == 201) {
-      AppHelper.instance.setAccessToken(response.data['access_token']);
-      AppHelper.instance.setAccessToken(response.data['refresh_token']);
-      AppHelper.instance.setTokenValidity(response.data['access_token_valid_till']);
+      print(' ----------------------- >  ${response.data['access_token']}');
 
+
+      await AppHelper.instance.setAccessToken(response.data['access_token']);
+      await AppHelper.instance.setRefToken(response.data['refresh_token']);
+      await AppHelper.instance.setTokenValidity(response.data['access_token_valid_till']);
+
+      final token = await AppHelper.instance.getAccessToken();
+      print(' ====================================> ${token}');
+      
       final loginModel = LoginModel.fromJson(response.data);
       return ApiResponse.success(loginModel);
     } else {

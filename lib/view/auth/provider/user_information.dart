@@ -40,100 +40,102 @@ class _UserInformationScreenState extends State<UserInformationScreen> {
     return Scaffold(
       resizeToAvoidBottomInset: false,
 
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        padding: EdgeInsets.symmetric(horizontal: 20.w),
-        color: AppColors.surface,
-        child: Column(
-          children: [
-            SafeArea(
-              bottom: false,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  GestureDetector(
-                    onTap: () => myRoutes.pop(),
-                    child: Container(
-                      width: 40.w,
-                      height: 40.w,
-                      margin: EdgeInsets.symmetric(vertical: 12.h),
-                      decoration: BoxDecoration(
-                        color: Color(0xffF3F3F3),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Center(
-                        child: Icon(Icons.arrow_back_ios_rounded, size: 16.w),
-                      ),
-                    ),
-                  ),
-                  GestureDetector(
-                    onTap: () {
-                      myRoutes.push(CustomRouts.workDetails);
-                    },
-                    child: Text(
-                      'Skip',
-                      style: TextStyle(
-                        color: AppColors.primary,
-                        fontSize: 16.sp,
-                        fontWeight: FontWeight.w600,
+      body: GestureDetector(
+        onTap: () => FocusScope.of(context).unfocus(),
+        child: Container(
+          width: double.infinity,
+          height: double.infinity,
+          padding: EdgeInsets.symmetric(horizontal: 20.w),
+          color: AppColors.surface,
+          child: Column(
+            children: [
+              SafeArea(
+                bottom: false,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    GestureDetector(
+                      onTap: () => myRoutes.pop(),
+                      child: Container(
+                        width: 40.w,
+                        height: 40.w,
+                        margin: EdgeInsets.symmetric(vertical: 12.h),
+                        decoration: BoxDecoration(
+                          color: Color(0xffF3F3F3),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Center(
+                          child: Icon(Icons.arrow_back_ios_rounded, size: 16.w),
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                    GestureDetector(
+                      onTap: () {
+                        myRoutes.push(CustomRouts.workDetails);
+                      },
+                      child: Text(
+                        'Skip',
+                        style: TextStyle(
+                          color: AppColors.primary,
+                          fontSize: 16.sp,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            SizedBox(height: 36.h),
-            Text(
-              'Upload Information',
-              style: TextStyle(
-                color: AppColors.text,
-                fontSize: 24.sp,
-                fontWeight: FontWeight.w600,
+              SizedBox(height: 36.h),
+              Text(
+                'Upload Information',
+                style: TextStyle(
+                  color: AppColors.text,
+                  fontSize: 24.sp,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
-            ),
-            SizedBox(height: 36.h),
-            InputFieldVOne(
-              title: 'Occupation',
-              hintText: 'eg. Wedding management',
-              controller: _occupationController,
-            ),
-            SizedBox(height: 18.h),
-            InputFieldVOne(
-              title: 'Description',
-              hintText: 'eg. Danials wedding world is...',
-              controller: _descriptionController,
-              maxLines: 5,
-              minLines: 5,
-            ),
-            Spacer(),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              spacing: 6.w,
-              children: List.generate(4, (index) {
-                return Container(
-                  width: 24.w,
-                  height: 6.w,
-                  decoration: BoxDecoration(
-                    color: index == 2 ? AppColors.primary : AppColors.border,
-                    borderRadius: BorderRadius.circular(4.r),
-                  ),
-                );
-              }),
-            ),
-            SizedBox(height: 12.h),
-            SafeArea(
-              top: false,
-              child: PrimaryButton(
-                text: 'Continue',
-                onTap: () {
-                  controller.requestModel.information?.name = _occupationController.text.trim().toString();
-                  controller.requestModel.information?.description = _descriptionController.text.trim().toString();
-                  myRoutes.push(CustomRouts.workDetails);
-                },
+              SizedBox(height: 36.h),
+              InputFieldVOne(
+                title: 'Occupation',
+                hintText: 'eg. Wedding management',
+                controller: _occupationController,
               ),
-            ),
-          ],
+              SizedBox(height: 18.h),
+              InputFieldVOne(
+                title: 'Description',
+                hintText: 'eg. Danials wedding world is...',
+                controller: _descriptionController,
+                maxLines: 5,
+              ),
+              Spacer(),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                spacing: 6.w,
+                children: List.generate(4, (index) {
+                  return Container(
+                    width: 24.w,
+                    height: 6.w,
+                    decoration: BoxDecoration(
+                      color: index == 2 ? AppColors.primary : AppColors.border,
+                      borderRadius: BorderRadius.circular(4.r),
+                    ),
+                  );
+                }),
+              ),
+              SizedBox(height: 12.h),
+              SafeArea(
+                top: false,
+                child: PrimaryButton(
+                  text: 'Continue',
+                  onTap: () {
+                    controller.requestModel.information?.name = _occupationController.text;
+                    controller.requestModel.information?.description = _descriptionController.text;
+                    myRoutes.push(CustomRouts.workDetails);
+                  },
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -20,7 +20,7 @@ class _ProviderTypeScreenState extends State<ProviderTypeScreen> {
   final ProviderSignupController controller = Get.put(
     ProviderSignupController(),
   );
-  String _selectedRole = 'individual';
+  String _selectedRole = 'Individual';
 
   Widget _roleItem({
     required String type,
@@ -98,13 +98,13 @@ class _ProviderTypeScreenState extends State<ProviderTypeScreen> {
             ),
             SizedBox(height: 72.h),
             _roleItem(
-              type: 'individual',
+              type: 'Individual',
               image: 'assets/images/individual.png',
               name: 'As an Individual',
             ),
             SizedBox(height: 24.h),
             _roleItem(
-              type: 'provider',
+              type: 'Company',
               image: 'assets/images/company.png',
               name: 'As an Company',
             ),

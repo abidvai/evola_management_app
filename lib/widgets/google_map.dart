@@ -83,11 +83,11 @@ class _GoogleMapScreenState extends State<GoogleMapScreen> {
     bool serviceEnabled;
     LocationPermission permission;
 
-    // Check if location services are enabled
+    // Check if location api_services are enabled
     serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) {
       debugPrint('');
-      debugPrint('Location services are disabled.');
+      debugPrint('Location api_services are disabled.');
       debugPrint('');
       return;
     }

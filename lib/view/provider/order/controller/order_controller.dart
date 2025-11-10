@@ -1,6 +1,6 @@
 import 'package:get/get.dart';
 import '../../../../utils.dart' as utils;
-import '../../services/order_service.dart';
+import '../../api_services/order_service.dart';
 import '../model/provider_order_list.dart';
 
 class ProviderOrderController extends GetxController {
@@ -21,9 +21,9 @@ class ProviderOrderController extends GetxController {
       if (result.data!.isNotEmpty) {
         orderServiceList.assignAll(result.data!);
       } else {
-        utils.showCustomToast(
-          text: result.error ?? 'error while fetching data!',
-        );
+        // utils.showCustomToast(
+        //   text: result.error ?? 'error while fetching data!',
+        // );
       }
     } catch (e) {
       print(e);

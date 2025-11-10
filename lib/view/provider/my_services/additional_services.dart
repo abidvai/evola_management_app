@@ -160,7 +160,7 @@ class _AdditionalServicesState extends State<AdditionalServices> {
                         ),
                         SizedBox(width: 6.w),
                         Text(
-                          'You can add up-to 5 additional services',
+                          'You can add up-to 5 additional api_services',
                           style: TextStyle(
                             color: Colors.red[300],
                             fontSize: 12.sp,

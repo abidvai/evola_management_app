@@ -39,7 +39,8 @@ class _WorkDetailsScreenState extends State<WorkDetailsScreen> {
 
   List<File> _selectedFile = [];
   List<String> _selectedFileName = [];
-  String? selectedOption = '';
+
+  // String? selectedOption = '';
 
   @override
   Widget build(BuildContext context) {
@@ -102,7 +103,7 @@ class _WorkDetailsScreenState extends State<WorkDetailsScreen> {
               SizedBox(height: 6.h),
 
               Obx(() {
-                if (controller.isLoading.value) {
+                if (controller.isCategory.value) {
                   return Center(child: CircularProgressIndicator());
                 }
 
@@ -114,10 +115,7 @@ class _WorkDetailsScreenState extends State<WorkDetailsScreen> {
                 }
 
                 return CustomDropDown(
-                  selectedOption:
-                      selectedOption ??
-                      controller.categoryList.first.title ??
-                      '',
+                  selectedOption: controller.categoryList.first.title ?? '',
                   options: controller.categoryList
                       .map((e) => e.title ?? '')
                       .toList(),
@@ -163,15 +161,19 @@ class _WorkDetailsScreenState extends State<WorkDetailsScreen> {
                   margin: EdgeInsets.only(bottom: 6.w),
                   child: Row(
                     children: [
-                      Text(
-                        item,
-                        style: TextStyle(
-                          color: AppColors.primary,
-                          fontSize: 14.sp,
-                          fontWeight: FontWeight.w500,
+                      Expanded(
+                        child: Text(
+                          item,
+                          style: TextStyle(
+                            color: AppColors.primary,
+                            fontSize: 14.sp,
+                            fontWeight: FontWeight.w500,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      Spacer(),
+                      // Spacer(),
                       SizedBox(width: 12.w),
                       GestureDetector(
                         onTap: () {
@@ -217,7 +219,6 @@ class _WorkDetailsScreenState extends State<WorkDetailsScreen> {
                     color: AppColors.primary.withValues(alpha: 0.5),
                     strokeWidth: 1,
                     dashPattern: [6, 3],
-                    // [dash length, gap length]
                     borderPadding: EdgeInsets.zero,
                     padding: EdgeInsets.zero,
                   ),
@@ -271,17 +272,22 @@ class _WorkDetailsScreenState extends State<WorkDetailsScreen> {
               SizedBox(height: 12.h),
               SafeArea(
                 top: false,
-                child: PrimaryButton(
-                  text: 'Continue',
-                  onTap: () {
-                    controller.requestModel.workDetails?.experience =
-                        _experienceController.text.toString();
-                    controller.requestModel.workDetails?.category =
-                        selectedCategoryId;
-                    controller.requestModel.attachments?.addAll(_selectedFile);
-                    myRoutes.push(CustomRouts.congratulations);
-                  },
-                ),
+                child: Obx(() {
+                  return PrimaryButton(
+                    loading: controller.isLoading.value,
+                    text: 'Continue',
+                    onTap: () async {
+                      controller.requestModel.workDetails?.experience =
+                          _experienceController.text;
+                      controller.requestModel.workDetails?.category =
+                          selectedCategoryId;
+                      controller.requestModel.attachments?.addAll(
+                        _selectedFile,
+                      );
+                      await controller.signupCompleted();
+                    },
+                  );
+                }),
               ),
               SizedBox(height: 112.h),
             ],

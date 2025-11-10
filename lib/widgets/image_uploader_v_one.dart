@@ -9,22 +9,24 @@ import 'package:evola/utils.dart' as utils;
 
 class ImageUploaderVOne extends StatefulWidget {
   final double height;
-  final String defaultImage;
+  final String? defaultImage;
   final ImageProvider? currentImage;
   final bool enable;
   final bool loading;
   final bool showBorder;
   final void Function(File)? onImageSelected;
+  final File? selectedImage;
 
   const ImageUploaderVOne({
     super.key,
     this.enable = true,
-    required this.defaultImage,
+    this.defaultImage,
     this.currentImage,
     this.onImageSelected,
     this.height = 84,
     this.loading = false,
     this.showBorder = false,
+    this.selectedImage,
   });
 
   @override
@@ -52,6 +54,17 @@ class _ImageUploaderVOneState extends State<ImageUploaderVOne> {
 
       widget.onImageSelected?.call(_imageFile!);
     }
+  }
+
+
+  @override
+  void didUpdateWidget(covariant ImageUploaderVOne oldWidget)  {
+    _imageFile = widget.selectedImage;
+    widget.selectedImage?.readAsBytes().then((i){
+      _imageData =  i;
+
+    });
+    super.didUpdateWidget(oldWidget);
   }
 
   @override
@@ -100,7 +113,7 @@ class _ImageUploaderVOneState extends State<ImageUploaderVOne> {
                           Radius.circular(widget.height / 2),
                         ),
                         child: SvgPicture.asset(
-                          widget.defaultImage,
+                          widget.defaultImage ?? '',
                           width: widget.height * 0.8,
                           height: widget.height * 0.8,
                           fit: BoxFit.cover,

@@ -1,8 +1,8 @@
 import 'package:evola/view/provider/home/model/provider_analysis_model.dart';
-import 'package:evola/view/provider/services/home_service.dart';
 import 'package:get/get.dart';
 
 import '../../../../utils.dart' as utils;
+import '../../api_services/home_service.dart';
 
 class HomeController extends GetxController {
   ProviderHomeService homeService = ProviderHomeService();
@@ -17,9 +17,9 @@ class HomeController extends GetxController {
       if (result.data != null) {
         analytics.value = result.data;
       } else {
-        utils.showCustomToast(
-          text: result.error ?? 'error while fetching data!',
-        );
+        // utils.showCustomToast(
+        //   text: result.error ?? 'error while fetching data!',
+        // );
       }
     } catch (e) {
       print(e);

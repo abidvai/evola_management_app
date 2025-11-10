@@ -1,6 +1,7 @@
 import 'package:evola/constants/app_colors.dart';
 import 'package:evola/env.dart';
 import 'package:evola/routes.dart';
+import 'package:evola/view/provider/my_services/model/sevice_create_request_model.dart';
 import 'package:evola/widgets/custom_dropdown.dart';
 import 'package:evola/widgets/google_map.dart';
 import 'package:evola/widgets/input_field_v_one.dart';
@@ -9,6 +10,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:evola/utils.dart' as utils;
+import 'package:get/get.dart';
+
+import '../../auth/controller/provider/provider_signup_controller.dart';
 
 class CreateServiceScreen extends StatefulWidget {
   const CreateServiceScreen({super.key});
@@ -18,6 +22,10 @@ class CreateServiceScreen extends StatefulWidget {
 }
 
 class _CreateServiceScreenState extends State<CreateServiceScreen> {
+  int selectedCategoryId = -1;
+  String selectedCategoryName = '';
+  final ProviderSignupController providerSignupController = Get.put(ProviderSignupController());
+
   final _header = SafeArea(
     bottom: false,
     child: Row(
@@ -58,6 +66,7 @@ class _CreateServiceScreenState extends State<CreateServiceScreen> {
 
   TextEditingController _titleController = TextEditingController();
   TextEditingController _descriptionController = TextEditingController();
+  TextEditingController _priceTagController = TextEditingController();
 
   @override
   void initState() {
@@ -242,22 +251,41 @@ class _CreateServiceScreenState extends State<CreateServiceScreen> {
                 ),
               ),
               SizedBox(height: 6.h),
-              CustomDropDown(
-                selectedOption: 'Event Management',
-                options: [
-                  'Event Management',
-                  'Disco Jockey (DJ) ',
-                  'Rent Location',
-                  'Event Center',
-                  'Photographer',
-                  'Others',
-                ],
-                icon: Icon(
-                  Icons.keyboard_arrow_down_rounded,
-                  size: 24.w,
-                  color: AppColors.primary,
-                ),
-              ),
+              Obx(() {
+                if (providerSignupController.isCategory.value) {
+                  return Center(child: CircularProgressIndicator());
+                }
+
+                if (providerSignupController.categoryList.isEmpty) {
+                  return Text(
+                    'No categories found',
+                    style: TextStyle(color: AppColors.hintText),
+                  );
+                }
+
+                return CustomDropDown(
+                  selectedOption: providerSignupController.categoryList.first.title ?? '',
+                  options: providerSignupController.categoryList
+                      .map((e) => e.title ?? '')
+                      .toList(),
+                  onChanged: (value) {
+                    final selectedCategory = providerSignupController.categoryList.firstWhere(
+                          (element) => element.title == value,
+                    );
+
+                    setState(() {
+                      selectedCategoryName = selectedCategory.title!;
+                      selectedCategoryId = selectedCategory.id!;
+                    });
+                  },
+                  icon: Icon(
+                    Icons.keyboard_arrow_down_rounded,
+                    size: 24.w,
+                    color: AppColors.hintText,
+                  ),
+                );
+              }),
+
               SizedBox(height: 24.h),
               InputFieldVOne(
                 title: 'Description',
@@ -347,6 +375,7 @@ class _CreateServiceScreenState extends State<CreateServiceScreen> {
                     SizedBox(width: 12.w),
                     Expanded(
                       child: TextField(
+                        controller: _priceTagController,
                         decoration: InputDecoration(
                           isDense: true,
                           border: InputBorder.none,
@@ -368,6 +397,18 @@ class _CreateServiceScreenState extends State<CreateServiceScreen> {
               PrimaryButton(
                 text: 'Next',
                 onTap: () {
+                  // final price = double.tryParse(_priceTagController.text);
+                  // ServiceCreateRequest = ServiceCreateRequest(
+                  //     category: selectedCategoryId,
+                  //     title: selectedCategoryName,
+                  //     description: _descriptionController.text,
+                  //     location: _selectedLocation.toString(),
+                  //     placeId: '120.2',
+                  //     latitude: latitude,
+                  //     longitude: longitude,
+                  //     timeFrom: _se,
+                  //     timeTo: _t,
+                  //     price: price ?? 0.0);
                   myRoutes.push(CustomRouts.createServicePhotos);
                 },
               ),

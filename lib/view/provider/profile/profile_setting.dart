@@ -187,8 +187,7 @@ class ProviderProfileSetting extends StatelessWidget {
                     children: [
                       Obx(() {
                         return ImageUploaderVOne(
-                          defaultImage:
-                          profileController.profileInfo.value?.photo ?? '',
+                          selectedImage: profileController.profilePic.value,
                           height: 124.w,
                           currentImage:
                           profileController.profileInfo.value?.photo != null
