@@ -7,6 +7,7 @@ from order.models import Order
 from order.serializers import OrderSerializer
 
 from service.serializers import ServiceSerializer
+from core.serializers import ServiceDetailsSerializer
 
 from .models import Occupation, WorkDetail, Certification
 
@@ -176,4 +177,16 @@ class SellerServiceSerializer(ServiceSerializer):
         service_complete_orders = orders.filter(status="Completed")
         response['completed_orders'] = service_complete_orders.count()
         response['active_orders'] = orders.filter(status="Active").count()
+        return response
+
+
+class SellerServiceDetailsSerializer(ServiceDetailsSerializer):
+    def to_representation(self, instance):
+        response = super().to_representation(instance)
+        try:
+            keys_to_pop = ("seller", "average_rating", "saved_as_favourite", "reviews", )
+            for key in keys_to_pop:
+                response.pop(key)
+        except Exception as e:
+            ...
         return response

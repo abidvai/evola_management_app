@@ -348,14 +348,11 @@ class CreateServiceSerializer(serializers.ModelSerializer):
                 Gallery.objects.create(service=service, image=data)
 
             for data in additionals:
-                print("additionals data-----------", data)
-
                 additional_serializer = CreateAdditionalSerializer(data=data)
                 additional_serializer.is_valid(raise_exception=True)
                 Additional.objects.create(service=service, **data)
 
             for data in benefits:
-                print("my benefits---------------", data)
                 benefit_serializer = CreateBenefitSerializer(data=data)
                 benefit_serializer.is_valid(raise_exception=True)
                 Benefit.objects.create(service=service, **data)
@@ -475,22 +472,30 @@ class UpdateServiceSerializer(serializers.ModelSerializer):
         photos_to_delete.delete()
 
         for data in new_portfolio_photos:
-            print("new photo", data)
-            serializer = CreateGallerySerializer(data={"service": service.id, "image": data})
-            serializer.is_valid(raise_exception=True)
-            Gallery.objects.create(service=service, image=data)
+            try:
+                serializer = CreateGallerySerializer(data={"service": service.id, "image": data})
+                serializer.is_valid(raise_exception=True)
+                Gallery.objects.create(service=service, image=data)
+            except Exception as e:
+                print("Error creating gallery %s" % str(e))
 
         for data in additionals:
-            additional = Additional.objects.get(id=data['id'])
-            additional_serializer = CreateAdditionalSerializer(instance=additional, data=data, partial=True)
-            additional_serializer.is_valid(raise_exception=True)
-            additional_serializer.save()
+            try:
+                additional = Additional.objects.get(id=data['id'])
+                additional_serializer = CreateAdditionalSerializer(instance=additional, data=data, partial=True)
+                additional_serializer.is_valid(raise_exception=True)
+                additional_serializer.save()
+            except Exception as e:
+                print("Error updating additionals %s" % str(e))
 
         for data in benefits:
-            benefit = Benefit.objects.get(id=data['id'])
-            benefit_serializer = CreateBenefitSerializer(instance=benefit, data=data, partial=True)
-            benefit_serializer.is_valid(raise_exception=True)
-            benefit_serializer.save()
+            try:
+                benefit = Benefit.objects.get(id=data['id'])
+                benefit_serializer = CreateBenefitSerializer(instance=benefit, data=data, partial=True)
+                benefit_serializer.is_valid(raise_exception=True)
+                benefit_serializer.save()
+            except Exception as e:
+                print("Error updating benefits %s" % str(e))
 
         return service
 

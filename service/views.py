@@ -7,7 +7,7 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 
 from user.permissions import IsSeller, IsServiceOwner
-from seller.serilalizers import SellerServiceSerializer
+from seller.serilalizers import SellerServiceSerializer, SellerServiceDetailsSerializer
 
 from .models import (
     Service
@@ -63,3 +63,11 @@ class ListService(generics.ListAPIView):
 class DeleteService(generics.DestroyAPIView):
     permission_classes = [IsSeller, IsServiceOwner, ]
     queryset = Service.objects.all()
+
+
+class RetrieveService(generics.RetrieveAPIView):
+    permission_classes = [IsSeller, ]
+    serializer_class = SellerServiceDetailsSerializer
+
+    def get_queryset(self):
+        return Service.objects.filter(seller=self.request.user)

@@ -4,7 +4,8 @@ from .views import (
     ListService,
     CreateServiceAndItsRelatedInformation,
     UpdateServiceAndItsRelatedInformation,
-    DeleteService
+    DeleteService,
+    RetrieveService
 )
 
 urlpatterns = [
@@ -12,4 +13,5 @@ urlpatterns = [
     path("list", ListService.as_view(), name="list-service"),
     path("update/<int:pk>", UpdateServiceAndItsRelatedInformation.as_view(), name='update-service'),
     path("delete/<int:pk>", DeleteService.as_view(), name='delete-service'),
+    path("retrieve/<int:pk>", RetrieveService.as_view(), name='retrieve-service'),
 ]
