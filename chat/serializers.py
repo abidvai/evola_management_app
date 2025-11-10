@@ -1,3 +1,5 @@
+from django.contrib.auth import get_user_model
+
 from rest_framework import serializers
 
 from service.models import Service, Offer
@@ -255,3 +257,47 @@ class SendImageMessageSerializer(serializers.ModelSerializer):
         instance = Message.objects.create(**validated_data)
 
         return instance
+
+
+class OfferStatusUpdateSerializer(serializers.Serializer):
+    CHOICES = (
+        "Pending",
+        "Accepted",
+        "Declined",
+    )
+    message_id = serializers.IntegerField()
+    user = serializers.IntegerField()
+    status = serializers.ChoiceField(choices=CHOICES)
+
+    def validate(self, attrs):
+        try:
+            message = Message.objects.get(id=attrs.get("message_id"))
+            offer = message.offer
+
+            if not offer:
+                raise serializers.ValidationError({"message": "The message does not contain any offer"})
+
+        except Message.DoesNotExist:
+            raise serializers.ValidationError({"conversation": "No such message with the provided message_id"})
+
+        try:
+            user = get_user_model().objects.get(id=attrs.get("user"))
+            if user.id != offer.receiver.id:
+                raise serializers.ValidationError({"user": "You are not the receiver of this offer"})
+
+        except get_user_model().DoesNotExist:
+            raise serializers.ValidationError({"user": "No such user"})
+
+        return {
+            "message": message,
+            "offer": offer,
+            "status": attrs.get("status")
+        }
+
+    def save(self, **kwargs):
+        message = self.validated_data['message']
+        offer = self.validated_data['offer']
+        offer.status = self.validated_data['status']
+        offer.save(update_fields=['status'])
+        return message
+

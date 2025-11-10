@@ -6,7 +6,11 @@ from channels.generic.websocket import WebsocketConsumer
 
 from .models import Conversation
 from .utils import generate_conversation_id
-from .serializers import SendMessageSerializer, MessageSerializer
+from .serializers import (
+    SendMessageSerializer,
+    MessageSerializer,
+    OfferStatusUpdateSerializer
+)
 from .tasks import connect_user_to_app, disconnect_user_from_app
 
 
@@ -96,7 +100,7 @@ class SocketConsumer(WebsocketConsumer):
 
     def handle_chat_message(self, payload):
         try:
-            self.receiver = User.objects.get(id=payload.get("receiver"))
+            self.receiver = User.objects.get(id=payload.get("receiver", None))
             payload.update({"sender": self.user.id})
             serializer = SendMessageSerializer(data=payload)
 
@@ -126,6 +130,33 @@ class SocketConsumer(WebsocketConsumer):
                 "message": "No such user found with the provided receiver id"
             }))
 
+    def handle_offer_status(self, payload):
+        payload.update({"user": self.user.id})
+        serializer = OfferStatusUpdateSerializer(data=payload)
+
+        if not serializer.is_valid():
+            errors = {}
+            for key in serializer.errors:
+                errors[key] = "".join(serializer.errors[key]) if isinstance(serializer.errors[key], list) else \
+                serializer.errors[key]
+
+            self.send(text_data=json.dumps({
+                "type": "offer_field_error",
+                **errors
+            }))
+            return
+
+        message = serializer.save()
+        rooms_to_send = [f"chat_{member.id}" for member in message.conversation.members.all()]
+
+        for room in rooms_to_send:
+            async_to_sync(self.channel_layer.group_send)(room, {
+                "type": "chat.update_offer",
+                "data": {
+                    **MessageSerializer(message).data
+                }
+            })
+
     def chat_join(self, event):
         self.send(json.dumps(event))
 
@@ -133,6 +164,9 @@ class SocketConsumer(WebsocketConsumer):
         self.send(json.dumps(event))
 
     def chat_message(self, event):
+        self.send(json.dumps(event))
+
+    def chat_update_offer(self, event):
         self.send(json.dumps(event))
 
     def receive(self, text_data=None, bytes_data=None):
@@ -145,14 +179,8 @@ class SocketConsumer(WebsocketConsumer):
             }))
 
         chat_type = payload.get("type", None)
-        receiver = payload.get("receiver", None)
 
         if not chat_type:
-            return  self.send(text_data=json.dumps({
-                "type": "chat.error",
-                "message": "No type defined"
-            }))
-        if not receiver:
             return  self.send(text_data=json.dumps({
                 "type": "chat.error",
                 "message": "No type defined"
@@ -166,6 +194,9 @@ class SocketConsumer(WebsocketConsumer):
 
         elif chat_type == "chat.leave":
             self.leave_chat(payload)
+
+        elif chat_type == "chat.update_offer":
+            self.handle_offer_status(payload)
 
         else:
             return  self.send(text_data=json.dumps({

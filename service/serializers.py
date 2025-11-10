@@ -511,3 +511,12 @@ class OfferSerializer(serializers.ModelSerializer):
     class Meta:
         model = Offer
         fields = "__all__"
+
+    def to_representation(self, instance):
+        response = super().to_representation(instance)
+        service = instance.service
+        response['service'] = {
+            "id": service.id, "title": service.title, "cover_photo": service.get_cover_photo(), "price": str(service.price)
+        }
+        return response
+
