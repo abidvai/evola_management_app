@@ -1,14 +1,11 @@
 import 'package:evola/constants/app_colors.dart';
-import 'package:evola/routes.dart';
 import 'package:evola/view/profile/controller/change_pass_controller.dart';
 import 'package:evola/widgets/input_field_v_one.dart';
 import 'package:evola/widgets/primary_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:get/get_core/src/get_main.dart';
 
-import 'controller/change_pass_controller.dart';
 
 class UpdatePasswordScreen extends StatelessWidget {
   UpdatePasswordScreen({super.key});

@@ -243,31 +243,31 @@ final myRoutes = GoRouter(
     GoRoute(
       path: CustomRouts.createServicePhotos,
       builder: (context, state) {
-        return const CreateServicePhotos();
+        return CreateServicePhotos();
       },
     ),
     GoRoute(
       path: CustomRouts.additionalServices,
       builder: (context, state) {
-        return const AdditionalServices();
+        return AdditionalServices();
       },
     ),
     GoRoute(
       path: CustomRouts.addAdditionalServices,
       builder: (context, state) {
-        return const AddAdditionalServices();
+        return AddAdditionalServices();
       },
     ),
     GoRoute(
       path: CustomRouts.spacialBenefits,
       builder: (context, state) {
-        return const SpacialBenefits();
+        return SpacialBenefits();
       },
     ),
     GoRoute(
       path: CustomRouts.addSpacialBenefits,
       builder: (context, state) {
-        return const AddSpacialBenefits();
+        return AddSpacialBenefits();
       },
     ),
     GoRoute(
@@ -295,7 +295,7 @@ final myRoutes = GoRouter(
       },
     ),
 
-  // static final String congratulations = '/congratulations';
+    // static final String congratulations = '/congratulations';
     //Provider auth complete
     GoRoute(
       path: CustomRouts.selectProviderType,

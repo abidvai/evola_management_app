@@ -9,72 +9,7 @@ import '../../../../model/services/category_list_model.dart';
 import '../../../../services/api_response.dart';
 
 class SignupService {
-  // Future<ApiResponse<SignupCompletedModel>> completeProfile(
-  //   SellerProfileCompleteRequest requestModel,
-  //   String token,
-  // ) async {
-  //   try {
-  //     final files = <http.MultipartFile>[];
-  //
-  //     if (requestModel.photo != null) {
-  //       files.add(
-  //         await http.MultipartFile.fromPath('photo', requestModel.photo!.path),
-  //       );
-  //     }
-  //
-  //     if (requestModel.coverPhoto != null) {
-  //       files.add(
-  //         await http.MultipartFile.fromPath(
-  //           'cover_photo',
-  //           requestModel.coverPhoto!.path,
-  //         ),
-  //       );
-  //     }
-  //
-  //     if (requestModel.attachments != null &&
-  //         requestModel.attachments!.isNotEmpty) {
-  //       for (var file in requestModel.attachments!) {
-  //         files.add(
-  //           await http.MultipartFile.fromPath('attachments[]', file.path),
-  //         );
-  //       }
-  //     }
-  //
-  //     final response = await CustomHttp.multipart(
-  //       endpoint: '/seller/profile/complete',
-  //       method: CommonCustomMethods.POST,
-  //       fields: {
-  //         'user_type': requestModel.userType ?? '',
-  //         'team_size': requestModel.teamSize ?? '',
-  //         'information': jsonEncode({
-  //           'name': requestModel.information?.name ?? '',
-  //           'description': requestModel.information?.description ?? '',
-  //         }),
-  //         'work_details': jsonEncode({
-  //           'category': requestModel.workDetails?.category ?? '',
-  //           'experience': requestModel.workDetails?.experience ?? '',
-  //         }),
-  //       },
-  //       files: files,
-  //     );
-  //
-  //     if (response.statusCode == 200 ||
-  //         response.statusCode == 201 ||
-  //         response.statusCode == 204) {
-  //       final json = response.data;
-  //       final data = SignupCompletedModel.fromJson(json);
-  //
-  //       return ApiResponse.success(data);
-  //     } else {
-  //       final decoded = jsonDecode(response.error ?? 'something went wrong');
-  //       String emailError = decoded['message'] ?? 'Unknown error';
-  //
-  //       return ApiResponse.error(emailError);
-  //     }
-  //   } catch (e) {
-  //     return ApiResponse.error('Something went wrong');
-  //   }
-  // }
+
   Future<ApiResponse<SignupCompletedModel>> completeSellerProfile({
     required String bearerToken,
     required String userType,

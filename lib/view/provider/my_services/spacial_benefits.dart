@@ -1,17 +1,22 @@
 import 'package:evola/constants/app_colors.dart';
 import 'package:evola/routes.dart';
+import 'package:evola/view/provider/my_services/model/sevice_create_request_model.dart';
 import 'package:evola/widgets/primary_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_svg/svg.dart';
+import 'package:get/get.dart';
+import 'package:get/get_core/src/get_main.dart';
 
-class SpacialBenefits extends StatefulWidget {
-  const SpacialBenefits({super.key});
+import '../../../utils.dart' as utils;
+import 'controller/service_creation_controller.dart';
 
-  @override
-  State<SpacialBenefits> createState() => _SpacialBenefitsState();
-}
+class SpacialBenefits extends StatelessWidget {
+  SpacialBenefits({super.key});
 
-class _SpacialBenefitsState extends State<SpacialBenefits> {
+  final ServiceCreationController controller =
+      Get.find<ServiceCreationController>();
+
   final _header = SafeArea(
     bottom: false,
     child: Row(
@@ -50,7 +55,7 @@ class _SpacialBenefitsState extends State<SpacialBenefits> {
     ),
   );
 
-  Widget _benefitItems({required String title, required String details}) {
+  Widget _benefitItems(Benefit benefit) {
     return Container(
       width: double.infinity,
       margin: EdgeInsets.only(bottom: 18.h),
@@ -71,7 +76,7 @@ class _SpacialBenefitsState extends State<SpacialBenefits> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  title,
+                  benefit.title,
                   style: TextStyle(
                     color: AppColors.text,
                     fontSize: 16.sp,
@@ -79,11 +84,18 @@ class _SpacialBenefitsState extends State<SpacialBenefits> {
                   ),
                 ),
                 Text(
-                  details,
+                  benefit.description,
                   style: TextStyle(color: AppColors.hintText, fontSize: 14.sp),
                 ),
               ],
             ),
+          ),
+          SizedBox(width: 6.w),
+          GestureDetector(
+            onTap: () {
+              controller.benefitList.remove(benefit);
+            },
+            child: SvgPicture.asset('assets/icons/trash.svg', width: 20.w),
           ),
         ],
       ),
@@ -93,74 +105,79 @@ class _SpacialBenefitsState extends State<SpacialBenefits> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        color: AppColors.surface,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Container(
+      body: SafeArea(
+        child: Container(
+          width: double.infinity,
+          height: double.infinity,
+          color: AppColors.surface,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(height: 16.h),
+              Expanded(
+                child: Container(
+                  width: double.infinity,
+                  height: double.infinity,
+                  padding: EdgeInsets.symmetric(horizontal: 20.w),
+                  child: Obx(() {
+                    return SingleChildScrollView(
+                      child: Column(
+                        children: [
+                          _header,
+                          SizedBox(height: 36.h),
+                          ...controller.benefitList.map((e) {
+                            return _benefitItems(e);
+                          }),
+                        ],
+                      ),
+                    );
+                  }),
+                ),
+              ),
+              Container(
                 width: double.infinity,
-                height: double.infinity,
-                padding: EdgeInsets.symmetric(horizontal: 20.w),
-                child: Column(
-                  children: [
-                    _header,
-                    SizedBox(height: 36.h),
-                    _benefitItems(
-                      title: 'Mapping Room',
-                      details: 'Dusting, vacuuming and mopping all rooms',
-                    ),
-                    _benefitItems(
-                      title: 'Photography',
-                      details: '200+ photos and video captures',
-                    ),
-                    _benefitItems(
-                      title: 'Cleaning',
-                      details: 'Cleaning all household items, and other stuffs',
-                    ),
-                  ],
+                padding: EdgeInsets.all(20.w),
+                child: SafeArea(
+                  top: false,
+                  child: Column(
+                    children: [
+                      PrimaryButton(
+                        text: 'Add',
+                        onTap: () {
+                          if(controller.benefitList.length < 10) {
+                            myRoutes.push(CustomRouts.addSpacialBenefits);
+                          } else {
+                            utils.showCustomToast(text: 'You can add only up to 10 benefits of service');
+                          }
+                        },
+                        leading: Icon(
+                          Icons.add,
+                          size: 20.w,
+                          color: AppColors.primary,
+                        ),
+                        backgroundColor: Color(0xffF9F4FF),
+                        textStyle: TextStyle(
+                          color: AppColors.primary,
+                          fontSize: 18.sp,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      SizedBox(height: 12.h),
+                      Obx(() {
+                        return PrimaryButton(
+                          loading: controller.isLoading.value,
+                          text: 'Confirm Create',
+                          onTap: () async{
+                            await controller.createService();
+                          },
+                        );
+                      })
+                    ],
+                  ),
                 ),
               ),
-            ),
-            Container(
-              width: double.infinity,
-              padding: EdgeInsets.all(20.w),
-              child: SafeArea(
-                top: false,
-                child: Column(
-                  children: [
-                    PrimaryButton(
-                      text: 'Add',
-                      onTap: () {
-                        myRoutes.push(CustomRouts.addSpacialBenefits);
-                      },
-                      leading: Icon(
-                        Icons.add,
-                        size: 20.w,
-                        color: AppColors.primary,
-                      ),
-                      backgroundColor: Color(0xffF9F4FF),
-                      textStyle: TextStyle(
-                        color: AppColors.primary,
-                        fontSize: 18.sp,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    SizedBox(height: 12.h),
-                    PrimaryButton(
-                      text: 'Confirm Create',
-                      onTap: () {
-                        myRoutes.go(CustomRouts.providerHome);
-                      },
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

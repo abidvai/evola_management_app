@@ -1,19 +1,21 @@
+import 'dart:io';
+
 class ServiceCreateRequest {
   final int category;
   final String title;
   final String description;
   final String location;
   final String placeId;
-  final double latitude;
-  final double longitude;
+  final String latitude;
+  final String longitude;
   final String timeFrom;
   final String timeTo;
-  final double price;
-  final String? coverPhoto;
-  final List<String>? portfolioPhotos;
-  final List<Additional>? additionals;
+  final String price;
+  final File coverPhoto;
+  final List<File> portfolioPhotos;
+  final List<CreateAdditional>? additionals;
   final List<Benefit>? benefits;
-  final String? overviewVideo;
+  final File? overviewVideo;
 
   ServiceCreateRequest({
     required this.category,
@@ -26,12 +28,48 @@ class ServiceCreateRequest {
     required this.timeFrom,
     required this.timeTo,
     required this.price,
-    this.coverPhoto,
-    this.portfolioPhotos,
+    required this.coverPhoto,
+    required this.portfolioPhotos,
     this.additionals,
     this.benefits,
     this.overviewVideo,
   });
+
+  ServiceCreateRequest copyWith({
+    int? category,
+    String? title,
+    String? description,
+    String? location,
+    String? placeId,
+    String? latitude,
+    String? longitude,
+    String? timeFrom,
+    String? timeTo,
+    String? price,
+    File? coverPhoto,
+    List<File>? portfolioPhotos,
+    List<CreateAdditional>? additionals,
+    List<Benefit>? benefits,
+    File? overviewVideo,
+  }) {
+    return ServiceCreateRequest(
+      category: category ?? this.category,
+      title: title ?? this.title,
+      description: description ?? this.description,
+      location: location ?? this.location,
+      placeId: placeId ?? this.placeId,
+      latitude: latitude ?? this.latitude,
+      longitude: longitude ?? this.longitude,
+      timeFrom: timeFrom ?? this.timeFrom,
+      timeTo: timeTo ?? this.timeTo,
+      price: price ?? this.price,
+      coverPhoto: coverPhoto ?? this.coverPhoto,
+      portfolioPhotos: portfolioPhotos ?? this.portfolioPhotos,
+      additionals: additionals ?? this.additionals,
+      benefits: benefits ?? this.benefits,
+      overviewVideo: overviewVideo ?? this.overviewVideo,
+    );
+  }
 
   Map<String, dynamic> toJson() {
     return {
@@ -44,6 +82,8 @@ class ServiceCreateRequest {
       "longitude": longitude,
       "time_from": timeFrom,
       "time_to": timeTo,
+      "cover_photo": coverPhoto,
+      "portfolio_photos" : portfolioPhotos,
       "price": price,
       if (additionals != null)
         "additionals": additionals!.map((a) => a.toJson()).toList(),
@@ -53,13 +93,13 @@ class ServiceCreateRequest {
   }
 }
 
-class Additional {
+class CreateAdditional {
   final String title;
   final String description;
   final double price;
-  final String? image; // file path or base64
+  final File? image;
 
-  Additional({
+  CreateAdditional({
     required this.title,
     required this.description,
     required this.price,

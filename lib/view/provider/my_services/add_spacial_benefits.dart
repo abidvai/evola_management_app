@@ -1,18 +1,21 @@
 import 'package:evola/constants/app_colors.dart';
 import 'package:evola/routes.dart';
+import 'package:evola/view/provider/my_services/model/sevice_create_request_model.dart';
 import 'package:evola/widgets/input_field_v_one.dart';
 import 'package:evola/widgets/primary_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
+import 'package:get/get_core/src/get_main.dart';
 
-class AddSpacialBenefits extends StatefulWidget {
-  const AddSpacialBenefits({super.key});
+import 'controller/service_creation_controller.dart';
 
-  @override
-  State<AddSpacialBenefits> createState() => _AddSpacialBenefitsState();
-}
+class AddSpacialBenefits extends StatelessWidget {
+  AddSpacialBenefits({super.key});
 
-class _AddSpacialBenefitsState extends State<AddSpacialBenefits> {
+  final ServiceCreationController controller =
+      Get.find<ServiceCreationController>();
+
   final _header = SafeArea(
     bottom: false,
     child: Row(
@@ -51,21 +54,6 @@ class _AddSpacialBenefitsState extends State<AddSpacialBenefits> {
     ),
   );
 
-  TextEditingController _titleController = TextEditingController();
-  TextEditingController _descriptionController = TextEditingController();
-
-  @override
-  void initState() {
-    super.initState();
-  }
-
-  @override
-  void dispose() {
-    _titleController.dispose();
-    _descriptionController.dispose();
-    super.dispose();
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -82,13 +70,13 @@ class _AddSpacialBenefitsState extends State<AddSpacialBenefits> {
             InputFieldVOne(
               title: 'Service Title',
               hintText: 'Your title goes here...',
-              controller: _titleController,
+              controller: controller.benefitTitle,
             ),
             SizedBox(height: 24.h),
             InputFieldVOne(
               title: 'Description',
               hintText: 'Your description goes here...',
-              controller: _descriptionController,
+              controller: controller.benefitDescription,
               minLines: 4,
               maxLines: 4,
             ),
@@ -98,6 +86,13 @@ class _AddSpacialBenefitsState extends State<AddSpacialBenefits> {
               child: PrimaryButton(
                 text: 'Next',
                 onTap: () {
+                  final benefit = Benefit(
+                    title: controller.benefitTitle.text,
+                    description: controller.benefitDescription.text,
+                  );
+                  controller.benefitList.add(benefit);
+                  controller.benefitTitle.clear();
+                  controller.benefitDescription.clear();
                   myRoutes.pop();
                 },
               ),

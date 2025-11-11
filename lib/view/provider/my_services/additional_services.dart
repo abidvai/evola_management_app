@@ -1,18 +1,27 @@
 import 'package:evola/constants/app_colors.dart';
 import 'package:evola/routes.dart';
+import 'package:evola/view/provider/my_services/add_additional_services.dart';
+import 'package:evola/view/provider/my_services/controller/service_creation_controller.dart';
 import 'package:evola/widgets/primary_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:get/get.dart';
+import 'package:get/get_core/src/get_main.dart';
+import 'package:get/get_instance/get_instance.dart';
+import 'package:get_storage/get_storage.dart';
+import 'package:path/path.dart';
 
-class AdditionalServices extends StatefulWidget {
-  const AdditionalServices({super.key});
+import '../../../utils.dart' as utils;
+import 'controller/service_creation_controller.dart';
+import 'model/sevice_create_request_model.dart';
 
-  @override
-  State<AdditionalServices> createState() => _AdditionalServicesState();
-}
+class AdditionalServices extends StatelessWidget {
+  final ServiceCreationController controller =
+      Get.find<ServiceCreationController>();
 
-class _AdditionalServicesState extends State<AdditionalServices> {
+  AdditionalServices({super.key});
+
   final _header = SafeArea(
     bottom: false,
     child: Row(
@@ -63,7 +72,7 @@ class _AdditionalServicesState extends State<AdditionalServices> {
     ),
   );
 
-  Widget _serviceItem() {
+  Widget _serviceItem(CreateAdditional additional) {
     return Container(
       width: double.infinity,
       margin: EdgeInsets.only(bottom: 24.h),
@@ -71,12 +80,26 @@ class _AdditionalServicesState extends State<AdditionalServices> {
         children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(6.r),
-            child: Image.asset(
-              'assets/images/temp/service_3.png',
-              width: 84.w,
-              height: 72.w,
-              fit: BoxFit.cover,
-            ),
+            child: additional.image != null
+                ? Image.file(
+                    additional.image!,
+                    width: 84.w,
+                    height: 72.w,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) {
+                      return Icon(Icons.broken_image_outlined);
+                    },
+                  )
+                : Container(
+                    width: 84.w,
+                    height: 72.w,
+                    color: Colors.grey.shade200,
+                    child: Icon(
+                      Icons.image_outlined,
+                      color: Colors.grey,
+                      size: 28.w,
+                    ),
+                  ),
           ),
           SizedBox(width: 12.w),
           Expanded(
@@ -84,7 +107,7 @@ class _AdditionalServicesState extends State<AdditionalServices> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Dining Area and location',
+                  additional.title,
                   style: TextStyle(
                     color: AppColors.text,
                     fontSize: 16.sp,
@@ -95,14 +118,14 @@ class _AdditionalServicesState extends State<AdditionalServices> {
                 ),
                 SizedBox(height: 2.h),
                 Text(
-                  '200+ People capacity',
+                  additional.description,
                   style: TextStyle(color: AppColors.hintText, fontSize: 14.sp),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
                 SizedBox(height: 4.h),
                 Text(
-                  '\$156',
+                  additional.price.toString(),
                   style: TextStyle(
                     color: AppColors.primary,
                     fontSize: 14.sp,
@@ -113,7 +136,12 @@ class _AdditionalServicesState extends State<AdditionalServices> {
             ),
           ),
           SizedBox(width: 6.w),
-          SvgPicture.asset('assets/icons/trash.svg', width: 20.w),
+          GestureDetector(
+            onTap: () {
+              controller.additionalServices.remove(additional);
+            },
+            child: SvgPicture.asset('assets/icons/trash.svg', width: 20.w),
+          ),
         ],
       ),
     );
@@ -133,14 +161,19 @@ class _AdditionalServicesState extends State<AdditionalServices> {
                 width: double.infinity,
                 height: double.infinity,
                 padding: EdgeInsets.symmetric(horizontal: 20.w),
-                child: Column(
-                  children: [
-                    _header,
-                    SizedBox(height: 36.h),
-                    _serviceItem(),
-                    _serviceItem(),
-                  ],
-                ),
+                child: Obx(() {
+                  return SingleChildScrollView(
+                    child: Column(
+                      children: [
+                        _header,
+                        SizedBox(height: 36.h),
+                        ...controller.additionalServices.map((additional) {
+                          return _serviceItem(additional);
+                        }).toList(),
+                      ],
+                    ),
+                  );
+                }),
               ),
             ),
             Container(
@@ -172,8 +205,12 @@ class _AdditionalServicesState extends State<AdditionalServices> {
                     SizedBox(height: 6.h),
                     PrimaryButton(
                       text: 'Add',
-                      onTap: () {
-                        myRoutes.push(CustomRouts.addAdditionalServices);
+                      onTap: () async {
+                        if(controller.additionalServices.length < 5){
+                          myRoutes.push(CustomRouts.addAdditionalServices);
+                        } else {
+                          utils.showCustomToast(text: 'You can add only up to 5 additional services');
+                        }
                       },
                       leading: Icon(
                         Icons.add,

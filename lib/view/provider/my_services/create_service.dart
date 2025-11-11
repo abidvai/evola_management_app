@@ -1,7 +1,6 @@
 import 'package:evola/constants/app_colors.dart';
 import 'package:evola/env.dart';
 import 'package:evola/routes.dart';
-import 'package:evola/view/provider/my_services/model/sevice_create_request_model.dart';
 import 'package:evola/widgets/custom_dropdown.dart';
 import 'package:evola/widgets/google_map.dart';
 import 'package:evola/widgets/input_field_v_one.dart';
@@ -9,10 +8,10 @@ import 'package:evola/widgets/primary_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:evola/utils.dart' as utils;
 import 'package:get/get.dart';
 
 import '../../auth/controller/provider/provider_signup_controller.dart';
+import 'controller/service_creation_controller.dart';
 
 class CreateServiceScreen extends StatefulWidget {
   const CreateServiceScreen({super.key});
@@ -22,9 +21,12 @@ class CreateServiceScreen extends StatefulWidget {
 }
 
 class _CreateServiceScreenState extends State<CreateServiceScreen> {
-  int selectedCategoryId = -1;
-  String selectedCategoryName = '';
-  final ProviderSignupController providerSignupController = Get.put(ProviderSignupController());
+  final ProviderSignupController providerSignupController = Get.put(
+    ProviderSignupController(),
+  );
+  final ServiceCreationController serviceCreationController = Get.put(
+    ServiceCreationController(),
+  );
 
   final _header = SafeArea(
     bottom: false,
@@ -64,34 +66,18 @@ class _CreateServiceScreenState extends State<CreateServiceScreen> {
     ),
   );
 
-  TextEditingController _titleController = TextEditingController();
-  TextEditingController _descriptionController = TextEditingController();
-  TextEditingController _priceTagController = TextEditingController();
-
-  @override
-  void initState() {
-    super.initState();
-  }
-
-  @override
-  void dispose() {
-    _titleController.dispose();
-    _descriptionController.dispose();
-    super.dispose();
-  }
-
   void _selectLocation() {
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (context) {
           return GoogleMapScreen(
             apiKey: EnvHandler.load().googleMapApiKey,
-            initialPosition: _selectedLocation == null
+            initialPosition: serviceCreationController.selectedLocation == null
                 ? null
-                : _selectedLocation!.position,
+                : serviceCreationController.selectedLocation!.position,
             onLocationSelect: (location) {
               setState(() {
-                _selectedLocation = location;
+                serviceCreationController.selectedLocation = location;
               });
               Navigator.of(context).pop();
             },
@@ -101,16 +87,12 @@ class _CreateServiceScreenState extends State<CreateServiceScreen> {
     );
   }
 
-  int? _selectedDate;
-  String? _selectedTime;
-  GoogleMapLocation? _selectedLocation;
-
   Widget _timeSelectorWidget() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Select Time',
+          'From Time',
           style: TextStyle(
             color: Color(0xff4A4A4A),
             fontSize: 16.sp,
@@ -125,9 +107,10 @@ class _CreateServiceScreenState extends State<CreateServiceScreen> {
               initialTime: TimeOfDay(hour: 9, minute: 30),
             );
 
-            setState(() {
-              _selectedTime = time!.format(context);
-            });
+            serviceCreationController.fromTime.value = time!.format(context);
+            // setState(() {
+            //   _fromTime = time!.format(context);
+            // });
           },
           child: Container(
             width: (1.sw - 40.w - 12.w) / 2,
@@ -145,14 +128,21 @@ class _CreateServiceScreenState extends State<CreateServiceScreen> {
                   color: AppColors.primary,
                 ),
                 SizedBox(width: 12.w),
-                Expanded(
-                  child: Text(
-                    _selectedTime == null ? 'Select' : _selectedTime!,
-                    style: TextStyle(color: AppColors.hintText, fontSize: 14.sp),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
+                Obx(() {
+                  return Expanded(
+                    child: Text(
+                      serviceCreationController.fromTime.value.isEmpty
+                          ? 'Select'
+                          : serviceCreationController.fromTime.value!,
+                      style: TextStyle(
+                        color: AppColors.hintText,
+                        fontSize: 14.sp,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  );
+                }),
               ],
             ),
           ),
@@ -166,7 +156,7 @@ class _CreateServiceScreenState extends State<CreateServiceScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Select Date',
+          'To Time',
           style: TextStyle(
             color: Color(0xff4A4A4A),
             fontSize: 16.sp,
@@ -176,17 +166,12 @@ class _CreateServiceScreenState extends State<CreateServiceScreen> {
         SizedBox(height: 6.h),
         GestureDetector(
           onTap: () async {
-            final date = await showDatePicker(
+            final time = await showTimePicker(
               context: context,
-              firstDate: DateTime(1980),
-              lastDate: DateTime(2025),
-              initialDate: DateTime.now(),
+              initialTime: TimeOfDay(hour: 9, minute: 30),
             );
-            if (date == null) return;
 
-            setState(() {
-              _selectedDate = date.millisecondsSinceEpoch;
-            });
+            serviceCreationController.toTime.value = time!.format(context);
           },
           child: Container(
             width: (1.sw - 40.w - 12.w) / 2,
@@ -199,21 +184,26 @@ class _CreateServiceScreenState extends State<CreateServiceScreen> {
             child: Row(
               children: [
                 SvgPicture.asset(
-                  'assets/icons/calender.svg',
+                  'assets/icons/clock.svg',
                   width: 20.w,
                   color: AppColors.primary,
                 ),
                 SizedBox(width: 12.w),
-                Expanded(
-                  child: Text(
-                    _selectedDate == null
-                        ? 'Select'
-                        : utils.prettyDate(_selectedDate!),
-                    style: TextStyle(color: AppColors.hintText, fontSize: 14.sp),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
+                Obx(() {
+                  return Expanded(
+                    child: Text(
+                      serviceCreationController.toTime.value.isEmpty
+                          ? 'Select'
+                          : serviceCreationController.toTime.value,
+                      style: TextStyle(
+                        color: AppColors.hintText,
+                        fontSize: 14.sp,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  );
+                }),
               ],
             ),
           ),
@@ -239,7 +229,7 @@ class _CreateServiceScreenState extends State<CreateServiceScreen> {
               InputFieldVOne(
                 title: 'Service Title',
                 hintText: 'Your title goes here...',
-                controller: _titleController,
+                controller: serviceCreationController.titleController,
               ),
               SizedBox(height: 24.h),
               Text(
@@ -264,19 +254,20 @@ class _CreateServiceScreenState extends State<CreateServiceScreen> {
                 }
 
                 return CustomDropDown(
-                  selectedOption: providerSignupController.categoryList.first.title ?? '',
+                  selectedOption:
+                      providerSignupController.categoryList.first.title ?? '',
                   options: providerSignupController.categoryList
                       .map((e) => e.title ?? '')
                       .toList(),
                   onChanged: (value) {
-                    final selectedCategory = providerSignupController.categoryList.firstWhere(
-                          (element) => element.title == value,
-                    );
+                    final selectedCategory = providerSignupController
+                        .categoryList
+                        .firstWhere((element) => element.title == value);
 
-                    setState(() {
-                      selectedCategoryName = selectedCategory.title!;
-                      selectedCategoryId = selectedCategory.id!;
-                    });
+                    serviceCreationController.selectedCategoryName.value =
+                        selectedCategory.title ?? '';
+                    serviceCreationController.selectedCategoryId.value =
+                        (selectedCategory.id ?? providerSignupController.categoryList.first.id)!;
                   },
                   icon: Icon(
                     Icons.keyboard_arrow_down_rounded,
@@ -290,7 +281,7 @@ class _CreateServiceScreenState extends State<CreateServiceScreen> {
               InputFieldVOne(
                 title: 'Description',
                 hintText: 'Your description goes here...',
-                controller: _descriptionController,
+                controller: serviceCreationController.descriptionController,
                 minLines: 4,
                 maxLines: 4,
               ),
@@ -324,9 +315,11 @@ class _CreateServiceScreenState extends State<CreateServiceScreen> {
                       SizedBox(width: 12.w),
                       Expanded(
                         child: Text(
-                          _selectedLocation == null
+                          serviceCreationController.selectedLocation == null
                               ? 'Select address'
-                              : _selectedLocation!.name,
+                              : serviceCreationController
+                                    .selectedLocation!
+                                    .name,
                           style: TextStyle(
                             color: AppColors.hintText,
                             fontSize: 14.sp,
@@ -375,7 +368,8 @@ class _CreateServiceScreenState extends State<CreateServiceScreen> {
                     SizedBox(width: 12.w),
                     Expanded(
                       child: TextField(
-                        controller: _priceTagController,
+                        controller:
+                            serviceCreationController.priceTagController,
                         decoration: InputDecoration(
                           isDense: true,
                           border: InputBorder.none,
@@ -397,18 +391,6 @@ class _CreateServiceScreenState extends State<CreateServiceScreen> {
               PrimaryButton(
                 text: 'Next',
                 onTap: () {
-                  // final price = double.tryParse(_priceTagController.text);
-                  // ServiceCreateRequest = ServiceCreateRequest(
-                  //     category: selectedCategoryId,
-                  //     title: selectedCategoryName,
-                  //     description: _descriptionController.text,
-                  //     location: _selectedLocation.toString(),
-                  //     placeId: '120.2',
-                  //     latitude: latitude,
-                  //     longitude: longitude,
-                  //     timeFrom: _se,
-                  //     timeTo: _t,
-                  //     price: price ?? 0.0);
                   myRoutes.push(CustomRouts.createServicePhotos);
                 },
               ),

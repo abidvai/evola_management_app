@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:developer';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -51,6 +52,7 @@ class GoogleMapScreen extends StatefulWidget {
 }
 
 class _GoogleMapScreenState extends State<GoogleMapScreen> {
+
   final Completer<GoogleMapController> _controller =
       Completer<GoogleMapController>();
 
@@ -75,6 +77,8 @@ class _GoogleMapScreenState extends State<GoogleMapScreen> {
     } else {
       _initialPosition = CameraPosition(target: _kGooglePlex, zoom: 14.4746);
     }
+
+
   }
 
   bool _gettingMyLocation = false;
