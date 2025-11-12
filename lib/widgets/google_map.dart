@@ -185,7 +185,8 @@ class _GoogleMapScreenState extends State<GoogleMapScreen> {
   void _handleTap(LatLng tappedPoint) async {
     setState(() {
       _searchFocused = false;
-      markers.clear(); // If you want only one marker at a time
+      markers.clear();
+      // if (!mounted) return; // If you want only one marker at a time
       markers.add(
         Marker(
           markerId: MarkerId(tappedPoint.toString()),
@@ -202,13 +203,6 @@ class _GoogleMapScreenState extends State<GoogleMapScreen> {
       _selectedPlaceDetails = null;
       _selectedPosition = LatLng(tappedPoint.latitude, tappedPoint.longitude);
     });
-
-    print('');
-    print('Latitude');
-    print(tappedPoint.latitude);
-    print('Long');
-    print(tappedPoint.longitude);
-    print('');
 
     //Get the place id
     final placeId = await getPlaceIdFromLatLng(

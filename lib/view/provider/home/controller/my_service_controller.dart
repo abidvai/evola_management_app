@@ -1,5 +1,5 @@
 import 'package:evola/view/provider/api_services/service_customization.dart';
-import 'package:evola/view/provider/home/model/provider_service_list_model.dart';
+import 'package:evola/view/provider/home/model/provider_service_model.dart';
 import 'package:get/get.dart';
 
 import '../../../../utils.dart' as utils;
@@ -15,8 +15,8 @@ class MyServiceController extends GetxController {
   RxBool isEditable = RxBool(false);
   RxInt selectedServiceId = (-1).obs;
 
-  RxList<ProviderServiceList> providerServiceList = <ProviderServiceList>[].obs;
-  RxList<ProviderServiceList> filteredServiceList = <ProviderServiceList>[].obs;
+  RxList<ProviderServiceModel> providerServiceList = <ProviderServiceModel>[].obs;
+  RxList<ProviderServiceModel> filteredServiceList = <ProviderServiceModel>[].obs;
 
   void toggleEditable(int serviceId) {
     if (selectedServiceId.value == serviceId) {
@@ -61,11 +61,11 @@ class MyServiceController extends GetxController {
       isLoading.value = true;
       final result = await serviceCustomization.deleteService(serviceId);
 
+      // providerServiceList.removeWhere((e) => e.id == serviceId);
+
       if (result.data!) {
-        // int index = providerServiceList.indexWhere((e) => e.id == serviceId);
-        // providerServiceList.removeAt(index);
-        //
         fetchProviderService();
+        refresh();
       } else {
         // utils.showCustomToast(
         //   text: result.error ?? 'error while fetching data!',

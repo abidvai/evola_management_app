@@ -110,6 +110,7 @@ class CreateAdditional {
     "title": title,
     "description": description,
     "price": price,
+    "image" : image
   };
 }
 

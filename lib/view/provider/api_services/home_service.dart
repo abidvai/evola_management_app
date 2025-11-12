@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'package:evola/services/api_response.dart';
 import 'package:evola/utils.dart';
 import 'package:evola/view/provider/home/model/provider_analysis_model.dart';
-import 'package:evola/view/provider/home/model/provider_service_list_model.dart';
+import 'package:evola/view/provider/home/model/provider_service_model.dart';
 
 class ProviderHomeService {
   Future<ApiResponse<ProviderAnalyticsModel?>> fetchAnalytics() async {
@@ -29,7 +29,7 @@ class ProviderHomeService {
     }
   }
 
-  Future<ApiResponse<List<ProviderServiceList>>> fetchServices() async {
+  Future<ApiResponse<List<ProviderServiceModel>>> fetchServices() async {
     try {
       final response = await CustomHttp.get(
         endpoint: '/api/service/list',
@@ -41,8 +41,8 @@ class ProviderHomeService {
           response.statusCode == 201 ||
           response.statusCode == 204) {
         final List<dynamic> json = response.data;
-        final List<ProviderServiceList> data = json
-            .map((e) => ProviderServiceList.fromJson(e))
+        final List<ProviderServiceModel> data = json
+            .map((e) => ProviderServiceModel.fromJson(e))
             .toList();
 
         return ApiResponse.success(data);

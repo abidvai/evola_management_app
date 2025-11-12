@@ -32,7 +32,8 @@ void main() async {
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
   ]);
-  
+
+  ProviderSignupController providerSignupController = Get.put(ProviderSignupController(), permanent: true);
 
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   await dotenv.load(fileName: ".env");

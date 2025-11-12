@@ -144,10 +144,13 @@ class SpacialBenefits extends StatelessWidget {
                       PrimaryButton(
                         text: 'Add',
                         onTap: () {
-                          if(controller.benefitList.length < 10) {
+                          if (controller.benefitList.length < 10) {
                             myRoutes.push(CustomRouts.addSpacialBenefits);
                           } else {
-                            utils.showCustomToast(text: 'You can add only up to 10 benefits of service');
+                            utils.showCustomToast(
+                              text:
+                                  'You can add only up to 10 benefits of service',
+                            );
                           }
                         },
                         leading: Icon(
@@ -167,11 +170,11 @@ class SpacialBenefits extends StatelessWidget {
                         return PrimaryButton(
                           loading: controller.isLoading.value,
                           text: 'Confirm Create',
-                          onTap: () async{
+                          onTap: () async {
                             await controller.createService();
                           },
                         );
-                      })
+                      }),
                     ],
                   ),
                 ),

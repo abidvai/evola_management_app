@@ -1,24 +1,32 @@
 import 'dart:io';
 import 'dart:typed_data';
-
 import 'package:evola/constants/helper/App_helper.dart';
 import 'package:evola/view/provider/api_services/service_customization.dart';
+import 'package:evola/view/provider/home/controller/home_controller.dart';
+import 'package:evola/view/provider/home/controller/my_service_controller.dart';
 import 'package:evola/view/provider/my_services/model/sevice_create_request_model.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
 import 'package:video_player/video_player.dart';
-
-import '../../../../model/order_model/order_history_model.dart';
 import '../../../../routes.dart';
 import '../../../../utils.dart' as utils;
 import '../../../../widgets/google_map.dart';
+import '../../../auth/controller/provider/provider_signup_controller.dart';
 
 class ServiceCreationController extends GetxController {
   ServiceCustomization serviceCustomization = ServiceCustomization();
+  MyServiceController serviceController = Get.put(MyServiceController());
+  HomeController homeController = Get.find<HomeController>();
+  ProviderSignupController providerSignupController =
+      Get.find<ProviderSignupController>();
 
-  // ServiceCreateRequest();
-  // final ProviderSignupController providerSignupController = Get.find<ProviderSignupController>();
+  void initializeDefaultCategory() {
+    if (providerSignupController.categoryList.isNotEmpty) {
+      final firstCategory = providerSignupController.categoryList.first;
+      selectedCategoryName.value = firstCategory.title ?? '';
+      selectedCategoryId.value = firstCategory.id ?? -1;
+    }
+  }
 
   RxBool isLoading = RxBool(false);
 
@@ -107,9 +115,8 @@ class ServiceCreationController extends GetxController {
         description: titleController.text,
         location: selectedLocation?.name ?? '',
         placeId: selectedLocation?.placeId ?? '0.0',
-        //TODO : Lat and long need form map
-        latitude: '23.69',
-        longitude: '32.56',
+        latitude: selectedLocation?.position.latitude.toString() ?? '0.0',
+        longitude: selectedLocation?.position.longitude.toString() ?? '0.0',
         timeFrom: fromTime.value,
         timeTo: toTime.value,
         price: priceTagController.text,
@@ -124,24 +131,80 @@ class ServiceCreationController extends GetxController {
       );
 
       if (result.data == true) {
+        serviceController.fetchProviderService();
+        homeController.fetchAnalytics();
+        // clearAllFields();
         utils.showCustomToast(
           text: 'service created successfully',
           toastType: utils.ToastTypesInfo(utils.ToastTypes.success),
         );
         myRoutes.go(CustomRouts.providerHome);
       } else {
-        Future.delayed(Duration(seconds: 3), () {
-          utils.showCustomToast(
-            text: 'service creation failed. please try again...',
-          );
-          myRoutes.go(CustomRouts.providerHome);
-        });
+        // clearAllFields();
+        utils.showCustomToast(text: 'service creation failed');
+        myRoutes.go(CustomRouts.providerHome);
       }
     } catch (e) {
+      // clearAllFields();
+      utils.showCustomToast(text: 'service creation failed');
+      myRoutes.go(CustomRouts.providerHome);
       print(e);
     } finally {
       isLoading.value = false;
     }
+  }
+
+  void clearAllFields() {
+    // Reset text fields
+    titleController.clear();
+    descriptionController.clear();
+    priceTagController.clear();
+
+    // Reset selected category
+    selectedCategoryId.value = -1;
+    selectedCategoryName.value = '';
+
+    // Reset time
+    fromTime.value = '';
+    toTime.value = '';
+
+    // Reset location
+    selectedLocation = null;
+
+    // Reset cover photo
+    clearCoverPhoto();
+
+    // Reset portfolio photos
+    for (int i = 0; i < profolioPhoto.length; i++) {
+      clearImage(i);
+    }
+
+    // Reset video
+    clearVideo();
+
+    // Reset additional services
+    additionalServices.clear();
+    additionalTitleController.clear();
+    additionalDescriptionController.clear();
+    priceController.clear();
+
+    // Reset benefits
+    benefitList.clear();
+    benefitTitle.clear();
+    benefitDescription.clear();
+
+    // Reset selected image
+    clearSelectedImage();
+    selectedLocation = null;
+
+    print('✅ All fields cleared successfully');
+  }
+
+  @override
+  void onInit() {
+    // TODO: implement onInit
+    super.onInit();
+    initializeDefaultCategory();
   }
 
   @override

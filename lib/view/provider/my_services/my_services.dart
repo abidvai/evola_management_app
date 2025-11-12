@@ -2,7 +2,8 @@ import 'package:evola/constants/app_colors.dart';
 import 'package:evola/routes.dart';
 import 'package:evola/utils/date_formatter.dart';
 import 'package:evola/view/provider/home/controller/my_service_controller.dart';
-import 'package:evola/view/provider/home/model/provider_service_list_model.dart';
+import 'package:evola/view/provider/home/model/provider_service_model.dart';
+import 'package:evola/view/provider/my_services/edit_service.dart';
 import 'package:evola/widgets/primary_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -220,7 +221,7 @@ class _MyServicesScreenState extends State<MyServicesScreen> {
     );
   }
 
-  Widget savedServiceContainer(ProviderServiceList service) {
+  Widget savedServiceContainer(ProviderServiceModel service) {
     return Obx(() {
       return Column(
         children: [
@@ -282,13 +283,16 @@ class _MyServicesScreenState extends State<MyServicesScreen> {
           ),
           if (myServiceController.isEditable.value &&
               myServiceController.selectedServiceId.value == service.id)
-            editable(myServiceController, service.id!),
+            editable(myServiceController, service),
         ],
       );
     });
   }
 
-  Widget editable(MyServiceController myServiceController, int serviceId) {
+  Widget editable(
+    MyServiceController myServiceController,
+    ProviderServiceModel service,
+  ) {
     return Visibility(
       visible: myServiceController.isEditable.value,
       child: Container(
@@ -303,14 +307,22 @@ class _MyServicesScreenState extends State<MyServicesScreen> {
                 backgroundColor: Color(0xffFFE6E6),
                 textStyle: TextStyle(color: Color(0xff580303), fontSize: 14.sp),
                 onTap: () async {
-                  print('remove this $serviceId ');
-                  await myServiceController.removeService(serviceId);
+                  print('remove this ${service.id} ');
+
+                  //TODO: check for future
+                  await myServiceController.removeService(service.id!);
                 },
               ),
             ),
             SizedBox(width: 12.w),
             Expanded(
               child: PrimaryButton(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => EditService(serviceModel: service,)),
+                  );
+                },
                 text: 'Edit',
                 height: 36.h,
                 borderRadius: BorderRadius.circular(10.r),

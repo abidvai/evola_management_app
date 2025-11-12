@@ -10,6 +10,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 
+import '../../../utils.dart' as utils;
 import '../../auth/controller/provider/provider_signup_controller.dart';
 import 'controller/service_creation_controller.dart';
 
@@ -253,9 +254,22 @@ class _CreateServiceScreenState extends State<CreateServiceScreen> {
                   );
                 }
 
+                String selectedOption = serviceCreationController.selectedCategoryName.value;
+                final categories = providerSignupController.categoryList;
+                final options = categories.map((e) => e.title ?? '').toList();
+
+                if (selectedOption.isEmpty || !options.contains(selectedOption)) {
+                  if (options.isNotEmpty) {
+                    selectedOption = options.first;
+                    serviceCreationController.selectedCategoryName.value = selectedOption;
+                    serviceCreationController.selectedCategoryId.value =
+                        categories.first.id ?? -1;
+                  }
+                }
+
                 return CustomDropDown(
                   selectedOption:
-                      providerSignupController.categoryList.first.title ?? '',
+                      serviceCreationController.selectedCategoryName.value,
                   options: providerSignupController.categoryList
                       .map((e) => e.title ?? '')
                       .toList(),
@@ -267,7 +281,7 @@ class _CreateServiceScreenState extends State<CreateServiceScreen> {
                     serviceCreationController.selectedCategoryName.value =
                         selectedCategory.title ?? '';
                     serviceCreationController.selectedCategoryId.value =
-                        (selectedCategory.id ?? providerSignupController.categoryList.first.id)!;
+                        selectedCategory.id ?? -1;
                   },
                   icon: Icon(
                     Icons.keyboard_arrow_down_rounded,
@@ -391,7 +405,11 @@ class _CreateServiceScreenState extends State<CreateServiceScreen> {
               PrimaryButton(
                 text: 'Next',
                 onTap: () {
-                  myRoutes.push(CustomRouts.createServicePhotos);
+                  if(serviceCreationController.selectedLocation == null) {
+                    utils.showCustomToast(text: ' please select location');
+                  }else {
+                    myRoutes.push(CustomRouts.createServicePhotos);
+                  }
                 },
               ),
               SizedBox(height: 96.h),

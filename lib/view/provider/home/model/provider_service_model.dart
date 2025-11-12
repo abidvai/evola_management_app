@@ -1,5 +1,5 @@
 
-class ProviderServiceList {
+class ProviderServiceModel {
   final int? id;
   final int? seller;
   final Category? category;
@@ -23,7 +23,7 @@ class ProviderServiceList {
   final int? completedOrders;
   final int? activeOrders;
 
-  ProviderServiceList({
+  ProviderServiceModel({
     this.id,
     this.seller,
     this.category,
@@ -48,7 +48,7 @@ class ProviderServiceList {
     this.activeOrders,
   });
 
-  ProviderServiceList copyWith({
+  ProviderServiceModel copyWith({
     int? id,
     int? seller,
     Category? category,
@@ -72,7 +72,7 @@ class ProviderServiceList {
     int? completedOrders,
     int? activeOrders,
   }) =>
-      ProviderServiceList(
+      ProviderServiceModel(
         id: id ?? this.id,
         seller: seller ?? this.seller,
         category: category ?? this.category,
@@ -97,7 +97,7 @@ class ProviderServiceList {
         activeOrders: activeOrders ?? this.activeOrders,
       );
 
-  factory ProviderServiceList.fromJson(Map<String, dynamic> json) => ProviderServiceList(
+  factory ProviderServiceModel.fromJson(Map<String, dynamic> json) => ProviderServiceModel(
     id: json["id"],
     seller: json["seller"],
     category: json["category"] == null ? null : Category.fromJson(json["category"]),
@@ -149,10 +149,12 @@ class ProviderServiceList {
 }
 
 class Category {
+  final int? id;
   final String? title;
   final String? slug;
 
   Category({
+    this.id,
     this.title,
     this.slug,
   });
@@ -162,16 +164,19 @@ class Category {
     String? slug,
   }) =>
       Category(
+        id: id ?? this.id,
         title: title ?? this.title,
         slug: slug ?? this.slug,
       );
 
   factory Category.fromJson(Map<String, dynamic> json) => Category(
+    id: json["id"],
     title: json["title"],
     slug: json["slug"],
   );
 
   Map<String, dynamic> toJson() => {
+    "id" : id,
     "title": title,
     "slug": slug,
   };

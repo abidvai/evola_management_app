@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:dotted_border/dotted_border.dart';
 import 'package:evola/constants/app_colors.dart';
 import 'package:evola/routes.dart';
@@ -343,7 +345,7 @@ class CreateServicePhotos extends StatelessWidget {
                 PrimaryButton(
                   text: 'Next',
                   onTap: () {
-                    if(controller.coverPhoto.value != null && controller.profolioPhoto.length >= 1) {
+                    if(controller.coverPhoto.value != null && controller.profolioPhoto.whereType<File>().isNotEmpty) {
                       myRoutes.push(CustomRouts.additionalServices);
                     }else {
                       utils.showCustomToast(text: 'please select cover photo and portfolio photos');
