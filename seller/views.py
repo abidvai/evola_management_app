@@ -79,7 +79,7 @@ class ListOrder(generics.ListAPIView):
     serializer_class = ReceivedOrderSerializer
 
     def get_queryset(self):
-        return Order.objects.filter(seller=self.request.user)
+        return Order.objects.filter(seller=self.request.user).order_by('-id')
 
 
 class UpdateOrderStatus(generics.UpdateAPIView):

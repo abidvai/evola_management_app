@@ -22,35 +22,55 @@ class PaypalClient:
 
         url = f"{settings.PAYPAL_BASE_URL}/v1/oauth2/token"
         response = requests.post(url, headers=headers, data=data)
-        print(response.json())
         response.raise_for_status()
         return response.json()["access_token"]
 
-    def create_order(self, line_items: list, total_amount: float, **kwargs) -> tuple:
+    def create_order(self, total_amount: float, currency_code="USD", **kwargs) -> tuple:
         access_token = self.get_access_token()
-
         payload = {
             "intent": "CAPTURE",
             "purchase_units": [{
                 "amount": {
-                    "currency_code": "USD",
-                    "value": f"{total_amount:.2f}",
-                    "breakdown": {
-                        "item_total": {
-                            "currency_code": "USD",
-                            "value": f"{total_amount:.2f}"
-                        }
-                    }
-                },
-                "items": line_items
+                    "currency_code": currency_code,
+                    "value": f"{total_amount:2f}"
+                }
             }],
             "application_context": {
-                "brand_name": "YourBrandName",
+                "brand_name": "Evola",
                 "return_url": settings.PAYPAL_SUCCESS_URL,
                 "cancel_url": settings.PAYPAL_CANCEL_URL,
                 "user_action": "PAY_NOW"
             }
         }
+
+        # payload = {
+        #     "intent": "CAPTURE",
+        #     "purchase_units": [{
+        #         "items": line_items,
+        #         "amount": {
+        #             "currency_code": currency_code,
+        #             "value": f"{total_amount:2f}",
+        #             # "value": f"2.00",
+        #             "breakdown": {
+        #                 "discount": {
+        #                     "currency_code": "USD",
+        #                     "value": "1.00"
+        #                 },
+        #                 "item_total": {
+        #                     "currency_code": "USD",
+        #                     "value": f"{total_amount:2f}"
+        #                     # "value": f"3.00"
+        #                 }
+        #             },
+        #         }
+        #     }],
+        #     "application_context": {
+        #         "brand_name": "Evola",
+        #         "return_url": settings.PAYPAL_SUCCESS_URL,
+        #         "cancel_url": settings.PAYPAL_CANCEL_URL,
+        #         "user_action": "PAY_NOW"
+        #     }
+        # }
 
         headers = {
             "Content-Type": "application/json",
@@ -59,16 +79,17 @@ class PaypalClient:
 
         url = f"{settings.PAYPAL_BASE_URL}/v2/checkout/orders"
         response = requests.post(url, json=payload, headers=headers)
+        print("paypal response", response.json())
         response.raise_for_status()
         data = response.json()
 
-        # Get approval link
+        # Extract approval link
         for link in data["links"]:
             if link["rel"] == "approve":
                 return (data['id'], link["href"])
 
         return (False, False)
-    
+
     def capture_order(self, order_id: str):
         access_token = self.get_access_token()
         url = f"{settings.PAYPAL_BASE_URL}/v2/checkout/orders/{order_id}/capture"

@@ -2,11 +2,11 @@ from django.contrib.auth import get_user_model
 
 from rest_framework import serializers
 
-from service.models import Service, Offer
 from .models import Conversation, Message
+from service.models import Service, Offer, Additional
 
 from service.serializers import OfferSerializer
-
+from order.serializers import BookingSerializer, CustomBookingSerializer
 
 class MediaSerializer(serializers.Serializer):
     media = serializers.ImageField()
@@ -264,6 +264,7 @@ class OfferStatusUpdateSerializer(serializers.Serializer):
         "Pending",
         "Accepted",
         "Declined",
+        "Withdrawn"
     )
     message_id = serializers.IntegerField()
     user = serializers.IntegerField()
@@ -282,8 +283,15 @@ class OfferStatusUpdateSerializer(serializers.Serializer):
 
         try:
             user = get_user_model().objects.get(id=attrs.get("user"))
-            if user.id != offer.receiver.id:
-                raise serializers.ValidationError({"user": "You are not the receiver of this offer"})
+            updates_status = attrs.get("status")
+
+            if updates_status in ['Accepted', 'Declined']:
+                if user.id != offer.receiver.id:
+                    raise serializers.ValidationError({"user": "You are not the receiver of this offer"})
+
+            elif updates_status in ['Withdrawn']:
+                if user.id != offer.service.seller.id:
+                    raise serializers.ValidationError({"user": "Only sender/seller can withdraw the offer"})
 
         except get_user_model().DoesNotExist:
             raise serializers.ValidationError({"user": "No such user"})
@@ -291,13 +299,35 @@ class OfferStatusUpdateSerializer(serializers.Serializer):
         return {
             "message": message,
             "offer": offer,
-            "status": attrs.get("status")
+            "status": attrs.get("status"),
+            "user": user
         }
+
+    def create_booking_on_acceptance(self, offer):
+        booking_data = {
+            "service_id": offer.service.id,
+            "additional_service_ids": Additional.objects.filter(service=offer.service).values_list("id", flat=True),
+            "event_time": offer.event_time,
+            "event_date": offer.event_date,
+            "event_location": offer.location,
+            "price": offer.price
+        }
+        serializer = CustomBookingSerializer(data=booking_data, context={"user": self.validated_data['user']})
+        serializer.is_valid(raise_exception=True)
+        order = serializer.save()
+        order.status = "Accepted"
+        order.offer = offer
+        order.order_type = "Custom"
+        order.description = offer.description
+        order.save(update_fields=['status', 'offer', 'description', 'order_type', ])
 
     def save(self, **kwargs):
         message = self.validated_data['message']
         offer = self.validated_data['offer']
         offer.status = self.validated_data['status']
         offer.save(update_fields=['status'])
-        return message
 
+        if offer.status == "Accepted":
+            self.create_booking_on_acceptance(offer=offer)
+
+        return message

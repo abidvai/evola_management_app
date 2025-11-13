@@ -11,6 +11,14 @@ class IsSeller(BasePermission):
         return bool(request.user.is_authenticated and request.user.role == "Seller")
 
 
+class MenuPermission(BasePermission):
+    def has_permission(self, request, view):
+        ...
+
+    def has_object_permission(self, request, view, obj):
+        ...
+
+
 class IsOrderReceiver(BasePermission):
     message = "You are not the receiver of this order"
 

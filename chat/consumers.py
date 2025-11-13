@@ -172,6 +172,7 @@ class SocketConsumer(WebsocketConsumer):
     def receive(self, text_data=None, bytes_data=None):
         try:
             payload = json.loads(text_data)
+            print("message payload", payload)
         except (json.JSONDecodeError, TypeError):
             return  self.send(text_data=json.dumps({
                 "type": "chat.error",

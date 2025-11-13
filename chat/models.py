@@ -25,7 +25,7 @@ class Message(models.Model):
     receiver = models.ForeignKey(settings.AUTH_USER_MODEL, related_name='received_messages', on_delete=models.CASCADE)
     text = models.TextField(null=True, blank=True)
     service = models.ForeignKey(Service, null=True, blank=True, on_delete=models.SET)
-    offer = models.ForeignKey(Offer, null=True, blank=True, on_delete=models.SET_NULL)
+    offer = models.OneToOneField(Offer, null=True, blank=True, on_delete=models.SET_NULL)
     media = models.ImageField(null=True, blank=True, upload_to="message_attachments")
     message_type = models.CharField(max_length=10, choices=MESSAGE_TYPE)
     seen = models.BooleanField(default=False)

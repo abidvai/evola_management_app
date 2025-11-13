@@ -13,6 +13,10 @@ class Service(Timestamp):
         ("Suspended", "Suspended"),
         ("Declined", "Declined")
     )
+    TYPES = (
+        ("Service", "Service"),
+        ("Event", "Event")
+    )
     seller = models.ForeignKey(settings.AUTH_USER_MODEL, related_name='services', on_delete=models.CASCADE)
     category = models.ForeignKey(Category, related_name='services', on_delete=models.CASCADE)
     title = models.CharField(max_length=250)
@@ -27,6 +31,7 @@ class Service(Timestamp):
     overview_video = models.FileField(null=True, blank=True, upload_to="service_video")
     price = models.DecimalField(max_digits=12, decimal_places=2)
     status = models.CharField(max_length=15, choices=STATUS, default="Pending")
+    service_type = models.CharField(max_length=15, choices=TYPES, default="Service")
 
     class Meta:
         ordering = ['-created_at']
@@ -133,7 +138,10 @@ class Offer(Timestamp):
     STATUS = (
         ("Pending", "Pending"),
         ("Accepted", "Accepted"),
-        ("Declined", "Declined")
+        ("Declined", "Declined"),
+        ("Withdrawn", "Withdrawn"),
+        ("Active", "Active"),
+        ("Completed", "Completed")
     )
     service = models.ForeignKey(Service, related_name='offers', on_delete=models.CASCADE)
     receiver = models.ForeignKey(
@@ -143,9 +151,6 @@ class Offer(Timestamp):
     )
     description = models.TextField()
     location = models.CharField(max_length=250)
-    place_id = models.CharField(max_length=50)
-    latitude = models.FloatField()
-    longitude = models.FloatField()
     event_time = models.TimeField()
     event_date = models.DateField()
     price = models.DecimalField(max_digits=12, decimal_places=2)

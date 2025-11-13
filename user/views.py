@@ -139,12 +139,13 @@ class BookService(APIView):
     permission_classes = [permissions.IsAuthenticated, ]
 
     def post(self, *args, **kwargs):
-        serializer = BookingSerializer(data=self.request.data, context={"request": self.request})
+        serializer = BookingSerializer(data=self.request.data, context={"request": self.request, "user": self.request.user})
         serializer.is_valid(raise_exception=True)
-        response = serializer.save()
-        return Response(response, status=status.HTTP_201_CREATED)
-    
-    
+        order = serializer.save()
+        serializer = OrderSerializer(order)
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+
 class CreateCheckoutSession(APIView):
     permission_classes = [permissions.IsAuthenticated, ]
 
@@ -161,7 +162,7 @@ class ListOrder(generics.ListAPIView):
     # pagination_class = StandardResultsSetPagination
 
     def get_queryset(self):
-        return Order.objects.filter(user=self.request.user)
+        return Order.objects.filter(user=self.request.user).order_by('-id')
 
 
 class DeletePendingOrder(generics.DestroyAPIView):

@@ -160,6 +160,11 @@ class ConfirmPaypalOrder(APIView):
             order.paid = True
             order.save()
 
+            if order.offer is not None:
+                offer = order.offer
+                offer.status = "Active"
+                offer.save(update_fields=['status'])
+
             Payment.objects.get_or_create(
                 order=order,
                 method="Paypal",

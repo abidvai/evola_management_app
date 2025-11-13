@@ -230,6 +230,7 @@ class ForgotPasswordSerializer(BaseOtpSerializer):
 
     def save(self, **kwargs):
         user = User.objects.get(email_address=self.validated_data['email_address'])
+        PasswordResetOtp.objects.filter(user=user).delete()
         instance = PasswordResetOtp()
         verification = super().save(user=user, instance=instance, **kwargs)
 

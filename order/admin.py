@@ -8,6 +8,7 @@ class OrderAdmin(admin.ModelAdmin):
     model = Order
     list_display = [
         "__str__",
+        "id",
         "seller",
         "location",
         "event_time",

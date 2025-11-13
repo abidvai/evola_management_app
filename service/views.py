@@ -1,3 +1,4 @@
+import json
 from django.shortcuts import get_object_or_404
 
 from rest_framework import status
@@ -14,7 +15,8 @@ from .models import (
 )
 from .serializers import (
     CreateServiceSerializer,
-    UpdateServiceSerializer
+    UpdateServiceSerializer,
+    CreateServiceSerializerFlutter
 )
 
 
@@ -25,6 +27,17 @@ class CreateServiceAndItsRelatedInformation(APIView):
 
     def post(self, *args, **kwargs):
         serializer = CreateServiceSerializer(data=self.request.data, context={"request": self.request})
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+
+class FlutterCreateServiceAndItsRelatedInformation(APIView):
+    permission_classes = [IsSeller, ]
+    parser_classes = [parsers.MultiPartParser, parsers.FormParser, ]
+
+    def post(self, *args, **kwargs):
+        serializer = CreateServiceSerializerFlutter(data=self.request.data, context={"request": self.request})
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response(serializer.data, status=status.HTTP_201_CREATED)

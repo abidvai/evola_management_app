@@ -2,7 +2,7 @@ from django.db import models
 from django.conf import settings
 
 from core.models import Timestamp
-from service.models import Service, Additional
+from service.models import Service, Additional, Offer
 
 from .utils import generate_order_id
 
@@ -31,6 +31,10 @@ class Order(Timestamp):
         ("Completed", "Completed"), # Complete/Served
         ("Cancelled", "Cancelled"), # Cancelled
     )
+    ORDER_TYPE = (
+        ("Regular", "Regular"),
+        ("Custom", "Custom")
+    )
     order_id = models.CharField(
         max_length=40,
         null=True,
@@ -47,6 +51,7 @@ class Order(Timestamp):
     )
     service = models.OneToOneField(OrderedService, related_name='order', on_delete=models.CASCADE)
     seller = models.ForeignKey(settings.AUTH_USER_MODEL, related_name='received_orders', on_delete=models.CASCADE)
+    offer = models.ForeignKey(Offer, null=True, blank=True, on_delete=models.SET_NULL)
     user = models.ForeignKey(settings.AUTH_USER_MODEL, related_name='orders', on_delete=models.CASCADE)
     additionals = models.ManyToManyField(OrderedAdditional, blank=False)
     event_time = models.TimeField()
@@ -57,6 +62,7 @@ class Order(Timestamp):
     paid = models.BooleanField(default=False)
     ordered = models.BooleanField(default=False)
     description = models.TextField(null=True, blank=True)
+    order_type = models.CharField(max_length=20, choices=ORDER_TYPE, default="Regular")
 
     def save(self, *args, **kwargs):
         if not self.order_id:
