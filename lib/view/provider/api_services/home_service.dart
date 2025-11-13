@@ -1,8 +1,9 @@
 import 'dart:convert';
-import 'package:evola/services/api_response.dart';
 import 'package:evola/utils.dart';
 import 'package:evola/view/provider/home/model/provider_analysis_model.dart';
 import 'package:evola/view/provider/home/model/provider_service_model.dart';
+
+import '../../../services/api_response.dart';
 
 class ProviderHomeService {
   Future<ApiResponse<ProviderAnalyticsModel?>> fetchAnalytics() async {

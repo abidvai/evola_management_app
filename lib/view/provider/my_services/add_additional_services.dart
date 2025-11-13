@@ -206,6 +206,7 @@ class AddAdditionalServices extends StatelessWidget {
                     SizedBox(width: 12.w),
                     Expanded(
                       child: TextField(
+                        keyboardType: TextInputType.number,
                         controller: controller.priceController,
                         decoration: InputDecoration(
                           isDense: true,

@@ -12,6 +12,7 @@ import '../../../constants/app_colors.dart';
 import '../../../widgets/primary_button.dart';
 import '../../../utils.dart' as utils;
 import '../../provider/home/model/provider_service_model.dart';
+import 'model/edit_service_request.dart';
 import 'model/sevice_create_request_model.dart';
 
 class EditService extends StatefulWidget {
@@ -82,7 +83,9 @@ class _EditServiceState extends State<EditService> {
               initialTime: TimeOfDay.now(),
             );
             if (time != null) {
-              onSelected(time.format(context));
+              final hour = time.hour.toString().padLeft(2, '0');
+              final minute = time.minute.toString().padLeft(2, '0');
+              onSelected('$hour:$minute:00'); // backend expects hh:mm[:ss]
             }
           },
           child: Container(
@@ -261,23 +264,18 @@ class _EditServiceState extends State<EditService> {
                   return;
                 }
 
-                final request = ServiceCreateRequest(
-                  category: widget.serviceModel.category?.id ?? 0,
+                final request = EditServiceRequest(
+                  category: widget.serviceModel.category?.id,
                   title: titleController.text,
                   description: descriptionController.text,
-                  location: widget.serviceModel.location ?? '',
-                  placeId: widget.serviceModel.placeId ?? '0',
-                  latitude: widget.serviceModel.latitude.toString(),
-                  longitude: widget.serviceModel.longitude.toString(),
                   timeFrom: fromTimeController,
                   timeTo: toTimeController,
                   price: priceTagController.text,
-                  coverPhoto: fileToSend,
-                  portfolioPhotos:
-                      widget.serviceModel.portfolioPhotos
-                          ?.whereType<File>()
-                          .toList() ??
-                      [],
+                  placeId: widget.serviceModel.placeId,
+                  location: widget.serviceModel.location,
+                  latitude: widget.serviceModel.latitude,
+                  longitude: widget.serviceModel.longitude,
+                  coverPhoto: fileToSend
                 );
 
                 await serviceEditingController.editService(

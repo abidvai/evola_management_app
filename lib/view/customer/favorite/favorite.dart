@@ -35,7 +35,6 @@ class FavoriteScreen extends StatelessWidget {
       child: Container(
         width: double.infinity,
         height: double.infinity,
-        // padding: EdgeInsets.symmetric(horizontal: 16.w),
         color: AppColors.surface,
         child: SingleChildScrollView(
           child: Column(
@@ -61,17 +60,15 @@ class FavoriteScreen extends StatelessWidget {
                 if (favouriteController.isLoading.value) {
                   return Center(child: CircularProgressIndicator());
                 } else if (favouriteController.savedServiceList.isEmpty) {
-                  return Expanded(
-                    child: SizedBox(
-                      height: 1.sh - 200.h,
-                      child: Center(child: Text('No Saved Service yet')),
-                    ),
+                  return SizedBox(
+                    height: 1.sh - 200.h,
+                    child: Center(child: Text('No Saved Service yet')),
                   );
                 } else {
                   final groupedServices = groupServicesByListing(
                     favouriteController.savedServiceList,
                   );
-      
+
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: groupedServices.entries.map((entry) {

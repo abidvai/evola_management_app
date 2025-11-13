@@ -9,7 +9,7 @@ import 'package:path/path.dart';
 
 import '../../../constants/app_colors.dart';
 import '../../../routes.dart';
-import 'controller/home_controller.dart';
+import 'controller/provider_home_controller.dart';
 
 class ProviderHomeScreen extends StatelessWidget {
   ProviderHomeScreen({super.key});

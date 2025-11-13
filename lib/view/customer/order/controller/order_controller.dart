@@ -1,7 +1,7 @@
 import 'package:evola/model/order_model/order_history_model.dart';
-import 'package:evola/services/order_service/order_services.dart';
 import 'package:get/get.dart';
 
+import '../../../../services/order_service/order_services.dart';
 import '../../../../utils.dart' as utils;
 
 class OrderController extends GetxController {

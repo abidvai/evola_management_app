@@ -4,9 +4,9 @@ import 'package:http/http.dart' as http;
 
 import 'package:evola/utils.dart';
 import 'package:path/path.dart';
-import '../../../auth/provider/model/signup_completed_model.dart';
 import '../../../../model/services/category_list_model.dart';
 import '../../../../services/api_response.dart';
+import '../../../auth/provider/model/signup_completed_model.dart';
 
 class SignupService {
 

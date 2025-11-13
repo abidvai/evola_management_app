@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:evola/services/auth_service/auth_api.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 

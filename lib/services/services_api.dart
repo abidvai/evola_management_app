@@ -1,8 +1,8 @@
-import 'package:evola/model/services/category_list_model.dart';
-import 'package:evola/services/api_response.dart';
 import 'package:evola/utils.dart';
 
 import '../model/home/services_model.dart';
+import '../model/services/category_list_model.dart';
+import 'api_response.dart';
 
 
 class ServiceSectionApi {

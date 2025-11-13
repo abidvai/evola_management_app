@@ -44,30 +44,18 @@ class ServiceShowingCard extends StatelessWidget {
                   tag: model.id ?? 0,
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(8.r),
-                    child: Image.network(
-                      model.coverPhoto ??
-                          'https://images.pexels.com/photos/1164985/pexels-photo-1164985.jpeg',
-                      width: 364.w,
-                      height: 130.h,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) {
-                        return Container(
-                          width: 164.w,
-                          height: 140.h,
-                          color: Colors.grey.shade300,
-                          child: const Icon(
-                            Icons.broken_image,
-                            size: 40,
-                            color: Colors.grey,
-                          ),
-                        );
-                      },
+                    child: FadeInImage.assetNetwork(
+                      width: 164.w,
+                      height: 136.h,
+                      placeholder: 'assets/images/logo.png',
+                      image:
+                          model.coverPhoto!,
                     ),
                   ),
                 ),
                 Obx(() {
                   final service = homeController.serviceList.firstWhereOrNull(
-                        (e) => e.id == model.id,
+                    (e) => e.id == model.id,
                   );
 
                   final isFav = service?.savedAsFavourite ?? false;
@@ -80,8 +68,6 @@ class ServiceShowingCard extends StatelessWidget {
                           context: context,
                           builder: (context) => _showFavModal(context),
                         );
-                      } else {
-                        utils.showCustomToast(text: 'Already saved');
                       }
                     },
                     icon: isFav

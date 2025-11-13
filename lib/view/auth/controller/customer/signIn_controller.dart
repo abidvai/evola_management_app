@@ -1,13 +1,13 @@
 import 'package:evola/routes.dart';
-import 'package:evola/services/auth_service/auth_api.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../../services/auth_service/auth_api.dart';
 import '../../../../utils.dart' as utils;
 
 class SignInController extends GetxController {
-  final TextEditingController emailController = TextEditingController(text: 'jvxdsssai@example.com');
-  final TextEditingController passwordController = TextEditingController(text: 'jvai1660');
+  final TextEditingController emailController = TextEditingController(text: 'abid1660@gmail.com');
+  final TextEditingController passwordController = TextEditingController(text: 'abid1660');
 
   AuthService authService = AuthService();
 
@@ -34,6 +34,7 @@ class SignInController extends GetxController {
       if(result.data != null) {
         return true;
       }else {
+        utils.showCustomToast(text: 'Email and Password are Incorrect');
         return false;
       }
 

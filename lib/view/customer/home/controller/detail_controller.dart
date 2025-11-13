@@ -1,7 +1,7 @@
-import 'package:evola/services/home/home_section_api.dart';
 import 'package:get/get.dart';
 
 import '../../../../model/home/service_deails_model.dart';
+import '../../../../services/home/home_section_api.dart';
 import '../../../../utils.dart' as utils;
 
 class ServiceDetailsController extends GetxController {

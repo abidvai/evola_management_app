@@ -22,12 +22,16 @@ class SavedServiceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () {
-        final index = homeController.serviceList.indexWhere((e) => e.id == model.service?.id);
-        if(index != -1) {
+        final index = homeController.serviceList.indexWhere(
+          (e) => e.id == model.service?.id,
+        );
+        if (index != -1) {
           Navigator.of(context).push(
             MaterialPageRoute(
               builder: (context) {
-                return ServiceDetailsEx(model: homeController.serviceList[index]);
+                return ServiceDetailsEx(
+                  model: homeController.serviceList[index],
+                );
               },
             ),
           );
@@ -45,25 +49,33 @@ class SavedServiceCard extends StatelessWidget {
                   tag: model.id ?? 0,
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(8.r),
-                    child: Image.network(
-                      model.service?.coverPhoto ??
+                    child: FadeInImage.assetNetwork(
+                      width: 164.w,
+                      height: 136.h,
+                      placeholder: 'assets/images/logo.png',
+                      image:
+                          model.service?.coverPhoto ??
                           'https://images.pexels.com/photos/1164985/pexels-photo-1164985.jpeg',
-                      width: 364.w,
-                      height: 130.h,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) {
-                        return Container(
-                          width: 164.w,
-                          height: 140.h,
-                          color: Colors.grey.shade300,
-                          child: const Icon(
-                            Icons.broken_image,
-                            size: 40,
-                            color: Colors.grey,
-                          ),
-                        );
-                      },
                     ),
+                    // Image.network(
+                    //   model.service?.coverPhoto ??
+                    //       'https://images.pexels.com/photos/1164985/pexels-photo-1164985.jpeg',
+                    //   width: 364.w,
+                    //   height: 130.h,
+                    //   fit: BoxFit.cover,
+                    //   errorBuilder: (context, error, stackTrace) {
+                    //     return Container(
+                    //       width: 164.w,
+                    //       height: 140.h,
+                    //       color: Colors.grey.shade300,
+                    //       child: const Icon(
+                    //         Icons.broken_image,
+                    //         size: 40,
+                    //         color: Colors.grey,
+                    //       ),
+                    //     );
+                    //   },
+                    // ),
                   ),
                 ),
                 Obx(() {
@@ -77,8 +89,7 @@ class SavedServiceCard extends StatelessWidget {
                   return IconButton(
                     padding: EdgeInsets.zero,
                     onPressed: () {
-                      //TODO:
-                      favouriteController.removeSaved(service?.id ?? 0);
+                      favouriteController.removeSaved(model.id!);
                     },
                     icon: Icon(Icons.favorite, color: Colors.red),
                   );

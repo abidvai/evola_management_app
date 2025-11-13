@@ -1,8 +1,9 @@
 import 'dart:convert';
 
 import 'package:evola/model/order_model/order_history_model.dart';
-import 'package:evola/services/api_response.dart';
 import 'package:evola/utils.dart';
+
+import '../api_response.dart';
 
 class OrderServices {
   Future<ApiResponse<List<OrderHistoryModel>>> getOrderHistory() async {

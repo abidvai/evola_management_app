@@ -2,7 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 import 'package:evola/constants/helper/App_helper.dart';
 import 'package:evola/view/provider/api_services/service_customization.dart';
-import 'package:evola/view/provider/home/controller/home_controller.dart';
+import 'package:evola/view/provider/home/controller/provider_home_controller.dart';
 import 'package:evola/view/provider/home/controller/my_service_controller.dart';
 import 'package:evola/view/provider/my_services/model/sevice_create_request_model.dart';
 import 'package:flutter/cupertino.dart';
@@ -133,19 +133,19 @@ class ServiceCreationController extends GetxController {
       if (result.data == true) {
         serviceController.fetchProviderService();
         homeController.fetchAnalytics();
-        // clearAllFields();
+        clearAllFields();
         utils.showCustomToast(
           text: 'service created successfully',
           toastType: utils.ToastTypesInfo(utils.ToastTypes.success),
         );
         myRoutes.go(CustomRouts.providerHome);
       } else {
-        // clearAllFields();
+        clearAllFields();
         utils.showCustomToast(text: 'service creation failed');
         myRoutes.go(CustomRouts.providerHome);
       }
     } catch (e) {
-      // clearAllFields();
+      clearAllFields();
       utils.showCustomToast(text: 'service creation failed');
       myRoutes.go(CustomRouts.providerHome);
       print(e);

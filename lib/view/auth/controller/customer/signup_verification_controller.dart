@@ -1,11 +1,10 @@
 import 'dart:async';
 
 import 'package:evola/routes.dart';
-import 'package:evola/services/api_response.dart';
-import 'package:evola/services/auth_service/auth_api.dart';
 import 'package:get/get.dart';
 
 import '../../../../constants/helper/App_helper.dart';
+import '../../../../services/auth_service/auth_api.dart';
 import '../../../../utils.dart' as utils;
 
 class signupVerificationController extends GetxController {

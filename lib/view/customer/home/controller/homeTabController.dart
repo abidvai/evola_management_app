@@ -1,11 +1,9 @@
 import 'package:evola/model/home/services_model.dart';
-import 'package:evola/services/home/home_section_api.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 
-import '../../../../services/favourite_api.dart';
-import '../../../../utils.dart' as utils;
-import '../../favorite/controller/favourite_controller.dart';
+import '../../../../services/home/home_section_api.dart';
+
 
 class HomeTabController extends GetxController {
   final HomeSectionApi homeApi = HomeSectionApi();

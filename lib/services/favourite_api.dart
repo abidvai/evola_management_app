@@ -1,6 +1,7 @@
 import 'package:evola/model/service_model.dart';
-import 'package:evola/services/api_response.dart';
 import 'package:evola/utils.dart';
+
+import 'api_response.dart';
 
 class FavouriteApi {
   Future<List<SavedServiceModel>> getSavedService() async {

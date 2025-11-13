@@ -1,9 +1,9 @@
 import 'dart:convert';
-import 'package:evola/services/api_response.dart';
 import 'package:evola/utils.dart';
 
 import '../../model/home/service_deails_model.dart';
 import '../../model/home/services_model.dart';
+import '../api_response.dart';
 
 
 class HomeSectionApi {

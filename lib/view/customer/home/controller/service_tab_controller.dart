@@ -1,8 +1,8 @@
 import 'package:evola/model/home/services_model.dart';
-import 'package:evola/model/services/category_list_model.dart';
-import 'package:evola/services/services_api.dart';
 import 'package:get/get.dart';
 
+import '../../../../model/services/category_list_model.dart';
+import '../../../../services/services_api.dart';
 import '../../../../utils.dart' as utils;
 
 class ServiceTabController extends GetxController {

@@ -1,8 +1,8 @@
 import 'dart:convert';
 
-import 'package:evola/services/api_response.dart';
 import 'package:evola/utils.dart';
 
+import '../../../services/api_response.dart';
 import '../order/model/provider_order_list.dart';
 
 class ProviderOrderService {

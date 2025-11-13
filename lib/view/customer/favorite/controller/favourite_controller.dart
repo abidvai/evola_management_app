@@ -1,11 +1,11 @@
 import 'package:evola/model/service_model.dart';
-import 'package:evola/services/favourite_api.dart';
 import 'package:evola/view/customer/home/controller/homeTabController.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../services/favourite_api.dart';
 import '../../../../utils.dart' as utils;
 
 class FavouriteController extends GetxController {
@@ -58,21 +58,29 @@ class FavouriteController extends GetxController {
 
   Future<void> removeSaved(int serviceId) async {
     try {
+      isLoading.value = true;
+
       savedServiceList.removeWhere((e) => e.id == serviceId);
+      savedServiceList.refresh();
 
       final index = homeTabController.serviceList.indexWhere(
-        (e) => e.id == serviceId,
+            (e) => e.id == serviceId,
       );
       if (index != -1) {
         final current = homeTabController.serviceList[index];
         final updated = current.copyWith(savedAsFavourite: false);
         homeTabController.serviceList[index] = updated;
-        homeTabController.serviceList.value = [...homeTabController.serviceList];
-        // homeTabController.serviceList.refresh();
+        homeTabController.serviceList.refresh();
       }
+
       final result = await favouriteApi.removeSavedService(serviceId);
 
-      if (!result.success) {
+      if (result.success) {
+        homeTabController.fetchServices();
+        await fetchFavService();
+      } else {
+        utils.showCustomToast(text: result.error ?? 'Failed to remove');
+        await fetchFavService();
       }
     } catch (e) {
       print(e);
@@ -80,6 +88,7 @@ class FavouriteController extends GetxController {
       isLoading.value = false;
     }
   }
+
 
   Future<void> addFavService(int id, String title) async {
     try {

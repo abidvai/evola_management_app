@@ -1,7 +1,6 @@
 import 'package:evola/constants/app_colors.dart';
 import 'package:evola/constants/helper/App_helper.dart';
 import 'package:evola/routes.dart';
-import 'package:evola/services/endpoints/endPoints.dart';
 import 'package:evola/utils.dart' as utils;
 import 'package:evola/view/auth/controller/customer/signup_controller.dart';
 import 'package:evola/widgets/primary_button.dart';
@@ -10,6 +9,7 @@ import 'package:flutter_otp_text_field/flutter_otp_text_field.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
+import '../../services/endpoints/endPoints.dart';
 import 'controller/customer/signup_verification_controller.dart';
 
 class SignUpVerification extends StatelessWidget {

@@ -2,9 +2,10 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:evola/model/personalizarion/ProfileInfo.dart';
 import 'package:evola/model/personalizarion/payment_history_model.dart';
-import 'package:evola/services/api_response.dart';
 import 'package:evola/utils.dart';
 import 'package:http/http.dart' as http;
+
+import 'api_response.dart';
 
 class ProfileAuth {
   Future<ProfileInfo?> fetchProfile(String token) async {

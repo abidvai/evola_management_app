@@ -3,10 +3,10 @@ import 'dart:io';
 
 import 'package:evola/constants/helper/App_helper.dart';
 import 'package:evola/model/personalizarion/ProfileInfo.dart';
-import 'package:evola/services/personalization.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:get/get.dart';
 
+import '../../../services/personalization.dart';
 import '../../../utils.dart' as utils;
 
 class ProfileController extends GetxController {

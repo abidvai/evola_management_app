@@ -1,7 +1,9 @@
 import 'package:evola/constants/helper/App_helper.dart';
 import 'package:evola/model/personalizarion/payment_history_model.dart';
-import 'package:evola/services/personalization.dart';
 import 'package:get/get.dart';
+
+import '../../../services/personalization.dart';
+
 
 class PaymentHistoryController extends GetxController {
   ProfileAuth profileAuth = ProfileAuth();

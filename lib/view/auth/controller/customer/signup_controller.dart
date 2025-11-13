@@ -1,9 +1,9 @@
 import 'package:evola/constants/helper/App_helper.dart';
 import 'package:evola/routes.dart';
-import 'package:evola/services/auth_service/auth_api.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../../services/auth_service/auth_api.dart';
 import '../../../../utils.dart' as utils;
 
 class SignupController extends GetxController {

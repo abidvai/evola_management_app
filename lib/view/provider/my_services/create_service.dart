@@ -254,14 +254,17 @@ class _CreateServiceScreenState extends State<CreateServiceScreen> {
                   );
                 }
 
-                String selectedOption = serviceCreationController.selectedCategoryName.value;
+                String selectedOption =
+                    serviceCreationController.selectedCategoryName.value;
                 final categories = providerSignupController.categoryList;
                 final options = categories.map((e) => e.title ?? '').toList();
 
-                if (selectedOption.isEmpty || !options.contains(selectedOption)) {
+                if (selectedOption.isEmpty ||
+                    !options.contains(selectedOption)) {
                   if (options.isNotEmpty) {
                     selectedOption = options.first;
-                    serviceCreationController.selectedCategoryName.value = selectedOption;
+                    serviceCreationController.selectedCategoryName.value =
+                        selectedOption;
                     serviceCreationController.selectedCategoryId.value =
                         categories.first.id ?? -1;
                   }
@@ -290,6 +293,32 @@ class _CreateServiceScreenState extends State<CreateServiceScreen> {
                   ),
                 );
               }),
+
+              SizedBox(height: 24.h),
+              Text(
+                'Select Type',
+                style: TextStyle(
+                  color: Color(0xff4A4A4A),
+                  fontSize: 16.sp,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: RadioListTile(
+                      value: 'Event',
+                      title: Text('Service'),
+                      contentPadding: EdgeInsets.zero,
+                    ),
+                  ),
+                  Expanded(
+                    child: RadioListTile(value: 'Event', title: Text('Event')),
+                  ),
+                ],
+              ),
 
               SizedBox(height: 24.h),
               InputFieldVOne(
@@ -382,6 +411,7 @@ class _CreateServiceScreenState extends State<CreateServiceScreen> {
                     SizedBox(width: 12.w),
                     Expanded(
                       child: TextField(
+                        keyboardType: TextInputType.number,
                         controller:
                             serviceCreationController.priceTagController,
                         decoration: InputDecoration(
@@ -405,9 +435,9 @@ class _CreateServiceScreenState extends State<CreateServiceScreen> {
               PrimaryButton(
                 text: 'Next',
                 onTap: () {
-                  if(serviceCreationController.selectedLocation == null) {
+                  if (serviceCreationController.selectedLocation == null) {
                     utils.showCustomToast(text: ' please select location');
-                  }else {
+                  } else {
                     myRoutes.push(CustomRouts.createServicePhotos);
                   }
                 },
