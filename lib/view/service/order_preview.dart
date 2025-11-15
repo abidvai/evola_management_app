@@ -1,17 +1,16 @@
 import 'package:evola/constants/app_colors.dart';
 import 'package:evola/env.dart';
 import 'package:evola/routes.dart';
-import 'package:evola/view/service/order_confirmed.dart';
-import 'package:evola/view/service/payment_method.dart';
+import 'package:evola/view/service/controller/book_now_controller.dart';
+import 'package:evola/view/service/controller/service_detail_controller.dart';
 import 'package:evola/widgets/google_map.dart';
 import 'package:evola/widgets/primary_button.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:evola/utils.dart' as utils;
-
+import 'package:get/get.dart';
 import '../../model/home/service_deails_model.dart';
+import '../../utils.dart' as utils;
 
 class OrderPreviewScreen extends StatefulWidget {
   final ServicesDetailsModel servicesDetailsModel;
@@ -23,6 +22,21 @@ class OrderPreviewScreen extends StatefulWidget {
 }
 
 class _OrderPreviewScreenState extends State<OrderPreviewScreen> {
+  late BookNowController bookNowController;
+  late ServiceDetailsController serviceDetailsController;
+
+
+  String? _selectedDate;
+  String? _selectedTime;
+  GoogleMapLocation? _selectedLocation;
+
+  @override
+  void initState() {
+    super.initState();
+    bookNowController = Get.put(BookNowController());
+    serviceDetailsController = Get.put(ServiceDetailsController(serviceId: widget.servicesDetailsModel.id!));
+  }
+
   final _header = SafeArea(
     bottom: false,
     child: Row(
@@ -130,7 +144,6 @@ class _OrderPreviewScreenState extends State<OrderPreviewScreen> {
         padding: EdgeInsets.symmetric(vertical: 12.h),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.start,
           children: [
             SvgPicture.asset(
               image,
@@ -183,12 +196,10 @@ class _OrderPreviewScreenState extends State<OrderPreviewScreen> {
     );
   }
 
-  int? _selectedDate;
-  String? _selectedTime;
-  GoogleMapLocation? _selectedLocation;
-
   @override
   Widget build(BuildContext context) {
+    // final selectedService = serviceDetailsController.selectedAdditionalIds.indexWhere((e) => e == serviceDetailsController.serviceDetails.value.additionals.)
+
     return Scaffold(
       body: Container(
         width: double.infinity,
@@ -216,11 +227,10 @@ class _OrderPreviewScreenState extends State<OrderPreviewScreen> {
                 padding: EdgeInsets.symmetric(horizontal: 12.w),
                 child: Column(
                   children: [
+                    // Date Picker
                     _bookInfoWidget(
                       image: 'assets/icons/calender.svg',
-                      text: _selectedDate == null
-                          ? 'Select Date'
-                          : utils.prettyDate(_selectedDate!),
+                      text: _selectedDate ?? 'Select Date',
                       onTap: () async {
                         final pickedDate = await showDatePicker(
                           context: context,
@@ -230,11 +240,16 @@ class _OrderPreviewScreenState extends State<OrderPreviewScreen> {
 
                         if (pickedDate != null) {
                           setState(() {
-                            _selectedDate = pickedDate.millisecondsSinceEpoch;
+                            _selectedDate =
+                            "${pickedDate.year.toString().padLeft(4,'0')}-"
+                                "${pickedDate.month.toString().padLeft(2,'0')}-"
+                                "${pickedDate.day.toString().padLeft(2,'0')}";
                           });
                         }
                       },
                     ),
+
+                    // Time Picker
                     _bookInfoWidget(
                       image: 'assets/icons/clock.svg',
                       text: _selectedTime ?? 'Select Time',
@@ -245,26 +260,27 @@ class _OrderPreviewScreenState extends State<OrderPreviewScreen> {
                         );
 
                         if (pickedTime != null) {
+                          final hour = pickedTime.hour.toString().padLeft(2, '0');
+                          final minute = pickedTime.minute.toString().padLeft(2, '0');
                           setState(() {
-                            _selectedTime = pickedTime.format(context);
+                            _selectedTime = "$hour:$minute"; // HH:mm
                           });
                         }
                       },
                     ),
+
+                    // Location Picker
                     _bookInfoWidget(
                       image: 'assets/icons/location.svg',
-                      text: _selectedLocation == null
-                          ? 'Select Location'
-                          : _selectedLocation!.name,
+                      text: _selectedLocation?.name ?? 'Select Location',
                       onTap: () {
                         Navigator.of(context).push(
                           MaterialPageRoute(
                             builder: (context) {
                               return GoogleMapScreen(
                                 apiKey: EnvHandler.load().googleMapApiKey,
-                                initialPosition: _selectedLocation == null
-                                    ? null
-                                    : _selectedLocation!.position,
+                                initialPosition:
+                                _selectedLocation?.position,
                                 onLocationSelect: (location) {
                                   setState(() {
                                     _selectedLocation = location;
@@ -290,7 +306,10 @@ class _OrderPreviewScreenState extends State<OrderPreviewScreen> {
                 ),
               ),
               SizedBox(height: 18.h),
-              _priceOption(feature: 'Main Service Price', price: widget.servicesDetailsModel.price),
+              _priceOption(
+                feature: 'Main Service Price',
+                price: widget.servicesDetailsModel.price,
+              ),
               _priceOption(feature: 'Additional Price', price: 20),
               Container(
                 width: double.infinity,
@@ -300,39 +319,35 @@ class _OrderPreviewScreenState extends State<OrderPreviewScreen> {
               SizedBox(height: 12.h),
               _priceOption(feature: 'Total', price: 200),
               SizedBox(height: 56.h),
-              // Row(
-              //   mainAxisAlignment: MainAxisAlignment.center,
-              //   spacing: 6.w,
-              //   children: List.generate(3, (index) {
-              //     return Container(
-              //       width: 24.w,
-              //       height: 6.w,
-              //       decoration: BoxDecoration(
-              //         color: index == 0 ? AppColors.primary : AppColors.border,
-              //         borderRadius: BorderRadius.circular(4.r),
-              //       ),
-              //     );
-              //   }),
-              // ),
-              SizedBox(height: 12.h),
-              PrimaryButton(
-                text: 'Confirm',
-                backgroundColor: AppColors.text,
-                textStyle: TextStyle(
-                  color: AppColors.surface,
-                  fontSize: 18.sp,
-                  fontWeight: FontWeight.w500,
-                ),
-                onTap: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (context) {
-                        return OrderConfirmed();
-                      },
-                    ),
-                  );
-                },
-              ),
+
+              // Confirm Button
+              Obx(() {
+                return PrimaryButton(
+                  loading: bookNowController.isLoading.value,
+                  text: 'Confirm',
+                  backgroundColor: AppColors.text,
+                  textStyle: TextStyle(
+                    color: AppColors.surface,
+                    fontSize: 18.sp,
+                    fontWeight: FontWeight.w500,
+                  ),
+                  onTap: () async {
+                    if (_selectedDate == null ||
+                        _selectedTime == null ||
+                        _selectedLocation == null) {
+                      utils.showCustomToast(text: 'Date, Time and Location can\'t be null');
+                      return;
+                    }
+                    await bookNowController.serviceBooking(
+                      widget.servicesDetailsModel.id ?? 0,
+                      serviceDetailsController.selectedAdditionalIds,
+                      _selectedTime!,
+                      _selectedDate!,
+                      _selectedLocation!.name,
+                    );
+                  },
+                );
+              }),
               SizedBox(height: 56.h),
             ],
           ),

@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 class DateFormatter {
@@ -17,5 +18,17 @@ class DateFormatter {
   static String formatDateTime(DateTime? date) {
     if (date == null) return "N/A"; // fallback if null
     return DateFormat('MMM dd, yyyy hh:mm a').format(date);
+  }
+
+  static String backendDate(DateTime? date) {
+    if (date == null) return "";
+    return DateFormat('yyyy-MM-dd').format(date); // YYYY-MM-DD
+  }
+
+  static String backendTime(TimeOfDay? time) {
+    if (time == null) return "";
+    final now = DateTime.now();
+    final dateTime = DateTime(now.year, now.month, now.day, time.hour, time.minute);
+    return DateFormat('HH:mm').format(dateTime); // 24-hour HH:mm
   }
 }

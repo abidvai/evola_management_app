@@ -1,19 +1,21 @@
 import 'package:evola/constants/app_colors.dart';
-import 'package:evola/constants/credential.dart';
 import 'package:evola/model/personalizarion/payment_history_model.dart';
+import 'package:evola/view/service/controller/service_detail_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get_state_manager/src/rx_flutter/rx_obx_widget.dart';
 
-class ServiceSubOption extends StatefulWidget {
+class ServiceSubOption extends StatelessWidget {
   final Additionals additional;
-  const ServiceSubOption({super.key, required this.additional});
+  final int index;
+  final ServiceDetailsController serviceDetailsController;
 
-  @override
-  State<ServiceSubOption> createState() => _ServiceSubOptionState();
-}
-
-class _ServiceSubOptionState extends State<ServiceSubOption> {
-  bool _selected = false;
+  const ServiceSubOption({
+    super.key,
+    required this.additional,
+    required this.serviceDetailsController,
+    required this.index,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -23,45 +25,48 @@ class _ServiceSubOptionState extends State<ServiceSubOption> {
       margin: EdgeInsets.only(bottom: 18.h),
       child: Row(
         children: [
-          GestureDetector(
-            onTap: () {
-              setState(() {
-                _selected = !_selected;
-              });
-            },
-            child: Container(
-              width: 20.w,
-              height: 20.w,
-              decoration: _selected
-                  ? BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [Color(0xff9000FF), Color(0xffDCAFFF)],
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                      ),
-                      shape: BoxShape.circle,
-                    )
-                  : BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(width: 2, color: AppColors.border),
-                    ),
-              child: _selected
-                  ? Center(
-                      child: Icon(
-                        Icons.done_rounded,
-                        size: 14,
-                        color: AppColors.surface,
-                      ),
-                    )
-                  : null,
-            ),
-          ),
+          Obx(() {
+            final isSelected = serviceDetailsController.isSelected(additional.id!);
+
+            return GestureDetector(
+              onTap: () {
+                serviceDetailsController.toggleSelection(additional.id!);
+              },
+              child: Container(
+                width: 20.w,
+                height: 20.w,
+                decoration: isSelected
+                    ? BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [Color(0xff9000FF), Color(0xffDCAFFF)],
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                  ),
+                  shape: BoxShape.circle,
+                )
+                    : BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(width: 2, color: AppColors.border),
+                ),
+                child: isSelected
+                    ? Center(
+                  child: Icon(
+                    Icons.done_rounded,
+                    size: 14,
+                    color: AppColors.surface,
+                  ),
+                )
+                    : null,
+              ),
+            );
+          }),
 
           SizedBox(width: 12.w),
           ClipRRect(
             borderRadius: BorderRadius.circular(6.r),
-            child: Image.network(
-              '${widget.additional.image}' ?? '',
+            child: FadeInImage.assetNetwork(
+              placeholder: 'assets/images/logo.png',
+              image: '${additional.image}',
               width: 72.w,
               height: 64.w,
               fit: BoxFit.cover,
@@ -75,7 +80,7 @@ class _ServiceSubOptionState extends State<ServiceSubOption> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    widget.additional.title ?? '',
+                    additional.title ?? '',
                     style: TextStyle(
                       color: AppColors.text,
                       fontSize: 16.sp,
@@ -83,14 +88,14 @@ class _ServiceSubOptionState extends State<ServiceSubOption> {
                     ),
                   ),
                   Text(
-                    widget.additional.price.toString(),
+                    additional.price.toString(),
                     style: TextStyle(
                       color: AppColors.hintText,
                       fontSize: 12.sp,
                     ),
                   ),
                   Text(
-                    widget.additional.description ?? '',
+                    additional.description ?? '',
                     style: TextStyle(
                       color: AppColors.hintText,
                       fontSize: 12.sp,

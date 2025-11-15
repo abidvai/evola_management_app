@@ -27,7 +27,7 @@ class _OrderConfirmedState extends State<OrderConfirmed> {
             Image.asset('assets/images/spark.png', width: .6.sw),
             SizedBox(height: 24.h),
             Text(
-              'Your Order request has been delivered',
+              'Your order has been delivered',
               style: TextStyle(
                 color: AppColors.text,
                 fontSize: 28.sp,

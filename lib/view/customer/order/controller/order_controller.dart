@@ -5,7 +5,7 @@ import '../../../../services/order_service/order_services.dart';
 import '../../../../utils.dart' as utils;
 
 class OrderController extends GetxController {
-  List<String> options = ['Active', 'Pending', 'Completed', 'Canceled'];
+  List<String> options = ['Pending', 'Approved', 'Suspended', 'Declined'];
   RxString selectedOption = RxString('Active');
   RxBool isLoading = RxBool(false);
   OrderServices orderServices = OrderServices();

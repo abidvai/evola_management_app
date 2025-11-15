@@ -98,6 +98,7 @@ class ProviderOrderScreen extends StatelessWidget {
               child: FadeInImage.assetNetwork(
                 width: 105.w,
                 height: 76.h,
+                fit: BoxFit.cover,
                 placeholder: 'assets/images/logo.png',
                 image: order.service?.coverPhoto ?? '',
               ),

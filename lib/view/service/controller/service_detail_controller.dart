@@ -1,8 +1,10 @@
+import 'dart:ffi';
+
 import 'package:get/get.dart';
 
-import '../../../../model/home/service_deails_model.dart';
-import '../../../../services/home/home_section_api.dart';
-import '../../../../utils.dart' as utils;
+import '../../../model/home/service_deails_model.dart';
+import '../../../services/home/home_section_api.dart';
+import '../../../utils.dart' as utils;
 
 class ServiceDetailsController extends GetxController {
   final int serviceId;
@@ -14,6 +16,17 @@ class ServiceDetailsController extends GetxController {
   final homeApi = HomeSectionApi();
   Rxn<ServicesDetailsModel> serviceDetails = Rxn(null);
 
+  RxList<int> selectedAdditionalIds = <int>[].obs;
+
+  bool isSelected(int id) => selectedAdditionalIds.contains(id);
+
+  void toggleSelection(int id) {
+    if (isSelected(id)) {
+      selectedAdditionalIds.remove(id);
+    } else {
+      selectedAdditionalIds.add(id);
+    }
+  }
   @override
   void onInit() {
     super.onInit();

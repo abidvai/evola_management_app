@@ -55,7 +55,6 @@ class ProfileController extends GetxController {
         );
         fetchProfileData();
       } else {
-        log(response.toString());
         utils.showCustomToast(text: 'Something went wrong');
       }
     } catch (e) {
@@ -75,14 +74,12 @@ class ProfileController extends GetxController {
 
 
       if (response.success == true) {
-        log(response.toString());
         utils.showCustomToast(
           text: 'name updated',
           toastType: utils.ToastTypesInfo(utils.ToastTypes.success),
         );
         fetchProfileData();
       } else {
-        log(response.toString());
         utils.showCustomToast(text: 'Something went wrong');
       }
     } catch (e) {

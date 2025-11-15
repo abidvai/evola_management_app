@@ -187,13 +187,13 @@ class OrderScreen extends StatelessWidget {
             SizedBox(height: 24.h),
             Obx(() {
               switch (orderController.selectedOption.value) {
-                case 'Active':
-                  return _activeOrder();
                 case 'Pending':
+                  return _activeOrder();
+                case 'Approved':
                   return _pendingOrder();
-                case 'Completed':
+                case 'Suspended':
                   return _CompletedOrder();
-                case 'Canceled':
+                case 'Declined':
                   return _CanceledOrder();
                 default:
                   return Text('None bro default');

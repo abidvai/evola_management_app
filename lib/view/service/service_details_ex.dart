@@ -3,7 +3,8 @@ import 'dart:ui';
 import 'package:evola/constants/app_colors.dart';
 import 'package:evola/model/home/services_model.dart';
 import 'package:evola/routes.dart';
-import 'package:evola/view/customer/home/controller/detail_controller.dart';
+import 'package:evola/view/customer/favorite/controller/favourite_controller.dart';
+import 'package:evola/view/service/controller/service_detail_controller.dart';
 import 'package:evola/view/service/order_preview.dart';
 import 'package:evola/view/service/widgets/description_hide.dart';
 import 'package:evola/view/service/widgets/glass_container.dart';
@@ -15,7 +16,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
-import '../view/customer/home/controller/homeTabController.dart';
+
+import '../../widgets/input_field_v_one.dart';
+import '../customer/home/controller/homeTabController.dart';
 
 class ServiceDetailsEx extends StatefulWidget {
   final ServicesModel model;
@@ -30,6 +33,7 @@ class _ServiceDetailsState extends State<ServiceDetailsEx> {
   ScrollController _scrollController = ScrollController();
   final HomeTabController homeController = Get.find<HomeTabController>();
   late ServiceDetailsController serviceDetailsController;
+  late FavouriteController favouriteController;
 
   double coverOpacity = 0;
 
@@ -43,6 +47,11 @@ class _ServiceDetailsState extends State<ServiceDetailsEx> {
       tag: widget.model.id.toString(),
       ServiceDetailsController(serviceId: widget.model.id!),
     );
+
+    favouriteController = Get.put(
+      Get.find<FavouriteController>(),
+    );
+
 
     _scrollController.addListener(() {
       if (_scrollController.offset > 50) {
@@ -198,32 +207,43 @@ class _ServiceDetailsState extends State<ServiceDetailsEx> {
                         ),
                       ),
                       Spacer(),
-                      GlassContainer(
-                        width: 40.w,
-                        height: 40.w,
-                        borderRadius: 20.r,
-                        child: Center(
-                          child: HeartBeatAnimation(
-                            selected: widget.model.savedAsFavourite!,
-                            selectedChild: SvgPicture.asset(
-                              'assets/icons/heart_fill.svg',
-                              width: 20.w,
-                            ),
-                            unselectedChild: SvgPicture.asset(
-                              'assets/icons/heart.svg',
-                              width: 20.w,
-                            ),
-                            duration: Duration(milliseconds: 212),
-                            scale: 1.3,
-                            onChange: () {
-                              setState(() {
-                                //TODO: favourite
-                                // {widget.model.savedAsFavourite!} = !_favorite;
-                              });
-                            },
+                      Obx(() {
+                        final service = homeController.serviceList.firstWhereOrNull(
+                              (e) => e.id == widget.model.id,
+                        );
+
+                        final isFav = service?.savedAsFavourite ?? false;
+
+                        return Container(
+                          margin: EdgeInsets.all(5.h),
+                          width: 35,
+                          height: 35,
+                          decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.4),
+                              shape: BoxShape.circle
                           ),
-                        ),
-                      ),
+                          child: Center(
+                            child: IconButton(
+                              padding: EdgeInsets.zero,
+                              onPressed: () {
+                                if (!isFav) {
+                                  showDialog(
+                                    context: context,
+                                    builder: (context) => _showFavModal(context),
+                                  );
+                                }
+                              },
+                              icon: isFav
+                                  ? Icon(Icons.favorite, color: Colors.red)
+                                  : Icon(
+                                Icons.favorite_border_outlined,
+                                color: Colors.white,
+                                size: 25.h,
+                              ),
+                            ),
+                          ),
+                        );
+                      }),
                       SizedBox(width: 16.w),
                     ],
                   ),
@@ -465,7 +485,9 @@ class _ServiceDetailsState extends State<ServiceDetailsEx> {
                                     SizedBox(height: 6.h),
                                 itemBuilder: (context, index) {
                                   return ServiceSubOption(
+                                    serviceDetailsController : serviceDetailsController,
                                     additional: additional[index],
+                                    index : index
                                   );
                                 },
                               ),
@@ -553,6 +575,152 @@ class _ServiceDetailsState extends State<ServiceDetailsEx> {
             _orderWidget(),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _showFavModal(BuildContext context) {
+    return AlertDialog(
+      title: Text(
+        'Choose a list title',
+        style: TextStyle(
+          fontSize: 18.sp,
+          fontWeight: FontWeight.w600,
+          color: AppColors.text.withValues(alpha: 0.7),
+        ),
+      ),
+      content: SizedBox(
+        width: double.maxFinite,
+        child: Obx(() {
+          final favList = favouriteController.userCreatedFavList;
+
+          return SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (favList.isEmpty)
+                  Center(
+                    child: Text(
+                      'No favourite lists yet',
+                      style: TextStyle(color: Colors.grey),
+                    ),
+                  )
+                else
+                  SizedBox(
+                    child: ListView.builder(
+                      shrinkWrap: true,
+                      padding: EdgeInsets.zero,
+                      itemCount: favList.length,
+                      itemBuilder: (context, index) {
+                        final favTitle = favList[index];
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            ListTile(
+                              title: Text(
+                                favTitle,
+                                style: TextStyle(fontSize: 18.sp),
+                              ),
+                              contentPadding: EdgeInsets.zero,
+                              onTap: () async {
+                                favouriteController.addFavService(
+                                  widget.model.id ?? -1,
+                                  favTitle,
+                                );
+                                favouriteController.toggleFav(widget.model.id!);
+                                Navigator.pop(context);
+                              },
+                            ),
+                            SizedBox(height: 4.h),
+                            Divider(thickness: 1.h),
+                            SizedBox(height: 4.h),
+                          ],
+                        );
+                      },
+                    ),
+                  ),
+                SizedBox(height: 16.h),
+
+                PrimaryButton(
+                  text: 'Create new list',
+                  onTap: () {
+                    showDialog(
+                      context: context,
+                      builder: (context) {
+                        /// Add a title
+                        ///
+                        return AlertDialog(
+                          title: Text('Create new list'),
+                          content: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              InputFieldVOne(
+                                hintText: 'List title..',
+                                controller: favouriteController.saveFavTitle,
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12.r),
+                                  borderSide: BorderSide(
+                                    color: Colors.black54,
+                                    width: 1,
+                                  ),
+                                ),
+                              ),
+                              SizedBox(height: 20.h),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: OutlinedButton(
+                                      onPressed: () => Navigator.pop(context),
+                                      child: Text('Cancel'),
+                                    ),
+                                  ),
+                                  SizedBox(width: 10.w),
+                                  Expanded(
+                                    child: FilledButton(
+                                      onPressed: () {
+                                        final title = favouriteController
+                                            .saveFavTitle
+                                            .text
+                                            .trim();
+                                        if (title.isNotEmpty) {
+                                          favouriteController.userCreatedFavList
+                                              .add(title);
+                                          favouriteController.addFavItemLocally(
+                                            title,
+                                          );
+                                        }
+                                        favouriteController.saveFavTitle
+                                            .clear();
+                                        Navigator.pop(context);
+                                      },
+                                      style: FilledButton.styleFrom(
+                                        backgroundColor: Colors.indigo,
+                                      ),
+                                      child: Text('Save'),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    );
+                  },
+                ),
+
+                SizedBox(height: 8.h),
+                Center(
+                  child: OutlinedButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: Text('Cancel'),
+                  ),
+                ),
+              ],
+            ),
+          );
+        }),
       ),
     );
   }

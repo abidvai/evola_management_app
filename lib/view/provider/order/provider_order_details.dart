@@ -139,12 +139,16 @@ class ProviderOrderDetails extends StatelessWidget {
               ),
             ),
           if (location != null)
-            Text(
-              location,
-              style: TextStyle(
-                color: AppColors.text,
-                fontSize: 16.sp,
-                fontWeight: FontWeight.w500,
+            Expanded(
+              child: Text(
+                location,
+                style: TextStyle(
+                  color: AppColors.text,
+                  fontSize: 16.sp,
+                  fontWeight: FontWeight.w500,
+                ),
+                maxLines: 4,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
         ],

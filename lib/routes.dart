@@ -35,6 +35,7 @@ import 'package:evola/view/provider/profile/profile.dart';
 import 'package:evola/view/provider/profile/withdraw_option.dart';
 import 'package:evola/view/provider/profile/withdraw_success.dart';
 import 'package:evola/view/auth/select_role.dart';
+import 'package:evola/view/service/order_confirmed.dart';
 import 'package:evola/view/service/order_preview.dart';
 import 'package:evola/view/auth/splash_screen.dart';
 import 'package:go_router/go_router.dart';
@@ -103,6 +104,7 @@ class CustomRouts {
   static final String addAdditionalServices = '/add-additional-api_services';
   static final String spacialBenefits = '/spacial-benefits';
   static final String addSpacialBenefits = '/add-spacial-benefits';
+  static final String orderConfirm = '/add-order-confirm';
 
   static final String customOffer = '/custom-offer';
 }
@@ -337,6 +339,12 @@ final myRoutes = GoRouter(
       path: CustomRouts.congratulations,
       builder: (context, state) {
         return const CongratulationScreen();
+      },
+    ),
+    GoRoute(
+      path: CustomRouts.orderConfirm,
+      builder: (context, state) {
+        return const OrderConfirmed();
       },
     ),
     GoRoute(

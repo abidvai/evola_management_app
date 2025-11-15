@@ -2,12 +2,11 @@ import 'package:evola/constants/app_colors.dart';
 import 'package:evola/model/service_model.dart';
 import 'package:evola/view/customer/favorite/controller/favourite_controller.dart';
 import 'package:evola/view/customer/home/controller/homeTabController.dart';
+import 'package:evola/view/service/widgets/glass_container.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-
-import '../../../../common_widget/service_details_ex.dart';
-import '../../../../utils.dart' as utils;
+import '../../../service/service_details_ex.dart';
 
 class SavedServiceCard extends StatelessWidget {
   final SavedServiceModel model;
@@ -58,25 +57,6 @@ class SavedServiceCard extends StatelessWidget {
                           model.service?.coverPhoto ??
                           'https://images.pexels.com/photos/1164985/pexels-photo-1164985.jpeg',
                     ),
-                    // Image.network(
-                    //   model.service?.coverPhoto ??
-                    //       'https://images.pexels.com/photos/1164985/pexels-photo-1164985.jpeg',
-                    //   width: 364.w,
-                    //   height: 130.h,
-                    //   fit: BoxFit.cover,
-                    //   errorBuilder: (context, error, stackTrace) {
-                    //     return Container(
-                    //       width: 164.w,
-                    //       height: 140.h,
-                    //       color: Colors.grey.shade300,
-                    //       child: const Icon(
-                    //         Icons.broken_image,
-                    //         size: 40,
-                    //         color: Colors.grey,
-                    //       ),
-                    //     );
-                    //   },
-                    // ),
                   ),
                 ),
                 Obx(() {
@@ -87,12 +67,21 @@ class SavedServiceCard extends StatelessWidget {
 
                   final isFav = service?.savedAsFavourite ?? false;
 
-                  return IconButton(
-                    padding: EdgeInsets.zero,
-                    onPressed: () {
-                      favouriteController.removeSaved(model.id!);
-                    },
-                    icon: Icon(Icons.favorite, color: Colors.red),
+                  return Container(
+                    margin: EdgeInsets.all(5.h),
+                    width: 28,
+                    height: 28,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.4),
+                      shape: BoxShape.circle
+                    ),
+                    child: IconButton(
+                      padding: EdgeInsets.zero,
+                      onPressed: () {
+                        favouriteController.removeSaved(model.id!);
+                      },
+                      icon: Icon(Icons.favorite, color: Colors.red, size: 20.w,),
+                    ),
                   );
                 }),
               ],

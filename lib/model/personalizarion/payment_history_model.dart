@@ -124,8 +124,6 @@ class Seller {
   }
 }
 
-// To parse this JSON data, do
-//
 
 class Additionals {
   final int? id;

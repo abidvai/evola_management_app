@@ -8,7 +8,7 @@ class ProviderOrderController extends GetxController {
   RxList<ProviderOrderList> orderServiceList = <ProviderOrderList>[].obs;
   RxBool isLoading = RxBool(false);
 
-  List<String> options = ['Active', 'Req. Pending', 'Completed', 'Canceled'];
+  List<String> options = ['Active', 'Pending', 'Completed', 'Accepted', 'Cancelled'];
   RxString selectedOption = RxString('Active');
 
   RxList<ProviderOrderList> filteredList = <ProviderOrderList>[].obs;
@@ -21,9 +21,9 @@ class ProviderOrderController extends GetxController {
       if (result.data!.isNotEmpty) {
         orderServiceList.assignAll(result.data!);
       } else {
-        // utils.showCustomToast(
-        //   text: result.error ?? 'error while fetching data!',
-        // );
+        utils.showCustomToast(
+          text: result.error!,
+        );
       }
     } catch (e) {
       print(e);
@@ -45,6 +45,10 @@ class ProviderOrderController extends GetxController {
   void onInit() {
     super.onInit();
     fetchOrderList();
+
+    print('######################  $orderServiceList');
+    print('########################  $filteredList');
+    orderServiceList.forEach((e) => print(e.status));
 
     everAll([selectedOption, orderServiceList], (_) {
       filteredOrder();

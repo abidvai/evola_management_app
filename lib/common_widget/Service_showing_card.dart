@@ -1,6 +1,5 @@
 import 'package:evola/constants/app_colors.dart';
 import 'package:evola/model/home/services_model.dart';
-import 'package:evola/common_widget/service_details_ex.dart';
 import 'package:evola/view/customer/favorite/controller/favourite_controller.dart';
 import 'package:evola/view/customer/home/controller/homeTabController.dart';
 import 'package:evola/widgets/input_field_v_one.dart';
@@ -10,6 +9,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 import '../utils.dart' as utils;
+import '../view/service/service_details_ex.dart';
 
 class ServiceShowingCard extends StatelessWidget {
   final ServicesModel model;
@@ -62,23 +62,32 @@ class ServiceShowingCard extends StatelessWidget {
 
                   final isFav = service?.savedAsFavourite ?? false;
 
-                  return IconButton(
-                    padding: EdgeInsets.zero,
-                    onPressed: () {
-                      if (!isFav) {
-                        showDialog(
-                          context: context,
-                          builder: (context) => _showFavModal(context),
-                        );
-                      }
-                    },
-                    icon: isFav
-                        ? Icon(Icons.favorite, color: Colors.red)
-                        : Icon(
-                            Icons.favorite_border_outlined,
-                            color: Colors.white,
-                            size: 22.h,
-                          ),
+                  return Container(
+                    margin: EdgeInsets.all(8.h),
+                    width: 28,
+                    height: 28,
+                    decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.3),
+                        shape: BoxShape.circle
+                    ),
+                    child: IconButton(
+                      padding: EdgeInsets.zero,
+                      onPressed: () {
+                        if (!isFav) {
+                          showDialog(
+                            context: context,
+                            builder: (context) => showFavModal(context),
+                          );
+                        }
+                      },
+                      icon: isFav
+                          ? Icon(Icons.favorite, color: Colors.red)
+                          : Icon(
+                              Icons.favorite_border_outlined,
+                              color: Colors.white,
+                              size: 22.h,
+                            ),
+                    ),
                   );
                 }),
               ],
@@ -132,7 +141,7 @@ class ServiceShowingCard extends StatelessWidget {
     );
   }
 
-  Widget _showFavModal(BuildContext context) {
+  Widget showFavModal(BuildContext context) {
     return AlertDialog(
       title: Text(
         'Choose a list title',
