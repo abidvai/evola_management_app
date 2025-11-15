@@ -4,6 +4,7 @@ import 'package:evola/constants/app_colors.dart';
 import 'package:evola/model/home/services_model.dart';
 import 'package:evola/routes.dart';
 import 'package:evola/view/customer/home/controller/detail_controller.dart';
+import 'package:evola/view/service/order_preview.dart';
 import 'package:evola/view/service/widgets/description_hide.dart';
 import 'package:evola/view/service/widgets/glass_container.dart';
 import 'package:evola/view/service/widgets/review.dart';
@@ -38,7 +39,8 @@ class _ServiceDetailsState extends State<ServiceDetailsEx> {
   void initState() {
     super.initState();
 
-    serviceDetailsController = Get.put(tag: widget.model.id.toString(),
+    serviceDetailsController = Get.put(
+      tag: widget.model.id.toString(),
       ServiceDetailsController(serviceId: widget.model.id!),
     );
 
@@ -333,7 +335,15 @@ class _ServiceDetailsState extends State<ServiceDetailsEx> {
                 width: 156.w,
                 height: 48.h,
                 onTap: () {
-                  myRoutes.push(CustomRouts.orderPreview);
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => OrderPreviewScreen(
+                        servicesDetailsModel:
+                            serviceDetailsController.serviceDetails.value!,
+                      ),
+                    ),
+                  );
                 },
                 textStyle: TextStyle(
                   color: AppColors.surface,
@@ -421,7 +431,6 @@ class _ServiceDetailsState extends State<ServiceDetailsEx> {
                         SizedBox(height: 24.h),
                         _profileWidget(),
                         SizedBox(height: 24.h),
-                        // TODO: additional have to done radio options
                         Obx(() {
                           final additional =
                               serviceDetailsController

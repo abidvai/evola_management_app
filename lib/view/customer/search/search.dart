@@ -10,7 +10,6 @@ class SearchScreen extends StatelessWidget {
 
   final searchController = Get.put(SearchControllerEx());
 
-
   Widget _searchWidget() {
     return Container(
       width: double.infinity,
@@ -51,9 +50,17 @@ class SearchScreen extends StatelessWidget {
               onChanged: (value) {
                 searchController.searchText.value = value;
                 if (value.isNotEmpty) {
-                  searchController.searchFunc();
+                  searchController.searchFunc(value);
                 } else {
                   searchController.searchServicesList.clear();
+                }
+              },
+              onSubmitted: (value) {
+                if (value.trim().isNotEmpty) {
+                  searchController.recentSearch.add(value);
+                  searchController.saveRecentSearches(
+                    searchController.recentSearch.toList(),
+                  );
                 }
               },
             ),
@@ -128,8 +135,36 @@ class SearchScreen extends StatelessWidget {
                       style: TextStyle(
                         color: AppColors.text,
                         fontSize: 16.sp,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
+                    ...searchController.recentSearch.map((e) {
+                      return GestureDetector(
+                        onTap: () async {
+                          if (e.isNotEmpty) {
+                            searchController.searchController.text = e;
+                            searchController.searchText.value = e;
+                            await searchController.searchFunc(e);
+                          }
+                        },
+                        child: Row(
+                          children: [
+                            Text(e.toString()),
+                            Spacer(),
+                            IconButton(
+                              onPressed: () {
+                                searchController.recentSearch.remove(e);
+                              },
+                              icon: Icon(
+                                Icons.cancel_outlined,
+                                size: 22.w,
+                                color: Colors.red,
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    }).toList(),
                   ],
                 );
               }
@@ -145,12 +180,11 @@ class SearchScreen extends StatelessWidget {
                   padding: EdgeInsets.zero,
                   scrollDirection: Axis.vertical,
                   itemBuilder: (context, index) {
-                    final service =
-                        searchController.searchServicesList[index];
+                    final service = searchController.searchServicesList[index];
                     return ServiceShowingCard(model: service);
                   },
                   separatorBuilder: (context, index) {
-                    return SizedBox(height: 10.h);
+                    return SizedBox(height: 20.h);
                   },
                   itemCount: searchController.searchServicesList.length,
                 ),

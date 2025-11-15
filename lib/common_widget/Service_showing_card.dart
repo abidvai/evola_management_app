@@ -36,6 +36,7 @@ class ServiceShowingCard extends StatelessWidget {
         width: 164.w,
         margin: EdgeInsets.only(right: 10.w),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Stack(
               alignment: Alignment.topRight,
@@ -46,7 +47,8 @@ class ServiceShowingCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(8.r),
                     child: FadeInImage.assetNetwork(
                       width: 164.w,
-                      height: 136.h,
+                      height: 126.h,
+                      fit: BoxFit.cover,
                       placeholder: 'assets/images/logo.png',
                       image:
                           model.coverPhoto!,

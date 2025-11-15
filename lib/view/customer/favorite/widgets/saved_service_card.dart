@@ -52,6 +52,7 @@ class SavedServiceCard extends StatelessWidget {
                     child: FadeInImage.assetNetwork(
                       width: 164.w,
                       height: 136.h,
+                      fit: BoxFit.cover,
                       placeholder: 'assets/images/logo.png',
                       image:
                           model.service?.coverPhoto ??

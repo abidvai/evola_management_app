@@ -172,12 +172,12 @@ final myRoutes = GoRouter(
         return const ProviderHomeNavigator(selectedPage: 0);
       },
     ),
-    GoRoute(
-      path: CustomRouts.orderPreview,
-      builder: (context, state) {
-        return const OrderPreviewScreen();
-      },
-    ),
+    // GoRoute(
+    //   path: CustomRouts.orderPreview,
+    //   builder: (context, state) {
+    //     return const OrderPreviewScreen();
+    //   },
+    // ),
     GoRoute(
       path: CustomRouts.customerProfile,
       builder: (context, state) {

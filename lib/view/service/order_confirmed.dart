@@ -27,7 +27,7 @@ class _OrderConfirmedState extends State<OrderConfirmed> {
             Image.asset('assets/images/spark.png', width: .6.sw),
             SizedBox(height: 24.h),
             Text(
-              'Your payment is successful',
+              'Your Order request has been delivered',
               style: TextStyle(
                 color: AppColors.text,
                 fontSize: 28.sp,
@@ -36,20 +36,20 @@ class _OrderConfirmedState extends State<OrderConfirmed> {
               textAlign: TextAlign.center,
             ),
             Spacer(),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              spacing: 6.w,
-              children: List.generate(3, (index) {
-                return Container(
-                  width: 24.w,
-                  height: 6.w,
-                  decoration: BoxDecoration(
-                    color: index == 2 ? AppColors.primary : AppColors.border,
-                    borderRadius: BorderRadius.circular(4.r),
-                  ),
-                );
-              }),
-            ),
+            // Row(
+            //   mainAxisAlignment: MainAxisAlignment.center,
+            //   spacing: 6.w,
+            //   children: List.generate(3, (index) {
+            //     return Container(
+            //       width: 24.w,
+            //       height: 6.w,
+            //       decoration: BoxDecoration(
+            //         color: index == 2 ? AppColors.primary : AppColors.border,
+            //         borderRadius: BorderRadius.circular(4.r),
+            //       ),
+            //     );
+            //   }),
+            // ),
             SizedBox(height: 12.h),
             PrimaryButton(
               text: 'Order Page',
@@ -60,7 +60,7 @@ class _OrderConfirmedState extends State<OrderConfirmed> {
                 fontWeight: FontWeight.w500,
               ),
               onTap: () {
-                myRoutes.push(CustomRouts.orderDetails);
+                myRoutes.go(CustomRouts.customerHome);
               },
             ),
             SizedBox(height: 56.h),

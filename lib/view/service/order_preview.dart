@@ -1,6 +1,7 @@
 import 'package:evola/constants/app_colors.dart';
 import 'package:evola/env.dart';
 import 'package:evola/routes.dart';
+import 'package:evola/view/service/order_confirmed.dart';
 import 'package:evola/view/service/payment_method.dart';
 import 'package:evola/widgets/google_map.dart';
 import 'package:evola/widgets/primary_button.dart';
@@ -10,8 +11,12 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:evola/utils.dart' as utils;
 
+import '../../model/home/service_deails_model.dart';
+
 class OrderPreviewScreen extends StatefulWidget {
-  const OrderPreviewScreen({super.key});
+  final ServicesDetailsModel servicesDetailsModel;
+
+  const OrderPreviewScreen({super.key, required this.servicesDetailsModel});
 
   @override
   State<OrderPreviewScreen> createState() => _OrderPreviewScreenState();
@@ -75,8 +80,8 @@ class _OrderPreviewScreenState extends State<OrderPreviewScreen> {
         children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(8.r),
-            child: Image.asset(
-              'assets/images/temp/service_3.png',
+            child: Image.network(
+              widget.servicesDetailsModel.coverPhoto ?? '',
               width: 112.w,
               height: 78.w,
               fit: BoxFit.cover,
@@ -88,7 +93,7 @@ class _OrderPreviewScreenState extends State<OrderPreviewScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Wedding Photography api_services',
+                  widget.servicesDetailsModel.title ?? '',
                   style: TextStyle(
                     color: AppColors.hintText,
                     fontSize: 14.sp,
@@ -98,7 +103,7 @@ class _OrderPreviewScreenState extends State<OrderPreviewScreen> {
                 ),
                 SizedBox(height: 8.h),
                 Text(
-                  '\$299',
+                  '\$${widget.servicesDetailsModel.price ?? '0'}',
                   style: TextStyle(
                     color: AppColors.text,
                     fontWeight: FontWeight.w600,
@@ -151,7 +156,7 @@ class _OrderPreviewScreenState extends State<OrderPreviewScreen> {
     );
   }
 
-  Widget _priceOption({required String feature, required int price}) {
+  Widget _priceOption({required String feature, required dynamic price}) {
     return Padding(
       padding: EdgeInsets.only(bottom: 12.h),
       child: Row(
@@ -285,11 +290,8 @@ class _OrderPreviewScreenState extends State<OrderPreviewScreen> {
                 ),
               ),
               SizedBox(height: 18.h),
-              _priceOption(feature: '20+ Videos', price: 80),
-              _priceOption(feature: 'Shorts', price: 20),
-              _priceOption(feature: 'Unlimited Photos', price: 60),
-              _priceOption(feature: 'Editing', price: 40),
-              _priceOption(feature: 'Hourly charge', price: 99),
+              _priceOption(feature: 'Main Service Price', price: widget.servicesDetailsModel.price),
+              _priceOption(feature: 'Additional Price', price: 20),
               Container(
                 width: double.infinity,
                 height: 1,
@@ -298,23 +300,23 @@ class _OrderPreviewScreenState extends State<OrderPreviewScreen> {
               SizedBox(height: 12.h),
               _priceOption(feature: 'Total', price: 200),
               SizedBox(height: 56.h),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                spacing: 6.w,
-                children: List.generate(3, (index) {
-                  return Container(
-                    width: 24.w,
-                    height: 6.w,
-                    decoration: BoxDecoration(
-                      color: index == 0 ? AppColors.primary : AppColors.border,
-                      borderRadius: BorderRadius.circular(4.r),
-                    ),
-                  );
-                }),
-              ),
+              // Row(
+              //   mainAxisAlignment: MainAxisAlignment.center,
+              //   spacing: 6.w,
+              //   children: List.generate(3, (index) {
+              //     return Container(
+              //       width: 24.w,
+              //       height: 6.w,
+              //       decoration: BoxDecoration(
+              //         color: index == 0 ? AppColors.primary : AppColors.border,
+              //         borderRadius: BorderRadius.circular(4.r),
+              //       ),
+              //     );
+              //   }),
+              // ),
               SizedBox(height: 12.h),
               PrimaryButton(
-                text: 'Next',
+                text: 'Confirm',
                 backgroundColor: AppColors.text,
                 textStyle: TextStyle(
                   color: AppColors.surface,
@@ -325,7 +327,7 @@ class _OrderPreviewScreenState extends State<OrderPreviewScreen> {
                   Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (context) {
-                        return SelectPaymentMethod();
+                        return OrderConfirmed();
                       },
                     ),
                   );
