@@ -131,7 +131,7 @@ class Additionals {
   final String? title;
   final String? description;
   final String? image;
-  final dynamic price;
+  final String? price;
 
   Additionals({
     this.id,
@@ -148,7 +148,7 @@ class Additionals {
     String? title,
     String? description,
     String? image,
-    dynamic price,
+    String? price,
   }) =>
       Additionals(
         id: id ?? this.id,

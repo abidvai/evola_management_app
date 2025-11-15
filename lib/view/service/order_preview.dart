@@ -25,7 +25,6 @@ class _OrderPreviewScreenState extends State<OrderPreviewScreen> {
   late BookNowController bookNowController;
   late ServiceDetailsController serviceDetailsController;
 
-
   String? _selectedDate;
   String? _selectedTime;
   GoogleMapLocation? _selectedLocation;
@@ -34,7 +33,9 @@ class _OrderPreviewScreenState extends State<OrderPreviewScreen> {
   void initState() {
     super.initState();
     bookNowController = Get.put(BookNowController());
-    serviceDetailsController = Get.put(ServiceDetailsController(serviceId: widget.servicesDetailsModel.id!));
+    serviceDetailsController = Get.put(
+      ServiceDetailsController(serviceId: widget.servicesDetailsModel.id!),
+    );
   }
 
   final _header = SafeArea(
@@ -198,8 +199,6 @@ class _OrderPreviewScreenState extends State<OrderPreviewScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // final selectedService = serviceDetailsController.selectedAdditionalIds.indexWhere((e) => e == serviceDetailsController.serviceDetails.value.additionals.)
-
     return Scaffold(
       body: Container(
         width: double.infinity,
@@ -241,9 +240,9 @@ class _OrderPreviewScreenState extends State<OrderPreviewScreen> {
                         if (pickedDate != null) {
                           setState(() {
                             _selectedDate =
-                            "${pickedDate.year.toString().padLeft(4,'0')}-"
-                                "${pickedDate.month.toString().padLeft(2,'0')}-"
-                                "${pickedDate.day.toString().padLeft(2,'0')}";
+                                "${pickedDate.year.toString().padLeft(4, '0')}-"
+                                "${pickedDate.month.toString().padLeft(2, '0')}-"
+                                "${pickedDate.day.toString().padLeft(2, '0')}";
                           });
                         }
                       },
@@ -260,8 +259,14 @@ class _OrderPreviewScreenState extends State<OrderPreviewScreen> {
                         );
 
                         if (pickedTime != null) {
-                          final hour = pickedTime.hour.toString().padLeft(2, '0');
-                          final minute = pickedTime.minute.toString().padLeft(2, '0');
+                          final hour = pickedTime.hour.toString().padLeft(
+                            2,
+                            '0',
+                          );
+                          final minute = pickedTime.minute.toString().padLeft(
+                            2,
+                            '0',
+                          );
                           setState(() {
                             _selectedTime = "$hour:$minute"; // HH:mm
                           });
@@ -279,8 +284,7 @@ class _OrderPreviewScreenState extends State<OrderPreviewScreen> {
                             builder: (context) {
                               return GoogleMapScreen(
                                 apiKey: EnvHandler.load().googleMapApiKey,
-                                initialPosition:
-                                _selectedLocation?.position,
+                                initialPosition: _selectedLocation?.position,
                                 onLocationSelect: (location) {
                                   setState(() {
                                     _selectedLocation = location;
@@ -335,7 +339,9 @@ class _OrderPreviewScreenState extends State<OrderPreviewScreen> {
                     if (_selectedDate == null ||
                         _selectedTime == null ||
                         _selectedLocation == null) {
-                      utils.showCustomToast(text: 'Date, Time and Location can\'t be null');
+                      utils.showCustomToast(
+                        text: 'Date, Time and Location can\'t be null',
+                      );
                       return;
                     }
                     await bookNowController.serviceBooking(

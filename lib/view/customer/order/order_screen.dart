@@ -160,46 +160,50 @@ class OrderScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      height: double.infinity,
-      color: AppColors.surface,
-      child: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SafeArea(
-              bottom: false,
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16.w),
-                child: Text(
-                  'Order',
-                  style: TextStyle(
-                    color: AppColors.text,
-                    fontSize: 28.sp,
-                    fontWeight: FontWeight.w600,
+    return SafeArea(
+      child: Container(
+        width: double.infinity,
+        height: double.infinity,
+        color: AppColors.surface,
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SafeArea(
+                bottom: false,
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16.w),
+                  child: Text(
+                    'Order',
+                    style: TextStyle(
+                      color: AppColors.text,
+                      fontSize: 28.sp,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ),
-            ),
-            SizedBox(height: 18.h),
-            _optionSelectorWidget(),
-            SizedBox(height: 24.h),
-            Obx(() {
-              switch (orderController.selectedOption.value) {
-                case 'Pending':
-                  return _activeOrder();
-                case 'Approved':
-                  return _pendingOrder();
-                case 'Suspended':
-                  return _CompletedOrder();
-                case 'Declined':
-                  return _CanceledOrder();
-                default:
-                  return Text('None bro default');
-              }
-            }),
-          ],
+              SizedBox(height: 18.h),
+              _optionSelectorWidget(),
+              SizedBox(height: 24.h),
+              Obx(() {
+                switch (orderController.selectedOption.value) {
+                  case 'Active':
+                    return _activeOrder();
+                  case 'Pending':
+                    return _pendingOrder();
+                  case 'Accepted':
+                    return _CompletedOrder();
+                  case 'Completed':
+                    return _completeOrder();
+                  case 'Cancelled':
+                    return _CanceledOrder();
+                  default:
+                    return Text('None bro default');
+                }
+              }),
+            ],
+          ),
         ),
       ),
     );
@@ -368,6 +372,51 @@ class OrderScreen extends StatelessWidget {
         separatorBuilder: (_, __) => SizedBox(height: 10.h),
         itemBuilder: (context, index) {
           final canceled = canceledOrderList[index];
+          return Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16.w),
+            child: _orderItem(
+              context: context,
+              orderHistoryModel: canceled,
+              time: canceled.eventTime ?? '',
+              date: canceled.eventDate ?? DateTime.now(),
+              image:
+                  canceled.service?.coverPhoto ??
+                  'assets/images/temp/service_6.png',
+              name: canceled.service?.title ?? 'Unknown order',
+            ),
+          );
+        },
+      );
+    });
+  }
+
+  Widget _completeOrder() {
+    return Obx(() {
+      if (orderController.isLoading.value) {
+        return Center(child: CircularProgressIndicator());
+      }
+      final completeList = orderController.filteredOrderList;
+
+      if (completeList.isEmpty) {
+        return SizedBox(
+          height: 1.sh - 300.h,
+          child: Center(
+            child: Text(
+              'No ${orderController.selectedOption.value} orders found',
+              style: TextStyle(color: Colors.grey, fontSize: 16.sp),
+            ),
+          ),
+        );
+      }
+
+      return ListView.separated(
+        padding: EdgeInsets.zero,
+        physics: NeverScrollableScrollPhysics(),
+        shrinkWrap: true,
+        itemCount: completeList.length,
+        separatorBuilder: (_, __) => SizedBox(height: 10.h),
+        itemBuilder: (context, index) {
+          final canceled = completeList[index];
           return Padding(
             padding: EdgeInsets.symmetric(horizontal: 16.w),
             child: _orderItem(

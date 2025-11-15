@@ -1,5 +1,6 @@
 import 'package:evola/routes.dart';
 import 'package:evola/services/order_service/book_now_service.dart';
+import 'package:evola/view/service/controller/service_detail_controller.dart';
 import 'package:evola/view/service/model/book_now_model.dart';
 import 'package:get/get.dart';
 
@@ -9,6 +10,9 @@ class BookNowController extends GetxController {
   final BookNowService bookNowService = BookNowService();
   final RxBool isLoading = RxBool(false);
   final Rxn<BookNowModel> bookNow = Rxn(null);
+
+  final ServiceDetailsController serviceDetailsController = Get.find<ServiceDetailsController>();
+
 
   Future<void> serviceBooking(
     int serviceId,
