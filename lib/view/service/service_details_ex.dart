@@ -361,6 +361,7 @@ class _ServiceDetailsState extends State<ServiceDetailsEx> {
                       builder: (_) => OrderPreviewScreen(
                         servicesDetailsModel:
                             serviceDetailsController.serviceDetails.value!,
+                        serviceDetailsController: serviceDetailsController
                       ),
                     ),
                   );

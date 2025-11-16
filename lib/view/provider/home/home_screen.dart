@@ -142,7 +142,7 @@ class ProviderHomeScreen extends StatelessWidget {
                 ),
                 SizedBox(height: 10.h),
                 Text(
-                  '\$2,788 USD',
+                  homeController.analytics.value?.totalIncome.toString() ?? '0.0',
                   style: TextStyle(
                     color: AppColors.text,
                     fontWeight: FontWeight.bold,

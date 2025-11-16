@@ -1,6 +1,6 @@
 import 'package:evola/constants/app_colors.dart';
 import 'package:evola/view/customer/favorite/favorite.dart';
-import 'package:evola/view/customer/home/home_screen.dart';
+import 'package:evola/view/customer/home/customer_home_screen.dart';
 import 'package:evola/view/customer/notification/notification_screen.dart';
 import 'package:evola/view/customer/order/order_screen.dart';
 import 'package:evola/view/customer/profile/customer_profile_setting.dart';

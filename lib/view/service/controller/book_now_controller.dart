@@ -11,8 +11,6 @@ class BookNowController extends GetxController {
   final RxBool isLoading = RxBool(false);
   final Rxn<BookNowModel> bookNow = Rxn(null);
 
-  final ServiceDetailsController serviceDetailsController = Get.find<ServiceDetailsController>();
-
 
   Future<void> serviceBooking(
     int serviceId,

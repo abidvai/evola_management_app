@@ -174,7 +174,7 @@ class ProviderProfileSetting extends StatelessWidget {
               ),
               GestureDetector(
                 onTap: () {
-                  myRoutes.push(CustomRouts.providerProfile);
+                  // myRoutes.push(CustomRouts.providerProfile);
                 },
                 child: Container(
                   width: double.infinity,

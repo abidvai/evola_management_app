@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:evola/constants/app_colors.dart';
 import 'package:evola/env.dart';
 import 'package:evola/routes.dart';
@@ -14,8 +16,9 @@ import '../../utils.dart' as utils;
 
 class OrderPreviewScreen extends StatefulWidget {
   final ServicesDetailsModel servicesDetailsModel;
+  final ServiceDetailsController serviceDetailsController;
 
-  const OrderPreviewScreen({super.key, required this.servicesDetailsModel});
+  const OrderPreviewScreen({super.key, required this.servicesDetailsModel, required this.serviceDetailsController});
 
   @override
   State<OrderPreviewScreen> createState() => _OrderPreviewScreenState();
@@ -23,7 +26,6 @@ class OrderPreviewScreen extends StatefulWidget {
 
 class _OrderPreviewScreenState extends State<OrderPreviewScreen> {
   late BookNowController bookNowController;
-  late ServiceDetailsController serviceDetailsController;
 
   String? _selectedDate;
   String? _selectedTime;
@@ -33,9 +35,6 @@ class _OrderPreviewScreenState extends State<OrderPreviewScreen> {
   void initState() {
     super.initState();
     bookNowController = Get.put(BookNowController());
-    serviceDetailsController = Get.put(
-      ServiceDetailsController(serviceId: widget.servicesDetailsModel.id!),
-    );
   }
 
   final _header = SafeArea(
@@ -199,6 +198,37 @@ class _OrderPreviewScreenState extends State<OrderPreviewScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final additional = widget.servicesDetailsModel.additionals ?? [];
+
+    final selectedAdditional = additional
+        .where(
+          (item) =>
+              widget.serviceDetailsController.selectedAdditionalIds.contains(item.id),
+        )
+        .toList();
+
+    print('selected from detailed screen ${widget.serviceDetailsController.selectedAdditionalIds.length}');
+    print('###################  ${selectedAdditional.length}');
+
+    final additionalPrice = selectedAdditional.fold<double>(0.0, (sum, item) {
+      final p = double.tryParse(item.price!);
+      return sum + p!;
+    });
+
+    final num = '50.99';
+    final num1 = double.tryParse(num);
+    print(num1.runtimeType);
+
+    print('%%%%%%%%%%%%%%%%%%%%%%% ->>>>> $additionalPrice');
+
+
+    final mainPrice =
+        double.tryParse(widget.servicesDetailsModel.price.toString()) ?? 0.0;
+    final totalPrice = mainPrice + additionalPrice;
+
+    print('######################### -- >>>> $mainPrice');
+    print(totalPrice);
+
     return Scaffold(
       body: Container(
         width: double.infinity,
@@ -314,14 +344,14 @@ class _OrderPreviewScreenState extends State<OrderPreviewScreen> {
                 feature: 'Main Service Price',
                 price: widget.servicesDetailsModel.price,
               ),
-              _priceOption(feature: 'Additional Price', price: 20),
+              _priceOption(feature: 'Additional Price', price: additionalPrice),
               Container(
                 width: double.infinity,
                 height: 1,
                 color: AppColors.border,
               ),
               SizedBox(height: 12.h),
-              _priceOption(feature: 'Total', price: 200),
+              _priceOption(feature: 'Total', price: totalPrice),
               SizedBox(height: 56.h),
 
               // Confirm Button
@@ -346,7 +376,7 @@ class _OrderPreviewScreenState extends State<OrderPreviewScreen> {
                     }
                     await bookNowController.serviceBooking(
                       widget.servicesDetailsModel.id ?? 0,
-                      serviceDetailsController.selectedAdditionalIds,
+                      widget.serviceDetailsController.selectedAdditionalIds,
                       _selectedTime!,
                       _selectedDate!,
                       _selectedLocation!.name,

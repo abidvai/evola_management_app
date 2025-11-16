@@ -189,6 +189,7 @@ class _CustomerProfileSettingState extends State<CustomerProfileSetting> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColors.surface,
       body: Container(
         width: double.infinity,
         height: double.infinity,
@@ -213,7 +214,7 @@ class _CustomerProfileSettingState extends State<CustomerProfileSetting> {
               ),
               GestureDetector(
                 onTap: () {
-                  myRoutes.push(CustomRouts.customerProfile);
+                  // myRoutes.push(CustomRouts.customerProfile);
                 },
                 child: Container(
                   width: double.infinity,
