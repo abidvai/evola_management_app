@@ -40,9 +40,13 @@ class SavedAdmin(admin.ModelAdmin):
     list_display = ["__str__", "listing__user"]
 
 
+class AdditionalAdmin(admin.ModelAdmin):
+    list_display = ["__str__", "service", ]
+
+
 admin.site.register(Service, ServiceAdmin)
 admin.site.register(Gallery, GalleryAdmin)
-admin.site.register(Additional)
+admin.site.register(Additional, AdditionalAdmin)
 admin.site.register(Benefit)
 admin.site.register(Review)
 admin.site.register(SaveList)
