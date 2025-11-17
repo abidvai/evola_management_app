@@ -3,17 +3,19 @@ import stripe
 from django.db.models import F
 from django.views import generic
 from django.conf import settings
+from django.utils import timezone
 from django.http import JsonResponse
 from rest_framework import status
 from rest_framework import permissions
 from rest_framework.views import APIView
 from rest_framework.response import Response
 
+from authentication.serializers import BaseOtpSerializer
 from core.paypal import PaypalClient
 
 from seller.models import Ledger
 from order.models import Order, Payment
-
+from boosting.models import BoostedService, OrderedPlan, Payment as BoostingPayment
 
 stripe.api_key = settings.STRIPE_SECRET_KEY
 
@@ -219,3 +221,39 @@ class ConfirmStripeOrder(APIView):
             return Response({"success": checkout_session.payment_status == "paid", "payment_status": checkout_session.payment_status})
         except Exception as e:
             return Response({"message": str(e), "success": False}, status=status.HTTP_400_BAD_REQUEST)
+
+
+class ConfirmBoostingPaypalOrder(APIView):
+    permission_classes = [permissions.IsAuthenticated, ]
+
+    def post(self, *args, **kwargs):
+        order_id = self.request.data.get("order_id")
+
+        if not order_id:
+            return Response({"message": "Order id is required", "success": False}, status=status.HTTP_400_BAD_REQUEST)
+
+        try:
+            order = OrderedPlan.objects.get(order_id=order_id)
+            paypal = PaypalClient(client_id=settings.PAYPAL_CLIENT_ID, client_secret=settings.PAYPAL_CLIENT_SECRET)
+            response = paypal.capture_order(order_id)
+            capture_id = response["purchase_units"][0]["payments"]["captures"][0]["id"]
+
+            order.status = "Active"
+            order.save()
+
+            boosted_service = BoostedService.objects.create(
+                plan=order.plan,
+                service=order.service,
+                is_active=True
+            )
+
+            BoostingPayment.objects.create(
+                user=order.user,
+                boosted_service=boosted_service
+            )
+
+            return Response({"message": "Payment is successful", "success": True}, status=status.HTTP_201_CREATED)
+
+        except Order.DoesNotExist:
+            return Response({"message": "No such order with the provided order id", "success": False},
+                            status=status.HTTP_400_BAD_REQUEST)

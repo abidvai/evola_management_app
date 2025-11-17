@@ -1,4 +1,6 @@
 from datetime import timedelta
+
+from django.conf import settings
 from django.utils import timezone
 
 from django.db import models
@@ -41,5 +43,27 @@ class BoostedService(Timestamp):
         return "%s - %s" % (self.service.title, self.plan.title)
 
 
+class OrderedPlan(Timestamp):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, related_name='ordered_plans', on_delete=models.CASCADE)
+    plan = models.ForeignKey(Plan, related_name='ordered', on_delete=models.CASCADE)
+    service = models.ForeignKey(Service, on_delete=models.CASCADE)
+    order_id = models.CharField(max_length=150, db_index=True)
+    status = models.CharField(default="Created")
+
+    class Meta:
+        unique_together = (
+            ("user", "plan", "service", )
+        )
+
+    def __str__(self):
+        return "%s - %s" % (self.service.title, self.plan.title)
+
+
 class Payment(Timestamp):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, related_name='boosting_payments', on_delete=models.CASCADE)
     boosted_service = models.OneToOneField(BoostedService, related_name='payment', on_delete=models.CASCADE)
+    payment_data = models.JSONField(default=dict)
+
+    def __str__(self):
+        return self.user.full_name
+

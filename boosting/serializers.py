@@ -3,7 +3,7 @@ from django.conf import settings
 from rest_framework import serializers
 from rest_framework.exceptions import PermissionDenied
 
-from .models import Plan, BoostedService
+from .models import Plan, BoostedService, OrderedPlan
 
 from core.paypal import PaypalClient
 
@@ -30,6 +30,7 @@ class BoostedServiceSerializer(serializers.ModelSerializer):
 
 class BoostingCheckoutSerializer(BoostedServiceSerializer):
     def create(self, validated_data):
+        user = self.context.get("request").user
         paypal = PaypalClient(
             settings.PAYPAL_CLIENT_ID,
             settings.PAYPAL_CLIENT_SECRET
@@ -38,6 +39,15 @@ class BoostingCheckoutSerializer(BoostedServiceSerializer):
 
         if not checkout_url or not order_id:
             return serializers.ValidationError({"message": "Can't process payment. Something went wrong"})
+
+        order, _ = OrderedPlan.objects.update_or_create(
+            user=user,
+            plan=validated_data['plan'],
+            service=validated_data['service'],
+            defaults={
+                "order_id": order_id
+            }
+        )
 
         return checkout_url
 

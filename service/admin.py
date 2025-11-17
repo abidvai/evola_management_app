@@ -32,7 +32,7 @@ class BenefitTabular(admin.StackedInline):
 
 
 class ServiceAdmin(admin.ModelAdmin):
-    list_display = ["__str__", "seller", ]
+    list_display = ["__str__", "seller", "status", ]
     inlines = [GalleryTabular, AdditionalTabular, BenefitTabular, ]
 
 
