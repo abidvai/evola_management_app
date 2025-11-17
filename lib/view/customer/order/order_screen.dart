@@ -69,6 +69,7 @@ class OrderScreen extends StatelessWidget {
     required String time,
     required BuildContext context,
     required OrderHistoryModel orderHistoryModel,
+    bool? accepted,
   }) {
     return GestureDetector(
       onTap: () {
@@ -146,6 +147,25 @@ class OrderScreen extends StatelessWidget {
                           fontSize: 14.sp,
                         ),
                       ),
+                      Spacer(),
+
+                      //TODO: payment functionality
+                      ?accepted == true
+                          ? ElevatedButton(
+                              onPressed: () {},
+                              child: Text(
+                                'Pay',
+                                style: TextStyle(
+                                  fontSize: 12.sp,
+                                  color: Colors.black.withValues(alpha: 0.7),
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.primary,
+                              ),
+                            )
+                          : null,
                     ],
                   ),
                 ],
@@ -193,7 +213,7 @@ class OrderScreen extends StatelessWidget {
                   case 'Pending':
                     return _pendingOrder();
                   case 'Accepted':
-                    return _CompletedOrder();
+                    return _acceptedOrder();
                   case 'Completed':
                     return _completeOrder();
                   case 'Cancelled':
@@ -300,7 +320,7 @@ class OrderScreen extends StatelessWidget {
     });
   }
 
-  Widget _CompletedOrder() {
+  Widget _acceptedOrder() {
     return Obx(() {
       if (orderController.isLoading.value) {
         return Center(child: CircularProgressIndicator());
@@ -338,6 +358,7 @@ class OrderScreen extends StatelessWidget {
                   completed.service?.coverPhoto ??
                   'assets/images/temp/service_6.png',
               name: completed.service?.title ?? 'Unknown order',
+              accepted: true,
             ),
           );
         },

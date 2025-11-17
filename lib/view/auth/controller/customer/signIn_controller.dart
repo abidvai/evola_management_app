@@ -1,3 +1,5 @@
+import 'package:evola/constants/helper/App_helper.dart';
+import 'package:evola/routes.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
@@ -5,8 +7,12 @@ import '../../../../services/auth_service/auth_api.dart';
 import '../../../../utils.dart' as utils;
 
 class SignInController extends GetxController {
-  final TextEditingController emailController = TextEditingController(text: 'abid1660@gmail.com');
-  final TextEditingController passwordController = TextEditingController(text: 'abid1660');
+  final TextEditingController emailController = TextEditingController(
+    text: 'seller@example.com',
+  );
+  final TextEditingController passwordController = TextEditingController(
+    text: '012012012',
+  );
 
   AuthService authService = AuthService();
 
@@ -14,7 +20,7 @@ class SignInController extends GetxController {
   RxnString passwordError = RxnString();
   RxBool isLoading = RxBool(false);
 
-  Future<bool?> signIn(String email, String password) async {
+  Future<void> signIn(String email, String password) async {
     try {
       isLoading.value = true;
 
@@ -30,16 +36,19 @@ class SignInController extends GetxController {
 
       final result = await authService.signIn(email, password);
 
-      if(result.data != null) {
-        return true;
-      }else {
-        utils.showCustomToast(text: 'Email and Password are Incorrect');
-        return false;
-      }
+      if (result.data != null) {
+        final authRole = await AppHelper.instance.getAuthRole();
 
+        if (authRole == 'Buyer') {
+          myRoutes.go(CustomRouts.customerHome);
+        } else if (authRole == 'Seller') {
+          myRoutes.go(CustomRouts.providerHome);
+        }
+      } else {
+        utils.showCustomToast(text: result.error!);
+      }
     } catch (e) {
       print(e.toString());
-      return false;
     } finally {
       isLoading.value = false;
     }

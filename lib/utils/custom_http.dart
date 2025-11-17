@@ -376,13 +376,15 @@ class CustomHttp {
         final body = jsonDecode(response.body);
         message = body['errors'][0];
       } catch (e) {
-        if (response.statusCode == 404) {
-          message = 'End point not found!';
-        } else if (response.statusCode == 400) {
-          message = response.body.toString();
-        } else {
-          message = "Something went wrong ...";
-        }
+        message = response.body.toString();
+
+        // if (response.statusCode == 404) {
+        //   message = 'End point not found!';
+        // } else if (response.statusCode == 400) {
+        //   message = response.body.toString();
+        // } else {
+        //   message = "Something went wrong ...";
+        // }
       }
 
       if (showFloatingError) {

@@ -85,21 +85,9 @@ class SignInScreen extends StatelessWidget {
                 return PrimaryButton(
                   text: 'Sign In',
                   onTap: () async {
-                    final localStorage = await SharedPreferences.getInstance();
-                    final selectedRole = localStorage.getString(
-                      'selected_role',
-                    );
-                    final result = await signInController.signIn(
-                      signInController.emailController.text.toString(),
-                      signInController.passwordController.text.toString(),
-                    );
-                    if (result == true) {
-                      if (selectedRole == 'Buyer') {
-                        myRoutes.go(CustomRouts.customerHome);
-                      } else if (selectedRole == 'Seller') {
-                        myRoutes.go(CustomRouts.providerHome);
-                      }
-                    }
+                    signInController.signIn(
+                        signInController.emailController.text,
+                        signInController.passwordController.text);
                   },
                   loading: signInController.isLoading.value,
                 );

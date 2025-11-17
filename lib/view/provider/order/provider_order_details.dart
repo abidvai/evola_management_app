@@ -7,11 +7,17 @@ import 'package:evola/widgets/primary_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:get/get.dart';
+import 'package:get/get_core/src/get_main.dart';
+
+import 'controller/order_controller.dart';
 
 class ProviderOrderDetails extends StatelessWidget {
   final ProviderOrderList orderList;
 
   ProviderOrderDetails({super.key, required this.orderList});
+
+  final ProviderOrderController providerOrderController = Get.find<ProviderOrderController>();
 
   final _header = SafeArea(
     bottom: false,
@@ -191,7 +197,7 @@ class ProviderOrderDetails extends StatelessWidget {
         orderList.additionals
             ?.fold<double>(0, (sum, item) => sum + (item.price ?? 0))
             .toInt() ??
-            0;
+        0;
 
     final totalPrice = mainServicePrice + additionalsTotal;
     final timeLeft = orderList.eventDate?.difference(DateTime.now());
@@ -247,7 +253,7 @@ class ProviderOrderDetails extends StatelessWidget {
                       children: [
                         ...?orderList.additionals?.map((additional) {
                           return _serviceSubOption(additional);
-                        })
+                        }),
                       ],
                     ),
 
@@ -354,29 +360,43 @@ class ProviderOrderDetails extends StatelessWidget {
                       ),
                     ),
                     SizedBox(height: 12.h),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: PrimaryButton(
-                            backgroundColor: Color(0xFFFFE5E6),
-                            textStyle: TextStyle(color: Colors.red, fontSize: 16, fontWeight: FontWeight.w500),
-                            text: 'Decline',
-                            onTap: () {
-                              myRoutes.push(CustomRouts.chatDetails);
-                            },
-                          ),
-                        ),
-                        SizedBox(width: 14.w,),
-                        Expanded(
-                          child: PrimaryButton(
-                            text: 'Accept offer',
-                            onTap: () {
-                              myRoutes.push(CustomRouts.chatDetails);
-                            },
-                          ),
-                        ),
-                      ],
-                    ),
+                    ?orderList.status == 'Pending'
+                        ? Row(
+                            children: [
+                              Expanded(
+                                child: Obx(() {
+                                  return PrimaryButton(
+                                    loading: providerOrderController.isLoading.value,
+                                    backgroundColor: Color(0xFFFFE5E6),
+                                    textStyle: TextStyle(
+                                      color: Colors.red,
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                    text: 'Decline',
+                                    onTap: () async {
+                                      await providerOrderController.orderAcceptReject(orderList.id!, 'Cancelled');
+                                      Navigator.pop(context);
+                                    },
+                                  );
+                                }),
+                              ),
+                              SizedBox(width: 14.w),
+                              Expanded(
+                                child: Obx(() {
+                                  return PrimaryButton(
+                                    loading: providerOrderController.isLoading.value,
+                                    text: 'Accept offer',
+                                    onTap: () async {
+                                      await providerOrderController.orderAcceptReject(orderList.id!, 'Accepted');
+                                      Navigator.pop(context);
+                                    },
+                                  );
+                                })
+                              ),
+                            ],
+                          )
+                        : null,
                   ],
                 ),
               ),

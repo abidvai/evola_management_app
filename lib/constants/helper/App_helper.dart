@@ -82,6 +82,17 @@ class AppHelper {
     return pref.getInt('access_token_valid_till');
   }
 
+  Future<String?> getAuthRole() async {
+    final pref = await SharedPreferences.getInstance();
+    return pref.getString('role');
+  }
+
+  Future<bool> setAuthRole(String role) async {
+    final pref = await SharedPreferences.getInstance();
+    return pref.setString('role', role);
+  }
+
+
   Future<bool> clearAllPrefValue() async {
     final pref = await SharedPreferences.getInstance();
     try {

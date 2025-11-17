@@ -105,6 +105,7 @@ class AuthService {
       AppHelper.instance.setRefToken(response.data['refresh_token']);
       AppHelper.instance.setTokenValidity(response.data['access_token_valid_till']);
       AppHelper.instance.setUserId(response.data['user_id']);
+      AppHelper.instance.setAuthRole(response.data['role']);
 
 
       final loginModel = LoginModel.fromJson(response.data);
