@@ -15,7 +15,10 @@ from .views import (
     SubscriberList,
     SendMarketingEmails,
     CreateCategory,
-    ListCategory
+    ListCategory,
+    ListPlan,
+    CreatePlan,
+    UpdatePlan
 )
 
 urlpatterns = [
@@ -34,4 +37,7 @@ urlpatterns = [
     path("marketing/send-emails", SendMarketingEmails.as_view(), name='admin-send-marketing-emails'),
     path("category/create", CreateCategory.as_view(), name='create-category'),
     path("category/list", ListCategory.as_view(), name='list-category'),
+    path("boosting/plan/create", CreatePlan.as_view(), name='create-plan'),
+    path("boosting/plan/list", ListPlan.as_view(), name='list-plan'),
+    path("boosting/plan/update/<int:pk>", UpdatePlan.as_view(), name='update-plan'),
 ]

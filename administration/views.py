@@ -15,18 +15,18 @@ from rest_framework_simplejwt.views import (
 
 from core.paginations import LargeResultsSetPagination
 
+from order.models import Order
+from boosting.models import Plan
 from service.models import Service
 from core.models import PrivacyPolicy, Content, Subscriber, Category
 
+from boosting.serializers import PlanSerializer
 from core.serializers import (
     PrivacyPolicySerializer,
     ContentSerializer,
     SubscriberSerializer,
     CategorySerializer
 )
-
-from order.models import Order
-
 from .serailzers import (
     AuthTokenSerializer,
     AdminUserSerializer,
@@ -123,10 +123,6 @@ class OrderDetails(generics.RetrieveAPIView):
     queryset = Order.objects.all()
 
 
-class ServiceList:
-    ...
-
-
 class ServiceRequest(generics.ListAPIView):
     permission_classes = [permissions.IsAdminUser, ]
     serializer_class = ServiceRequestSerializer
@@ -192,3 +188,21 @@ class ListCategory(generics.ListAPIView):
     permission_classes = [permissions.IsAdminUser, ]
     serializer_class = CategorySerializer
     queryset = Category.objects.order_by("title")
+
+
+class CreatePlan(generics.CreateAPIView):
+    permission_classes = [permissions.IsAdminUser, ]
+    serializer_class = PlanSerializer
+    queryset = Plan.objects.all()
+
+
+class ListPlan(generics.ListAPIView):
+    permission_classes = [permissions.IsAdminUser, ]
+    serializer_class = PlanSerializer
+    queryset = Plan.objects.all()
+
+
+class UpdatePlan(generics.UpdateAPIView):
+    permission_classes = [permissions.IsAdminUser, ]
+    serializer_class = PlanSerializer
+    queryset = Plan.objects.all()

@@ -37,6 +37,7 @@ INSTALLED_APPS = [
     'order',
     'payment',
     'webhook',
+    'boosting',
     'django_cleanup.apps.CleanupConfig',
 ]
 
