@@ -79,7 +79,6 @@ class PaypalClient:
 
         url = f"{settings.PAYPAL_BASE_URL}/v2/checkout/orders"
         response = requests.post(url, json=payload, headers=headers)
-        print("paypal response", response.json())
         response.raise_for_status()
         data = response.json()
 

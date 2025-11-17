@@ -1,4 +1,5 @@
 from datetime import timedelta
+from django.utils import timezone
 
 from django.db import models
 
@@ -27,7 +28,7 @@ class Plan(Timestamp):
 class BoostedService(Timestamp):
     plan = models.ForeignKey(Plan, related_name='active_boosts', on_delete=models.CASCADE)
     service = models.ForeignKey(Service, on_delete=models.CASCADE)
-    start_date = models.DateTimeField(auto_now_add=True)
+    start_date = models.DateTimeField(default=timezone.now)
     end_date = models.DateTimeField(null=True, blank=True)
     is_active = models.BooleanField(default=True)
 
@@ -38,3 +39,7 @@ class BoostedService(Timestamp):
 
     def __str__(self):
         return "%s - %s" % (self.service.title, self.plan.title)
+
+
+class Payment(Timestamp):
+    boosted_service = models.OneToOneField(BoostedService, related_name='payment', on_delete=models.CASCADE)

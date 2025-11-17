@@ -7,7 +7,8 @@ from .views import (
     ListOrder,
     UpdateOrderStatus,
     Dashboard,
-    ListService
+    ListService,
+    BoostService
 )
 
 
@@ -19,4 +20,5 @@ urlpatterns = [
     path("order/update-status/<int:pk>", UpdateOrderStatus.as_view(), name='update-order-status'),
     path("dashboard/analytics", Dashboard.as_view(), name='dashboard'),
     path("service/list", ListService.as_view(), name='list-service'),
+    path("service/boost", BoostService.as_view(), name='boost-service'),
 ]

@@ -1,7 +1,7 @@
 from django.db.models import Sum, Avg
 from rest_framework import serializers
 
-from service.models import Review
+from service.models import Review, Service
 
 from user.serializers import UserSerializer
 from service.serializers import (
@@ -112,3 +112,48 @@ class SellerDetailsSerializer(UserSerializer):
             ...
 
         return response
+
+
+class BoostedServiceSerializer(serializers.ModelSerializer):
+    portfolio_photos = serializers.ListField(
+        child=serializers.ImageField(),
+        allow_null=False,
+        write_only=True
+    )
+
+    is_boosted = serializers.SerializerMethodField()
+    boost_priority = serializers.IntegerField(read_only=True)
+    boost_expires = serializers.DateTimeField(read_only=True)
+
+    class Meta:
+        model = Service
+        fields = (
+            "id",
+            "seller",
+            "category",
+            "title",
+            "description",
+            "location",
+            "place_id",
+            "latitude",
+            "longitude",
+            "time_from",
+            "time_to",
+            "cover_photo",
+            "overview_video",
+            "price",
+            "status",
+            "service_type",
+            "portfolio_photos",
+            "created_at",
+            "updated_at",
+
+            # BOOST FIELDS
+            "is_boosted",
+            "boost_priority",
+            "boost_expires",
+        )
+        read_only_fields = ("id", "seller")
+
+    def get_is_boosted(self, obj):
+        return obj.boost_priority is not None

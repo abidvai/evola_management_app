@@ -13,11 +13,12 @@ from rest_framework.response import Response
 from core.utils import pop_fields
 
 from user.serializers import UserSerializer
-from user.permissions import IsSeller, IsOrderReceiver
+from boosting.serializers import BoostedServiceSerializer, BoostingCheckoutSerializer
 
 from order.models import Order
-
 from service.models import Service
+
+from user.permissions import IsSeller, IsOrderReceiver
 
 from .models import (
     Occupation,
@@ -176,3 +177,14 @@ class ListService(generics.ListAPIView):
 
     def get_queryset(self):
         return Service.objects.filter(seller=self.request.user)
+
+
+class BoostService(generics.CreateAPIView):
+    permission_classes = [IsSeller, ]
+    serializer_class = BoostingCheckoutSerializer
+
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        checkout_url = serializer.save()
+        return Response({"checkout_url": checkout_url}, status=status.HTTP_201_CREATED)

@@ -1,4 +1,5 @@
-from django.db.models import Prefetch, Q
+from django.utils import timezone
+from django.db.models import Prefetch, Q, OuterRef, Subquery
 
 from rest_framework import generics
 from rest_framework import status
@@ -10,7 +11,10 @@ from django_filters.rest_framework import DjangoFilterBackend
 from service.filters import ServiceFilter
 
 from service.models import Service
+from boosting.models import Plan, BoostedService
+
 from service.serializers import ServiceSerializer
+from boosting.serializers import PlanSerializer, BoostedServiceSerializer
 
 from .paginations import LargeResultsSetPagination
 
@@ -39,6 +43,36 @@ class ListService(generics.ListAPIView):
 
     def get_queryset(self):
         return Service.objects.filter(status="Approved").order_by("-id")
+
+
+class ListBoostedService(generics.ListAPIView):
+    permission_classes = [permissions.AllowAny]
+    serializer_class = ServiceSerializer
+    filter_backends = [DjangoFilterBackend]
+    filterset_class = ServiceFilter
+
+    def get_queryset(self):
+        now = timezone.now()
+
+        # Subquery: Find active boost for each service
+        active_boost = BoostedService.objects.filter(
+            service=OuterRef('pk'),
+            start_date__lte=now,
+            end_date__gte=now,
+            is_active=True
+        ).order_by('-plan__priority_score')
+
+        queryset = (
+            Service.objects.filter(status="Approved")
+            .annotate(
+                boost_priority=Subquery(active_boost.values('plan__priority_score')[:1]),
+                boost_expires=Subquery(active_boost.values('end_date')[:1]),
+            )
+            .order_by('-boost_priority', '-created_at')
+        )
+
+        return queryset
+
 
 
 class RetrieveService(generics.RetrieveAPIView):
@@ -102,3 +136,9 @@ class SearchService(APIView):
             response = ServiceSerializer(queryset, many=True, context={"request": self.request}).data
 
         return Response(response, status=status.HTTP_200_OK)
+
+
+class ListBoostingPlan(generics.ListAPIView):
+    permission_classes = [permissions.AllowAny, ]
+    serializer_class = PlanSerializer
+    queryset = Plan.objects.filter(active=True)

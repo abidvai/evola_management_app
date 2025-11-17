@@ -10,19 +10,23 @@ from .views import (
     ListCategoryWiseService,
     GetPrivacyPolicy,
     GetContent,
-    SearchService
+    SearchService,
+    ListBoostingPlan,
+    ListBoostedService
 )
 
 
 urlpatterns = [
     path("category/list", ListCategory.as_view(), name='list-category'),
     path("service/list", ListService.as_view(), name='list-service'),
+    path("service/boosted", ListBoostedService.as_view(), name='list-boosted'),
     path("service/details/<int:pk>", RetrieveService.as_view(), name='retreive-service'),
-    path("subscribe", SubsribeToSite.as_view(), name="subscribe-to-site"),
     path("category/wise/service", ListCategoryWiseService.as_view(), name='category-wise-service'),
+    path("boosting-plan/list", ListBoostingPlan.as_view(), name='list-boosting-plan'),
     path("privacy-policy", GetPrivacyPolicy.as_view(), name='privacy-policy'),
     path("content", GetContent.as_view(), name='content'),
     path("search", SearchService.as_view(), name='search'),
+    path("subscribe", SubsribeToSite.as_view(), name="subscribe-to-site"),
 ]
 
 urlpatterns += [
