@@ -1,6 +1,8 @@
+import 'package:evola/view/service/model/view_seller_model.dart';
 import 'package:get/get.dart';
 import '../../../model/home/service_deails_model.dart';
 import '../../../services/home/home_section_api.dart';
+import '../../../services/view_seller.dart';
 import '../../../utils.dart' as utils;
 
 class ServiceDetailsController extends GetxController {
@@ -8,6 +10,8 @@ class ServiceDetailsController extends GetxController {
 
   ServiceDetailsController({required this.serviceId});
 
+  final sellerApi = ViewSeller();
+  Rxn<ViewSellerDetailsModel> sellerDetails = Rxn(null);
 
   RxBool isLoading = RxBool(false);
   final homeApi = HomeSectionApi();
@@ -28,6 +32,7 @@ class ServiceDetailsController extends GetxController {
   void onInit() {
     super.onInit();
     fetchServiceDetails(serviceId);
+    fetchSellerDetail(serviceDetails.value?.seller?.id);
   }
 
   Future<void> fetchServiceDetails(serviceId) async {
@@ -40,6 +45,24 @@ class ServiceDetailsController extends GetxController {
         serviceDetails.value = result.data;
       } else {
         utils.showCustomToast(text: result.error!);
+      }
+    } catch (e) {
+      print(e);
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  Future<void> fetchSellerDetail(sellerId) async {
+    try {
+      isLoading.value = true;
+
+      final result = await sellerApi.viewSeller(sellerId);
+
+      if(result.data != null) {
+        sellerDetails.value = result.data;
+      } else {
+        print(result.error);
       }
     } catch (e) {
       print(e);

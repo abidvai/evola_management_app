@@ -68,8 +68,11 @@ class ServiceSubOption extends StatelessWidget {
               placeholder: 'assets/images/logo.png',
               image: '${additional.image}',
               width: 72.w,
-              height: 64.w,
+              height: 64.h,
               fit: BoxFit.cover,
+              imageErrorBuilder: (context, error, stackTrace) {
+                return Image.asset('assets/images/logo.png', width: 72.w, height: 64.h, fit: BoxFit.cover,);
+              },
             ),
           ),
           SizedBox(width: 12.w),

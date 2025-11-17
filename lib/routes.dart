@@ -186,12 +186,12 @@ final myRoutes = GoRouter(
         return CustomerProfileScreen();
       },
     ),
-    GoRoute(
-      path: CustomRouts.providerProfile,
-      builder: (context, state) {
-        return const ProviderProfileScreen();
-      },
-    ),
+    // GoRoute(
+    //   path: CustomRouts.providerProfile,
+    //   builder: (context, state) {
+    //     return const ProviderProfileScreen();
+    //   },
+    // ),
     // GoRoute(
     //   path: CustomRouts.orderDetails,
     //   builder: (context, state) {

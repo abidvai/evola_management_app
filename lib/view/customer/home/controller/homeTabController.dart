@@ -4,12 +4,13 @@ import 'package:get/get.dart';
 
 import '../../../../services/home/home_section_api.dart';
 
-
 class HomeTabController extends GetxController {
   final HomeSectionApi homeApi = HomeSectionApi();
   final listTitleController = TextEditingController();
   RxList<ServicesModel> serviceList = <ServicesModel>[].obs;
 
+  RxList<ServicesModel> onlyService = <ServicesModel>[].obs;
+  RxList<ServicesModel> eventService = <ServicesModel>[].obs;
 
   List<String> favTitle = <String>[];
   RxList<bool> isFavTitleSelected = <bool>[].obs;
@@ -25,6 +26,7 @@ class HomeTabController extends GetxController {
 
       if (result.data!.isNotEmpty) {
         serviceList.assignAll(result.data!);
+        filterService();
       } else {
         print('Something went wrong');
       }
@@ -35,10 +37,19 @@ class HomeTabController extends GetxController {
     }
   }
 
+  void filterService() {
+    onlyService.assignAll(
+      serviceList.where((item) => item.serviceType == 'Service'),
+    );
+    eventService.assignAll(
+      serviceList.where((item) => item.serviceType == 'Event'),
+    );
+  }
 
   @override
   void onInit() {
     super.onInit();
     fetchServices();
+    // filterService();
   }
 }

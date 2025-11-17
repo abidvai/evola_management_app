@@ -4,6 +4,7 @@ import 'package:evola/constants/app_colors.dart';
 import 'package:evola/model/home/services_model.dart';
 import 'package:evola/routes.dart';
 import 'package:evola/view/customer/favorite/controller/favourite_controller.dart';
+import 'package:evola/view/provider/profile/profile.dart';
 import 'package:evola/view/service/controller/service_detail_controller.dart';
 import 'package:evola/view/service/order_preview.dart';
 import 'package:evola/view/service/widgets/description_hide.dart';
@@ -48,10 +49,7 @@ class _ServiceDetailsState extends State<ServiceDetailsEx> {
       ServiceDetailsController(serviceId: widget.model.id!),
     );
 
-    favouriteController = Get.put(
-      Get.find<FavouriteController>(),
-    );
-
+    favouriteController = Get.put(Get.find<FavouriteController>());
 
     _scrollController.addListener(() {
       if (_scrollController.offset > 50) {
@@ -208,9 +206,8 @@ class _ServiceDetailsState extends State<ServiceDetailsEx> {
                       ),
                       Spacer(),
                       Obx(() {
-                        final service = homeController.serviceList.firstWhereOrNull(
-                              (e) => e.id == widget.model.id,
-                        );
+                        final service = homeController.serviceList
+                            .firstWhereOrNull((e) => e.id == widget.model.id);
 
                         final isFav = service?.savedAsFavourite ?? false;
 
@@ -219,8 +216,8 @@ class _ServiceDetailsState extends State<ServiceDetailsEx> {
                           width: 35,
                           height: 35,
                           decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.4),
-                              shape: BoxShape.circle
+                            color: Colors.white.withValues(alpha: 0.4),
+                            shape: BoxShape.circle,
                           ),
                           child: Center(
                             child: IconButton(
@@ -229,17 +226,18 @@ class _ServiceDetailsState extends State<ServiceDetailsEx> {
                                 if (!isFav) {
                                   showDialog(
                                     context: context,
-                                    builder: (context) => _showFavModal(context),
+                                    builder: (context) =>
+                                        _showFavModal(context),
                                   );
                                 }
                               },
                               icon: isFav
                                   ? Icon(Icons.favorite, color: Colors.red)
                                   : Icon(
-                                Icons.favorite_border_outlined,
-                                color: Colors.white,
-                                size: 25.h,
-                              ),
+                                      Icons.favorite_border_outlined,
+                                      color: Colors.white,
+                                      size: 25.h,
+                                    ),
                             ),
                           ),
                         );
@@ -310,10 +308,6 @@ class _ServiceDetailsState extends State<ServiceDetailsEx> {
                   fontWeight: FontWeight.w500,
                 ),
               ),
-              Text(
-                'Event host | 5 Years of experience',
-                style: TextStyle(fontSize: 14.sp, color: AppColors.hintText),
-              ),
             ],
           ),
         ],
@@ -361,7 +355,7 @@ class _ServiceDetailsState extends State<ServiceDetailsEx> {
                       builder: (_) => OrderPreviewScreen(
                         servicesDetailsModel:
                             serviceDetailsController.serviceDetails.value!,
-                        serviceDetailsController: serviceDetailsController
+                        serviceDetailsController: serviceDetailsController,
                       ),
                     ),
                   );
@@ -450,7 +444,24 @@ class _ServiceDetailsState extends State<ServiceDetailsEx> {
                         SizedBox(height: 36.h),
                         _ratingReviewBasic(),
                         SizedBox(height: 24.h),
-                        _profileWidget(),
+                        GestureDetector(
+                          onTap: () async {
+                            await serviceDetailsController.fetchSellerDetail(serviceDetailsController.serviceDetails.value?.seller?.id);
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) {
+                                  return ProviderProfileScreen(
+                                    sellerDetailsModel: serviceDetailsController
+                                        .sellerDetails
+                                        .value!,
+                                  );
+                                },
+                              ),
+                            );
+                          },
+                          child: _profileWidget(),
+                        ),
                         SizedBox(height: 24.h),
                         Obx(() {
                           final additional =
@@ -486,9 +497,10 @@ class _ServiceDetailsState extends State<ServiceDetailsEx> {
                                     SizedBox(height: 6.h),
                                 itemBuilder: (context, index) {
                                   return ServiceSubOption(
-                                    serviceDetailsController : serviceDetailsController,
+                                    serviceDetailsController:
+                                        serviceDetailsController,
                                     additional: additional[index],
-                                    index : index
+                                    index: index,
                                   );
                                 },
                               ),

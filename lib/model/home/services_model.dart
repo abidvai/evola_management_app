@@ -1,3 +1,4 @@
+
 class ServicesModel {
   final int? id;
   final Seller? seller;
@@ -14,6 +15,7 @@ class ServicesModel {
   final String? overviewVideo;
   final String? price;
   final String? status;
+  final String? serviceType;
   final DateTime? createdAt;
   final DateTime? updatedAt;
   final List<PortfolioPhoto>? portfolioPhotos;
@@ -36,11 +38,12 @@ class ServicesModel {
     this.overviewVideo,
     this.price,
     this.status,
+    this.serviceType,
     this.createdAt,
     this.updatedAt,
     this.portfolioPhotos,
     this.averageRating,
-    this.savedAsFavourite = false,
+    required this.savedAsFavourite,
   });
 
   ServicesModel copyWith({
@@ -59,10 +62,11 @@ class ServicesModel {
     String? overviewVideo,
     String? price,
     String? status,
+    String? serviceType,
     DateTime? createdAt,
     DateTime? updatedAt,
     List<PortfolioPhoto>? portfolioPhotos,
-    int? averageRating,
+    dynamic averageRating,
     bool? savedAsFavourite,
   }) =>
       ServicesModel(
@@ -81,6 +85,7 @@ class ServicesModel {
         overviewVideo: overviewVideo ?? this.overviewVideo,
         price: price ?? this.price,
         status: status ?? this.status,
+        serviceType: serviceType ?? this.serviceType,
         createdAt: createdAt ?? this.createdAt,
         updatedAt: updatedAt ?? this.updatedAt,
         portfolioPhotos: portfolioPhotos ?? this.portfolioPhotos,
@@ -104,6 +109,7 @@ class ServicesModel {
     overviewVideo: json["overview_video"],
     price: json["price"],
     status: json["status"],
+    serviceType: json["service_type"],
     createdAt: json["created_at"] == null ? null : DateTime.parse(json["created_at"]),
     updatedAt: json["updated_at"] == null ? null : DateTime.parse(json["updated_at"]),
     portfolioPhotos: json["portfolio_photos"] == null ? [] : List<PortfolioPhoto>.from(json["portfolio_photos"]!.map((x) => PortfolioPhoto.fromJson(x))),
@@ -127,6 +133,7 @@ class ServicesModel {
     "overview_video": overviewVideo,
     "price": price,
     "status": status,
+    "service_type": serviceType,
     "created_at": createdAt?.toIso8601String(),
     "updated_at": updatedAt?.toIso8601String(),
     "portfolio_photos": portfolioPhotos == null ? [] : List<dynamic>.from(portfolioPhotos!.map((x) => x.toJson())),
@@ -136,29 +143,35 @@ class ServicesModel {
 }
 
 class Category {
+  final int? id;
   final String? title;
   final String? slug;
 
   Category({
+    this.id,
     this.title,
     this.slug,
   });
 
   Category copyWith({
+    int? id,
     String? title,
     String? slug,
   }) =>
       Category(
+        id: id ?? this.id,
         title: title ?? this.title,
         slug: slug ?? this.slug,
       );
 
   factory Category.fromJson(Map<String, dynamic> json) => Category(
+    id: json["id"],
     title: json["title"],
     slug: json["slug"],
   );
 
   Map<String, dynamic> toJson() => {
+    "id": id,
     "title": title,
     "slug": slug,
   };

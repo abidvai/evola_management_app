@@ -47,7 +47,7 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
               Text(
                 name,
                 style: TextStyle(
-                  color: AppColors.textSecondary,
+                  color: AppColors.primary,
                   fontSize: 16.sp,
                   fontWeight: FontWeight.w600,
                 ),
@@ -97,36 +97,6 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
     ),
   ];
 
-  List<ServiceModel> _popularDestinations = [
-    ServiceModel(
-      favorite: false,
-      image: 'assets/images/temp/service_5.png',
-      price: 150,
-      rating: 4.5,
-      title: 'Rose garden wedding',
-    ),
-    ServiceModel(
-      favorite: false,
-      image: 'assets/images/temp/service_6.png',
-      price: 150,
-      rating: 4.5,
-      title: 'Photography api_services',
-    ),
-    ServiceModel(
-      favorite: false,
-      image: 'assets/images/temp/service_7.png',
-      price: 200,
-      rating: 4.5,
-      title: 'Grooming expert',
-    ),
-    ServiceModel(
-      favorite: false,
-      image: 'assets/images/temp/service_8.png',
-      price: 150,
-      rating: 4.5,
-      title: 'Rose garden wedding',
-    ),
-  ];
 
   Future<void> _refreshPage() async {
     await homeController.fetchServices();
@@ -251,60 +221,66 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
             ],
           ),
         ),
-        _sectionHeader(name: 'Popular Events', onTap: () {}),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              SizedBox(width: 16.w),
-              ..._popularDestinations.map((item) {
-                return ResentReviewCard(model: item);
-              }).toList(),
-              SizedBox(width: 16.w),
-            ],
-          ),
-        ),
+        _sectionHeader(name: 'Popular Events', onTap: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => PopularServiceAll(type: 'Event'),
+            ),
+          );
+        }),
+        Obx(() {
+          if (homeController.isLoading.value) {
+            return Center(child: CircularProgressIndicator());
+          } else if (homeController.eventService.isEmpty) {
+            return Center(child: Text('No Data to show'));
+          } else {
+            return Container(
+              height: 180.h,
+              child: ListView.builder(
+                scrollDirection: Axis.horizontal,
+                padding: EdgeInsets.only(left: 16),
 
-        //TODO: popular destination
-        // _sectionHeader(name: 'Popular Destinations'),
-        // SingleChildScrollView(
-        //   scrollDirection: Axis.horizontal,
-        //   child: Row(
-        //     children: [
-        //       SizedBox(width: 16.w),
-        //       ..._popularDestinations.map((item) {
-        //         return PopularDestinationCard(model: item);
-        //       }).toList(),
-        //       SizedBox(width: 16.w),
-        //     ],
-        //   ),
-        // ),
+                itemCount: homeController.eventService.length >= 5
+                    ? 5
+                    : homeController.eventService.length,
+                itemBuilder: (context, index) {
+                  final service = homeController.eventService[index];
+                  return ServiceShowingCard(model: service);
+                },
+              ),
+            );
+          }
+        }),
+
         _sectionHeader(
           name: 'Popular Services',
           onTap: () {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (context) => PopularServiceAll()),
+              MaterialPageRoute(
+                builder: (context) => PopularServiceAll(type: 'Service'),
+              ),
             );
           },
         ),
         Obx(() {
           if (homeController.isLoading.value) {
             return Center(child: CircularProgressIndicator());
-          } else if (homeController.serviceList.isEmpty) {
+          } else if (homeController.onlyService.isEmpty) {
             return Center(child: Text('No Data to show'));
           } else {
             return Container(
-              height: 220.h,
+              height: 180.h,
               child: ListView.builder(
                 scrollDirection: Axis.horizontal,
                 padding: EdgeInsets.only(left: 16),
 
-                itemCount: homeController.serviceList.length >= 5
+                itemCount: homeController.onlyService.length >= 5
                     ? 5
-                    : homeController.serviceList.length,
+                    : homeController.onlyService.length,
                 itemBuilder: (context, index) {
-                  final service = homeController.serviceList[index];
+                  final service = homeController.onlyService[index];
                   return ServiceShowingCard(model: service);
                 },
               ),
@@ -316,7 +292,31 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
   }
 
   Widget _eventTab() {
-    return Column(children: [Text('jvai 1')]);
+    return Obx(() {
+      if (homeController.isLoading.value) {
+        return Center(child: CircularProgressIndicator());
+      } else if (homeController.eventService.isEmpty) {
+        return SizedBox(height: 1.sh, child: Text('No service found'));
+      } else {
+        return GridView.builder(
+          shrinkWrap: true,
+          padding: EdgeInsets.fromLTRB(20, 8, 10, 10),
+          scrollDirection: Axis.vertical,
+          itemCount: homeController.eventService.length,
+          physics: NeverScrollableScrollPhysics(),
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            mainAxisSpacing: 5.h,
+            mainAxisExtent: 190.h,
+            crossAxisSpacing: 2.w,
+          ),
+          itemBuilder: (context, index) {
+            final service = homeController.eventService[index];
+            return ServiceShowingCard(model: service);
+          },
+        );
+      }
+    });
   }
 
   Widget _serviceTab() {
