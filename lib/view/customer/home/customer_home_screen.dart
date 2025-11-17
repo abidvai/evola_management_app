@@ -38,7 +38,7 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
   Widget _sectionHeader({required String name, required VoidCallback onTap}) {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 16.w),
-      margin: EdgeInsets.only(top: 28.h, bottom: 16.h),
+      margin: EdgeInsets.only(top: 10.h, bottom: 16.h),
       child: Column(
         children: [
           Row(
@@ -97,111 +97,108 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
     ),
   ];
 
-
   Future<void> _refreshPage() async {
     await homeController.fetchServices();
   }
 
   @override
   Widget build(BuildContext context) {
-    return LiquidPullToRefresh(
-      onRefresh: _refreshPage,
-      height: 124,
-      showChildOpacityTransition: false,
-      animSpeedFactor: 2.0,
-      color: AppColors.surface,
-      backgroundColor: AppColors.border,
-      child: SafeArea(
-        child: Container(
-          width: double.infinity,
-          height: double.infinity,
-          child: SingleChildScrollView(
+    return SafeArea(
+      child: Column(
+        children: [
+          // Fixed Header Section
+          Container(
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: AppColors.surface,
+              boxShadow: [
+                BoxShadow(
+                  color: Color(0xff3A0067).withValues(alpha: 0.12),
+                  blurRadius: 24.h,
+                  offset: Offset(0, 9.h),
+                ),
+              ],
+            ),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: AppColors.surface,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Color(0xff3A0067).withValues(alpha: 0.12),
-                        blurRadius: 24.h,
-                        offset: Offset(0, 9.h),
-                      ),
-                    ],
-                  ),
-
-                  child: Column(
+                SizedBox(height: 16.h),
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16.w),
+                  child: SearchPlaceholder(),
+                ),
+                SizedBox(height: 24.h),
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16.w),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      SafeArea(child: SizedBox(height: 16.h), bottom: false),
-                      Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 16.w),
-                        child: SearchPlaceholder(),
+                      OptionSelector(
+                        image: 'home',
+                        name: 'Home',
+                        onClick: () {
+                          setState(() {
+                            _selectedOption = 'home';
+                          });
+                        },
+                        selected: _selectedOption == 'home',
                       ),
-                      SizedBox(height: 24.h),
-                      Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 16.w),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            OptionSelector(
-                              image: 'home',
-                              name: 'Home',
-                              onClick: () {
-                                setState(() {
-                                  _selectedOption = 'home';
-                                  _homeTab();
-                                });
-                              },
-                              selected: _selectedOption == 'home',
-                            ),
-                            OptionSelector(
-                              image: 'event',
-                              name: 'Events',
-                              onClick: () {
-                                setState(() {
-                                  _selectedOption = 'event';
-                                });
-                              },
-                              selected: _selectedOption == 'event',
-                            ),
-                            OptionSelector(
-                              image: 'services',
-                              name: 'Services',
-                              onClick: () {
-                                setState(() {
-                                  _selectedOption = 'services';
-                                });
-                              },
-                              selected: _selectedOption == 'services',
-                            ),
-                          ],
-                        ),
+                      OptionSelector(
+                        image: 'event',
+                        name: 'Events',
+                        onClick: () {
+                          setState(() {
+                            _selectedOption = 'event';
+                          });
+                        },
+                        selected: _selectedOption == 'event',
                       ),
-                      SizedBox(height: 16.h),
-
-                      AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 300),
-                        child: _selectedOption == 'home'
-                            ? _homeTab()
-                            : _selectedOption == 'event'
-                            ? _eventTab()
-                            : _serviceTab(),
+                      OptionSelector(
+                        image: 'services',
+                        name: 'Services',
+                        onClick: () {
+                          setState(() {
+                            _selectedOption = 'services';
+                          });
+                        },
+                        selected: _selectedOption == 'services',
                       ),
                     ],
                   ),
                 ),
+                SizedBox(height: 16.h),
               ],
             ),
           ),
-        ),
+
+          // Scrollable Content Section
+          Expanded(
+            child: LiquidPullToRefresh(
+              onRefresh: _refreshPage,
+              height: 124,
+              showChildOpacityTransition: false,
+              animSpeedFactor: 2.0,
+              color: AppColors.surface,
+              backgroundColor: AppColors.border,
+              child: SingleChildScrollView(
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 300),
+                  child: _selectedOption == 'home'
+                      ? _homeTab()
+                      : _selectedOption == 'event'
+                      ? _eventTab()
+                      : _serviceTab(),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
 
   Widget _homeTab() {
     return Column(
+      key: ValueKey('home'),
       children: [
         _sectionHeader(
           name: 'Recently Reviewed',
@@ -240,7 +237,6 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
               child: ListView.builder(
                 scrollDirection: Axis.horizontal,
                 padding: EdgeInsets.only(left: 16),
-
                 itemCount: homeController.eventService.length >= 5
                     ? 5
                     : homeController.eventService.length,
@@ -252,7 +248,6 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
             );
           }
         }),
-
         _sectionHeader(
           name: 'Popular Services',
           onTap: () {
@@ -275,7 +270,6 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
               child: ListView.builder(
                 scrollDirection: Axis.horizontal,
                 padding: EdgeInsets.only(left: 16),
-
                 itemCount: homeController.onlyService.length >= 5
                     ? 5
                     : homeController.onlyService.length,
@@ -296,9 +290,13 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
       if (homeController.isLoading.value) {
         return Center(child: CircularProgressIndicator());
       } else if (homeController.eventService.isEmpty) {
-        return SizedBox(height: 1.sh, child: Text('No service found'));
+        return SizedBox(
+          height: 0.5.sh,
+          child: Center(child: Text('No service found')),
+        );
       } else {
         return GridView.builder(
+          key: ValueKey('event'),
           shrinkWrap: true,
           padding: EdgeInsets.fromLTRB(20, 8, 10, 10),
           scrollDirection: Axis.vertical,
@@ -327,11 +325,11 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
         return Center(child: Text('No categories found'));
       } else {
         return Column(
+          key: ValueKey('services'),
           children: [
             ...List.generate(serviceTabController.categoryList.length, (index) {
               final category = serviceTabController.categoryList[index];
 
-              //TODO: category wise services show
               return FutureBuilder(
                 future: ServiceSectionApi().getServiceByCategory(
                   category.title ?? '',

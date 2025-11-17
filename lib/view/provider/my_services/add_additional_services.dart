@@ -97,6 +97,7 @@ class AddAdditionalServices extends StatelessWidget {
     );
 
     return Scaffold(
+      backgroundColor: AppColors.surface,
       resizeToAvoidBottomInset: true,
       body: GestureDetector(
         onTap: () {

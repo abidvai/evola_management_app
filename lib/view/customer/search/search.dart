@@ -112,7 +112,7 @@ class SearchScreen extends StatelessWidget {
                   Text(
                     'Search here!',
                     style: TextStyle(
-                      color: AppColors.text,
+                      color: AppColors.primary,
                       fontWeight: FontWeight.w600,
                       fontSize: 24.sp,
                     ),
@@ -133,7 +133,7 @@ class SearchScreen extends StatelessWidget {
                     Text(
                       'Recent Searches',
                       style: TextStyle(
-                        color: AppColors.text,
+                        color: AppColors.primary,
                         fontSize: 16.sp,
                         fontWeight: FontWeight.w600,
                       ),
@@ -176,17 +176,19 @@ class SearchScreen extends StatelessWidget {
                 return Center(child: Text('No Search result found'));
               }
               return Expanded(
-                child: ListView.separated(
+                child: GridView.builder(
                   padding: EdgeInsets.zero,
-                  scrollDirection: Axis.vertical,
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    childAspectRatio: 0.8,
+                    mainAxisSpacing: 2.h,
+                    crossAxisSpacing: 5.w
+                  ),
+                  itemCount: searchController.searchServicesList.length,
                   itemBuilder: (context, index) {
                     final service = searchController.searchServicesList[index];
                     return ServiceShowingCard(model: service);
                   },
-                  separatorBuilder: (context, index) {
-                    return SizedBox(height: 20.h);
-                  },
-                  itemCount: searchController.searchServicesList.length,
                 ),
               );
             }),
@@ -197,3 +199,16 @@ class SearchScreen extends StatelessWidget {
     );
   }
 }
+
+// ListView.separated(
+//                   padding: EdgeInsets.zero,
+//                   scrollDirection: Axis.vertical,
+//                   itemBuilder: (context, index) {
+//                     final service = searchController.searchServicesList[index];
+//                     return ServiceShowingCard(model: service);
+//                   },
+//                   separatorBuilder: (context, index) {
+//                     return SizedBox(height: 20.h);
+//                   },
+//                   itemCount: searchController.searchServicesList.length,
+//                 ),

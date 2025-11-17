@@ -1,10 +1,7 @@
-import 'package:evola/common_widget/Service_showing_card.dart';
 import 'package:evola/constants/app_colors.dart';
 import 'package:evola/model/service.dart';
 import 'package:evola/view/service/model/view_seller_model.dart';
 import 'package:evola/view/service/widgets/glass_container.dart';
-import 'package:evola/view/service/widgets/review.dart';
-import 'package:evola/widgets/image_uploader_v_one.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -85,7 +82,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
     );
   }
 
-  Widget _sectionHeader({required String name}) {
+  Widget _sectionHeader({required String name, required VoidCallback onTap}) {
     return Container(
       margin: EdgeInsets.only(top: 36.h, bottom: 16.h, left: 20.w, right: 20.w),
       child: Column(
@@ -102,52 +99,19 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              GestureDetector(
-                onTap: () {
-                  //TODO:
-                },
-                child: Text(
-                  'See All',
-                  style: TextStyle(color: AppColors.primary, fontSize: 14.sp),
-                ),
-              ),
+              // GestureDetector(
+              //   onTap: onTap,
+              //   child: Text(
+              //     'See All',
+              //     style: TextStyle(color: AppColors.primary, fontSize: 14.sp),
+              //   ),
+              // ),
             ],
           ),
         ],
       ),
     );
   }
-
-  List<ServiceModel> _userServices = [
-    ServiceModel(
-      favorite: false,
-      image: 'assets/images/temp/service_5.png',
-      price: 150,
-      rating: 4.5,
-      title: 'Rose garden wedding',
-    ),
-    ServiceModel(
-      favorite: false,
-      image: 'assets/images/temp/service_6.png',
-      price: 150,
-      rating: 4.5,
-      title: 'Photography api_services',
-    ),
-    ServiceModel(
-      favorite: false,
-      image: 'assets/images/temp/service_7.png',
-      price: 200,
-      rating: 4.5,
-      title: 'Grooming expert',
-    ),
-    ServiceModel(
-      favorite: false,
-      image: 'assets/images/temp/service_8.png',
-      price: 150,
-      rating: 4.5,
-      title: 'Rose garden wedding',
-    ),
-  ];
 
   @override
   Widget build(BuildContext context) {
@@ -240,33 +204,31 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
                 ),
                 SizedBox(height: 24.h),
                 _ratingReviewBasic(),
-                _sectionHeader(name: '$title\'s Services'),
-
-                // ...?widget.sellerDetailsModel.services?.map((e) {
-                //   return ServiceShowingCard(model: e,);
-                // }).toList(),
-
-                // SingleChildScrollView(
-                //   scrollDirection: Axis.horizontal,
-                //   child: Row(
-                //     children: [
-                //       // SizedBox(width: 20.w),
-                //       // ..._userServices.map((item) {
-                //       //   return PopularDestinationCard(model: item);
-                //       // }).toList(),
-                //       // SizedBox(width: 20.w),
-                //     ],
-                //   ),
-                // ),
-                _sectionHeader(name: '$title\'s Reviews'),
-                SizedBox(height: 8.h),
+                _sectionHeader(name: '$title\'s Services', onTap: () {}),
+                SizedBox(
+                  height: 210.h,
+                  child: ListView.separated(
+                    padding: EdgeInsets.only(left: 20.w),
+                    scrollDirection: Axis.horizontal,
+                    // physics: NeverScrollableScrollPhysics(),
+                    shrinkWrap: true,
+                    itemBuilder: (context, index) {
+                      final service =
+                          widget.sellerDetailsModel.services?[index];
+                      return _serviceCard(service!);
+                    },
+                    separatorBuilder: (context, index) {
+                      return SizedBox(height: 20.h);
+                    },
+                    itemCount: widget.sellerDetailsModel.services?.length ?? 0),
+                ),
+                _sectionHeader(name: '$title\'s Reviews', onTap: () {}),
                 Wrap(
                   direction: Axis.horizontal,
                   children: (widget.sellerDetailsModel.reviews ?? [])
                       .map((item) => _reviewCard(item))
                       .toList(),
-                )
-
+                ),
               ],
             ),
           ),
@@ -278,10 +240,10 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
   Widget _reviewCard(Review review) {
     return Container(
       margin: EdgeInsets.only(bottom: 20.h),
-      width: 320.w,
+      width: 340.w,
       decoration: BoxDecoration(
         border: Border.all(color: AppColors.primary, width: 1),
-        borderRadius: BorderRadius.circular(12.r)
+        borderRadius: BorderRadius.circular(12.r),
       ),
       padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 16.h),
       child: Column(
@@ -340,6 +302,71 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
               fontSize: 14.sp,
               height: 1.6,
             ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _serviceCard(Service service) {
+    return Container(
+      width: 164.w,
+      margin: EdgeInsets.only(right: 10.w),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Stack(
+            alignment: Alignment.topRight,
+            children: [
+              Hero(
+                tag: service.id ?? 0,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(8.r),
+                  child: FadeInImage.assetNetwork(
+                    width: 164.w,
+                    height: 126.h,
+                    fit: BoxFit.cover,
+                    placeholder: 'assets/images/logo.png',
+                    image: service.coverPhoto!,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: 8.h),
+          Container(
+            child: Text(
+              service.title ?? 'unknown',
+              style: TextStyle(
+                color: AppColors.text,
+                fontSize: 16.sp,
+                fontWeight: FontWeight.w600,
+              ),
+              overflow: TextOverflow.ellipsis,
+              maxLines: 2,
+            ),
+          ),
+          SizedBox(height: 2.h),
+          Row(
+            children: [
+              Text(
+                '\$${service.price.toString()}',
+                style: TextStyle(color: AppColors.deselected, fontSize: 15.sp),
+              ),
+              Spacer(),
+              Padding(
+                padding: EdgeInsets.only(bottom: 2.h, right: 4.w),
+                child: Icon(
+                  Icons.star_rate_rounded,
+                  size: 20,
+                  color: Colors.yellow[600],
+                ),
+              ),
+              Text(
+                '${service.averageRating.toString()}',
+                style: TextStyle(color: AppColors.deselected, fontSize: 15.sp),
+              ),
+            ],
           ),
         ],
       ),

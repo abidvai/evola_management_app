@@ -11,7 +11,7 @@ class DateFormatter {
   // Format: 03:00 PM
   static String formatTime(DateTime? date) {
     if (date == null) return "N/A"; // fallback if null
-    return DateFormat('hh:mm a').format(date);
+    return DateFormat('HH:mm a').format(date);
   }
 
   // Full format: Mar 25, 2025 03:00 PM

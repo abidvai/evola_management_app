@@ -225,61 +225,68 @@ class _MyServicesScreenState extends State<MyServicesScreen> {
     return Obx(() {
       return Column(
         children: [
-          Row(
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(8.r),
-                child: FadeInImage.assetNetwork(
-                  fit: BoxFit.cover,
-                  width: 105.w,
-                  height: 76.h,
-                  placeholder: 'assets/images/logo.png',
-                  image: service.coverPhoto ?? '',
-                ),
-              ),
-              SizedBox(width: 12.w),
-              Expanded(
-                child: Container(
-                  width: double.infinity,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        service.title ?? '',
-                        style: TextStyle(
-                          color: AppColors.text,
-                          fontSize: 14.sp,
-                          fontWeight: FontWeight.w500,
-                        ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      SizedBox(height: 8.h),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            '\$${service.price}',
-                            style: TextStyle(
-                              color: AppColors.text,
-                              fontSize: 16.sp,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          Text(
-                            DateFormatter.formatDate(service.createdAt),
-                            style: TextStyle(
-                              color: AppColors.hintText,
-                              fontSize: 13.sp,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
+          Container(
+            padding: EdgeInsets.all(5.w),
+            decoration: BoxDecoration(
+              border: Border.all(width: 1.5, color: AppColors.primary),
+              borderRadius: BorderRadius.circular(12.r)
+            ),
+            child: Row(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8.r),
+                  child: FadeInImage.assetNetwork(
+                    fit: BoxFit.cover,
+                    width: 105.w,
+                    height: 76.h,
+                    placeholder: 'assets/images/logo.png',
+                    image: service.coverPhoto ?? '',
                   ),
                 ),
-              ),
-            ],
+                SizedBox(width: 12.w),
+                Expanded(
+                  child: Container(
+                    width: double.infinity,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          service.title ?? '',
+                          style: TextStyle(
+                            color: AppColors.text,
+                            fontSize: 14.sp,
+                            fontWeight: FontWeight.w500,
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        SizedBox(height: 8.h),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              '\$${service.price}',
+                              style: TextStyle(
+                                color: AppColors.text,
+                                fontSize: 16.sp,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            Text(
+                              DateFormatter.formatDate(service.createdAt),
+                              style: TextStyle(
+                                color: AppColors.hintText,
+                                fontSize: 13.sp,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
           if (myServiceController.isEditable.value &&
               myServiceController.selectedServiceId.value == service.id)
@@ -296,7 +303,7 @@ class _MyServicesScreenState extends State<MyServicesScreen> {
     return Visibility(
       visible: myServiceController.isEditable.value,
       child: Container(
-        margin: EdgeInsets.only(top: 18.h),
+        margin: EdgeInsets.only(top: 10.h),
         child: Row(
           children: [
             Expanded(

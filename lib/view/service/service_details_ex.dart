@@ -126,7 +126,7 @@ class _ServiceDetailsState extends State<ServiceDetailsEx> {
           child: Column(
             children: [
               Text(
-                '500+',
+                serviceDetailsController.serviceDetails.value?.reviews?.length.toString() ?? '0',
                 style: TextStyle(
                   color: AppColors.primary,
                   fontSize: 24.sp,

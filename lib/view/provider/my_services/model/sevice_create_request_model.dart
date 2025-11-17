@@ -1,6 +1,7 @@
 import 'dart:io';
 
 class ServiceCreateRequest {
+  final String type;
   final int category;
   final String title;
   final String description;
@@ -18,6 +19,7 @@ class ServiceCreateRequest {
   final File? overviewVideo;
 
   ServiceCreateRequest({
+    required this.type,
     required this.category,
     required this.title,
     required this.description,
@@ -36,6 +38,7 @@ class ServiceCreateRequest {
   });
 
   ServiceCreateRequest copyWith({
+    String? type,
     int? category,
     String? title,
     String? description,
@@ -53,6 +56,7 @@ class ServiceCreateRequest {
     File? overviewVideo,
   }) {
     return ServiceCreateRequest(
+      type: type ?? this.type,
       category: category ?? this.category,
       title: title ?? this.title,
       description: description ?? this.description,
@@ -73,6 +77,7 @@ class ServiceCreateRequest {
 
   Map<String, dynamic> toJson() {
     return {
+      "service_type" : type,
       "category": category,
       "title": title,
       "description": description,
@@ -83,7 +88,7 @@ class ServiceCreateRequest {
       "time_from": timeFrom,
       "time_to": timeTo,
       "cover_photo": coverPhoto,
-      "portfolio_photos" : portfolioPhotos,
+      "portfolio_photos": portfolioPhotos,
       "price": price,
       if (additionals != null)
         "additionals": additionals!.map((a) => a.toJson()).toList(),
@@ -110,7 +115,7 @@ class CreateAdditional {
     "title": title,
     "description": description,
     "price": price,
-    "image" : image
+    "image": image,
   };
 }
 

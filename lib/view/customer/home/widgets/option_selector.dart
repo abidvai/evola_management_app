@@ -35,7 +35,7 @@ class _OptionSelectorState extends State<OptionSelector> {
         Text(
           widget.name,
           style: TextStyle(
-            color: AppColors.textSecondary,
+            color: AppColors.primary,
             fontSize: 13.sp,
             fontWeight: FontWeight.w600,
           ),

@@ -23,8 +23,9 @@ class PopularServiceAll extends StatelessWidget {
               : type == 'Event'
               ? 'Popular Event'
               : '',
+          style: TextStyle(color: AppColors.text),
         ),
-        backgroundColor: AppColors.surface,
+        backgroundColor: AppColors.primary,
       ),
       body: Obx(() {
         if (homeController.isLoading.value) {
@@ -36,7 +37,7 @@ class PopularServiceAll extends StatelessWidget {
         } else {
           return Expanded(
             child: GridView.builder(
-              padding: EdgeInsets.fromLTRB(10, 6, 4, 6),
+              padding: EdgeInsets.fromLTRB(10, 16, 4, 6),
               scrollDirection: Axis.vertical,
               itemCount: type == 'Service'
                   ? homeController.onlyService.length
@@ -46,7 +47,7 @@ class PopularServiceAll extends StatelessWidget {
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 2,
                 mainAxisSpacing: 5.h,
-                mainAxisExtent: 210.h,
+                mainAxisExtent: 200.h,
                 crossAxisSpacing: 2.w,
               ),
               itemBuilder: (context, index) {

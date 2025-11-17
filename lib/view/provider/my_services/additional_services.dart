@@ -75,7 +75,12 @@ class AdditionalServices extends StatelessWidget {
   Widget _serviceItem(CreateAdditional additional) {
     return Container(
       width: double.infinity,
+      padding: EdgeInsets.all(10.h),
       margin: EdgeInsets.only(bottom: 24.h),
+      decoration: BoxDecoration(
+        border: Border.all(width: 1.5.h, color: AppColors.primary),
+        borderRadius: BorderRadius.circular(12.r)
+      ),
       child: Row(
         children: [
           ClipRRect(
@@ -120,7 +125,7 @@ class AdditionalServices extends StatelessWidget {
                 Text(
                   additional.description,
                   style: TextStyle(color: AppColors.hintText, fontSize: 14.sp),
-                  maxLines: 1,
+                  maxLines: 3,
                   overflow: TextOverflow.ellipsis,
                 ),
                 SizedBox(height: 4.h),
@@ -140,7 +145,7 @@ class AdditionalServices extends StatelessWidget {
             onTap: () {
               controller.additionalServices.remove(additional);
             },
-            child: SvgPicture.asset('assets/icons/trash.svg', width: 20.w),
+            child: SvgPicture.asset('assets/icons/trash.svg', width: 22.w),
           ),
         ],
       ),

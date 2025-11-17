@@ -303,22 +303,35 @@ class _CreateServiceScreenState extends State<CreateServiceScreen> {
                   fontWeight: FontWeight.w500,
                 ),
               ),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                mainAxisAlignment: MainAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: RadioListTile(
-                      value: 'Event',
-                      title: Text('Service'),
-                      contentPadding: EdgeInsets.zero,
+              Obx(() {
+                return Row(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: RadioListTile(
+                        groupValue: serviceCreationController.type.value,
+                        value: 'Service',
+                        onChanged: (value) {
+                          serviceCreationController.type.value = value!;
+                        },
+                        title: Text('Service'),
+                        contentPadding: EdgeInsets.zero,
+                      ),
                     ),
-                  ),
-                  Expanded(
-                    child: RadioListTile(value: 'Event', title: Text('Event')),
-                  ),
-                ],
-              ),
+                    Expanded(
+                      child: RadioListTile(
+                        groupValue: serviceCreationController.type.value,
+                        value: 'Event',
+                        onChanged: (value) {
+                          serviceCreationController.type.value = value!;
+                        },
+                        title: Text('Event'),
+                      ),
+                    ),
+                  ],
+                );
+              }),
 
               SizedBox(height: 24.h),
               InputFieldVOne(
@@ -435,8 +448,20 @@ class _CreateServiceScreenState extends State<CreateServiceScreen> {
               PrimaryButton(
                 text: 'Next',
                 onTap: () {
-                  if (serviceCreationController.selectedLocation == null) {
-                    utils.showCustomToast(text: ' please select location');
+                  if (serviceCreationController.selectedLocation == null ||
+                      serviceCreationController.titleController.text.isEmpty ||
+                      serviceCreationController
+                          .priceTagController
+                          .text
+                          .isEmpty ||
+                      serviceCreationController
+                          .descriptionController
+                          .text
+                          .isEmpty ||
+                      serviceCreationController.toTime.isEmpty ||
+                      serviceCreationController.toTime.isEmpty ||
+                      serviceCreationController.type.isEmpty) {
+                    utils.showCustomToast(text: ' please select all fields');
                   } else {
                     myRoutes.push(CustomRouts.createServicePhotos);
                   }

@@ -83,6 +83,7 @@ class FavoriteScreen extends StatelessWidget {
                             child: Text(
                               listingTitle,
                               style: TextStyle(
+                                color: AppColors.primary,
                                 fontSize: 18.sp,
                                 fontWeight: FontWeight.bold,
                               ),

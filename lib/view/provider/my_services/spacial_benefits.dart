@@ -58,7 +58,12 @@ class SpacialBenefits extends StatelessWidget {
   Widget _benefitItems(Benefit benefit) {
     return Container(
       width: double.infinity,
+      padding: EdgeInsets.all(10.h),
       margin: EdgeInsets.only(bottom: 18.h),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12.r),
+        border: Border.all(width: 1.5, color: AppColors.primary),
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -95,7 +100,8 @@ class SpacialBenefits extends StatelessWidget {
             onTap: () {
               controller.benefitList.remove(benefit);
             },
-            child: SvgPicture.asset('assets/icons/trash.svg', width: 20.w),
+            child: Padding(padding: EdgeInsets.only(top: 10.h),
+            child: SvgPicture.asset('assets/icons/trash.svg', width: 22.w)),
           ),
         ],
       ),

@@ -29,6 +29,7 @@ class ServiceCreationController extends GetxController {
   }
 
   RxBool isLoading = RxBool(false);
+  RxString type = RxString('');
 
   /// create service
   ///
@@ -110,6 +111,7 @@ class ServiceCreationController extends GetxController {
       if (token == null) return;
 
       final request = ServiceCreateRequest(
+        type: type.value,
         category: selectedCategoryId.value,
         title: titleController.text,
         description: titleController.text,
@@ -125,6 +127,8 @@ class ServiceCreationController extends GetxController {
         coverPhoto: coverPhoto.value!,
         portfolioPhotos: profolioPhoto.whereType<File>().toList(),
       );
+
+      print(type.value);
       final result = await serviceCustomization.createService(
         bearerToken: token,
         data: request,

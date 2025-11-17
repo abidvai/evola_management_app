@@ -378,10 +378,3 @@ class OrderDetailsScreen extends StatelessWidget {
   }
 }
 
-extension on DateTime {
-  operator -(DateTime other) {}
-}
-
-extension on String {
-  operator -(DateTime other) {}
-}
