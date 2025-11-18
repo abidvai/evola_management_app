@@ -21,5 +21,11 @@ class TimeFormatter {
       return "Invalid time";
     }
   }
+
+  static String formatTimeCreatedAt(DateTime? date) {
+    if (date == null) return "N/A";
+
+    return DateFormat('HH:mm a').format(date);
+  }
 }
 

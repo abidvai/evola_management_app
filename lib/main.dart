@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:evola/constants/credential.dart';
 import 'package:evola/view/auth/controller/provider/provider_signup_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -9,6 +10,7 @@ import 'package:get_storage/get_storage.dart';
 import 'package:media_store_plus/media_store_plus.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:web_socket_channel/web_socket_channel.dart';
 
 class MyHttpOverrides extends HttpOverrides {
   @override
@@ -37,6 +39,7 @@ void main() async {
 
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   await dotenv.load(fileName: ".env");
+
 
   runApp(MyApp());
 }

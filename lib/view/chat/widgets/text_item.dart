@@ -1,12 +1,14 @@
 import 'package:evola/constants/app_colors.dart';
+import 'package:evola/utils/time_formatter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class TextItemWidget extends StatefulWidget {
   final String text;
+  final DateTime time;
   final bool myText;
 
-  const TextItemWidget({super.key, required this.text, required this.myText});
+  const TextItemWidget({super.key, required this.text, required this.myText, required this.time});
 
   @override
   State<TextItemWidget> createState() => _TextItemWidgetState();
@@ -51,7 +53,7 @@ class _TextItemWidgetState extends State<TextItemWidget> {
             ),
             SizedBox(height: 8.h),
             Text(
-              '2:00 AM',
+              TimeFormatter.formatTimeCreatedAt(widget.time),
               style: TextStyle(color: AppColors.hintText, fontSize: 12.sp),
             ),
             SizedBox(height: 24.h),

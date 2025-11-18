@@ -198,12 +198,12 @@ final myRoutes = GoRouter(
     //     return OrderDetailsScreen();
     //   },
     // ),
-    GoRoute(
-      path: CustomRouts.chatDetails,
-      builder: (context, state) {
-        return const ChatDetailsScreen();
-      },
-    ),
+    // GoRoute(
+    //   path: CustomRouts.chatDetails,
+    //   builder: (context, state) {
+    //     return const ChatDetailsScreen();
+    //   },
+    // ),
     GoRoute(
       path: CustomRouts.accountSettings,
       builder: (context, state) {

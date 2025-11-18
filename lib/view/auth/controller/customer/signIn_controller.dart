@@ -2,13 +2,14 @@ import 'package:evola/constants/helper/App_helper.dart';
 import 'package:evola/routes.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:web_socket_channel/web_socket_channel.dart';
 
 import '../../../../services/auth_service/auth_api.dart';
 import '../../../../utils.dart' as utils;
 
 class SignInController extends GetxController {
   final TextEditingController emailController = TextEditingController(
-    text: 'seller@example.com',
+    text: 'buyer@example.com',
   );
   final TextEditingController passwordController = TextEditingController(
     text: '012012012',
@@ -44,6 +45,8 @@ class SignInController extends GetxController {
         } else if (authRole == 'Seller') {
           myRoutes.go(CustomRouts.providerHome);
         }
+
+
       } else {
         utils.showCustomToast(text: result.error!);
       }

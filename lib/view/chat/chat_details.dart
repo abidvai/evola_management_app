@@ -2,26 +2,55 @@ import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 import 'package:evola/constants/app_colors.dart';
+import 'package:evola/model/chat/conversion_list_model.dart';
 import 'package:evola/routes.dart';
+import 'package:evola/utils/time_formatter.dart';
 import 'package:evola/view/chat/widgets/custom_offer_accept.dart';
 import 'package:evola/view/chat/widgets/custom_offer_withdraw.dart';
 import 'package:evola/view/chat/widgets/custom_order_confirm.dart';
 import 'package:evola/view/chat/widgets/text_item.dart';
+import 'package:evola/view/provider/message/controller/chat_details_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:evola/utils.dart' as utils;
+import 'package:get/get.dart';
+import 'package:get/get_core/src/get_main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ChatDetailsScreen extends StatefulWidget {
-  const ChatDetailsScreen({super.key});
+  final ConversationListModel chatsDetails;
+
+  const ChatDetailsScreen({super.key, required this.chatsDetails});
 
   @override
   State<ChatDetailsScreen> createState() => _ChatDetailsScreenState();
 }
 
 class _ChatDetailsScreenState extends State<ChatDetailsScreen> {
-  final _header = Container(
+  late ChatDetailsController chatDetailsController;
+
+  List<Uint8List> images = [];
+  List<File> imageFiles = [];
+
+  String _userType = 'Buyer';
+
+  @override
+  void initState() {
+    super.initState();
+
+    SharedPreferences.getInstance().then((localStorage) {
+      setState(() {
+        _userType = localStorage.getString('selected_role')!;
+      });
+
+      chatDetailsController = Get.put(
+        ChatDetailsController(convoId: widget.chatsDetails.id),
+      );
+    });
+  }
+
+  late final _header = Container(
     width: double.infinity,
     padding: EdgeInsets.only(left: 20.w, right: 20.w, bottom: 12.w),
     decoration: BoxDecoration(
@@ -57,11 +86,18 @@ class _ChatDetailsScreenState extends State<ChatDetailsScreen> {
               ),
               ClipRRect(
                 borderRadius: BorderRadius.circular(26.r),
-                child: Image.asset(
-                  'assets/images/temp/user_3.jpg',
+                child: Image.network(
+                  widget.chatsDetails.chatWith?.photo ?? '',
                   width: 48.h,
                   height: 48.h,
                   fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) {
+                    return Icon(
+                      Icons.person,
+                      color: AppColors.primary,
+                      size: 24.h,
+                    );
+                  },
                 ),
               ),
               Container(
@@ -84,7 +120,7 @@ class _ChatDetailsScreenState extends State<ChatDetailsScreen> {
         ),
         SizedBox(height: 6.h),
         Text(
-          'Danial S.',
+          widget.chatsDetails.chatWith?.fullName ?? '',
           style: TextStyle(
             color: AppColors.text,
             fontSize: 18.sp,
@@ -92,28 +128,14 @@ class _ChatDetailsScreenState extends State<ChatDetailsScreen> {
           ),
         ),
         Text(
-          '2:00 am',
+          TimeFormatter.formatTimeCreatedAt(
+            widget.chatsDetails.chatWith?.lastLogin ?? DateTime.now(),
+          ),
           style: TextStyle(color: AppColors.hintText, fontSize: 12.sp),
         ),
       ],
     ),
   );
-
-  List<Uint8List> images = [];
-  List<File> imageFiles = [];
-
-  String _userType = 'customer';
-
-  @override
-  void initState() {
-    super.initState();
-
-    SharedPreferences.getInstance().then((localStorage) {
-      setState(() {
-        _userType = localStorage.getString('selected_role')!;
-      });
-    });
-  }
 
   Widget _bottomBar(BuildContext context) {
     return Container(
@@ -262,7 +284,7 @@ class _ChatDetailsScreenState extends State<ChatDetailsScreen> {
                   ),
                 ),
                 SizedBox(width: 8.w),
-                if (_userType == 'provider')
+                if (_userType == 'Seller')
                   GestureDetector(
                     onTap: () {
                       myRoutes.push(CustomRouts.customOffer);
@@ -367,49 +389,21 @@ class _ChatDetailsScreenState extends State<ChatDetailsScreen> {
                   child: Column(
                     children: [
                       SizedBox(height: 36.h),
-                      TextItemWidget(
-                        text:
-                            'Hey Dnial, I need photographer for a wedding event, do you have time to discuss?',
-                        myText: true,
-                      ),
-                      TextItemWidget(
-                        text: 'Yes I\'m available!',
-                        myText: false,
-                      ),
-                      TextItemWidget(
-                        text:
-                            'Okay then send me a custom offer but the price should be around under 1k',
-                        myText: true,
-                      ),
-                      TextItemWidget(
-                        text: 'Well I think i can send you a custom offer!',
-                        myText: false,
-                      ),
-                      TextItemWidget(
-                        text:
-                            'Hey Dnial, I need photographer for a wedding event, do you have time to discuss?',
-                        myText: true,
-                      ),
-                      TextItemWidget(
-                        text: 'Yes I\'m available!',
-                        myText: false,
-                      ),
-                      TextItemWidget(
-                        text:
-                            'Okay then send me a custom offer but the price should be around under 1k',
-                        myText: true,
-                      ),
-                      TextItemWidget(
-                        text: 'Well I think i can send you a custom offer!',
-                        myText: false,
-                      ),
-                      if (_userType == 'customer')
-                      CustomOfferAccept(),
-                      if (_userType == 'provider')
-                      CustomOfferWithdraw(),
+                      ...chatDetailsController.messages.map((chat) {
+                        return TextItemWidget(
+                          text: chat.text ?? '',
+                          myText: chat.myText,
+                          time: chat.createdAt ?? DateTime.now(),
+                        );
+                      }),
+
+
+                      if (_userType == 'customer') CustomOfferAccept(),
+                      if (_userType == 'provider') CustomOfferWithdraw(),
                       TextItemWidget(
                         text: 'I will accept the offer soon.',
                         myText: true,
+                        time: DateTime.now(),
                       ),
                       CustomOrderConfirm(),
                     ],

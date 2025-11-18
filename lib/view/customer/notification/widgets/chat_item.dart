@@ -1,10 +1,15 @@
 import 'package:evola/constants/app_colors.dart';
+import 'package:evola/model/chat/conversion_list_model.dart';
 import 'package:evola/routes.dart';
+import 'package:evola/utils/time_formatter.dart';
+import 'package:evola/view/chat/chat_details.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class ChatItem extends StatefulWidget {
-  const ChatItem({super.key});
+  final ConversationListModel chats;
+
+  const ChatItem({super.key, required this.chats});
 
   @override
   State<ChatItem> createState() => _ChatItemState();
@@ -15,7 +20,13 @@ class _ChatItemState extends State<ChatItem> {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () {
-        myRoutes.push(CustomRouts.chatDetails);
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => ChatDetailsScreen(chatsDetails: widget.chats),
+          ),
+        );
+        // myRoutes.push(CustomRouts.chatDetails);
       },
       child: Container(
         width: double.infinity,
@@ -30,11 +41,27 @@ class _ChatItemState extends State<ChatItem> {
               ),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(26.r),
-                child: Image.asset(
-                  'assets/images/temp/user_3.jpg',
+                child: Image.network(
+                  widget.chats.chatWith?.photo ?? '',
                   width: 48.h,
                   height: 48.h,
                   fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) {
+                    return Container(
+                      width: 48.h,
+                      height: 48.w,
+                      decoration: BoxDecoration(
+                        color: Colors.blue.withValues(alpha: 0.3)
+                      ),
+                      child: Center(
+                        child: Icon(
+                          Icons.person,
+                          color: AppColors.primary,
+                          size: 30.h,
+                        ),
+                      ),
+                    );
+                  },
                 ),
               ),
             ),
@@ -50,7 +77,7 @@ class _ChatItemState extends State<ChatItem> {
                       children: [
                         Expanded(
                           child: Text(
-                            'Danial S.',
+                            widget.chats.chatWith?.fullName ?? '',
                             style: TextStyle(
                               color: AppColors.text,
                               fontSize: 16.sp,
@@ -59,7 +86,9 @@ class _ChatItemState extends State<ChatItem> {
                           ),
                         ),
                         Text(
-                          '01.06.25',
+                          TimeFormatter.formatTimeCreatedAt(
+                            widget.chats.lastMessage?.createdAt,
+                          ),
                           style: TextStyle(
                             color: AppColors.hintText,
                             fontSize: 12.sp,
@@ -67,8 +96,8 @@ class _ChatItemState extends State<ChatItem> {
                         ),
                       ],
                     ),
-                    Text(
-                      'Ready for your event?',
+                    if(widget.chats.lastMessage!= null) Text(
+                      widget.chats.lastMessage?.text ?? '',
                       style: TextStyle(
                         color: AppColors.hintText,
                         fontSize: 14.sp,
