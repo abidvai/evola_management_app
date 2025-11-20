@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:evola/constants/app_colors.dart';
 import 'package:evola/model/home/services_model.dart';
 import 'package:evola/view/customer/favorite/controller/favourite_controller.dart';
@@ -7,8 +8,6 @@ import 'package:evola/widgets/primary_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-
-import '../utils.dart' as utils;
 import '../view/service/service_details_ex.dart';
 
 class ServiceShowingCard extends StatelessWidget {
@@ -45,13 +44,13 @@ class ServiceShowingCard extends StatelessWidget {
                   tag: model.id ?? 0,
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(8.r),
-                    child: FadeInImage.assetNetwork(
-                      width: 164.w,
-                      height: 126.h,
+                    child: CachedNetworkImage(
+                        width: 164.w,
+                        height: 126.h,
                       fit: BoxFit.cover,
-                      placeholder: 'assets/images/logo.png',
-                      image:
-                          model.coverPhoto!,
+                      imageUrl: model.coverPhoto ?? '',
+                      placeholder: (context, url) => Container(decoration: BoxDecoration(color: Colors.grey.withValues(alpha: 0.3)),),
+                      errorWidget: (context, url, error) => Icon(Icons.error),
                     ),
                   ),
                 ),

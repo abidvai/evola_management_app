@@ -1,13 +1,13 @@
 
 class ConversationListModel {
-  final int id;
+  final int? id;
   final String? conversationId;
   final List<dynamic>? currentlyInInbox;
   final ChatWith? chatWith;
   final LastMessage? lastMessage;
 
   ConversationListModel({
-    required this.id,
+    this.id,
     this.conversationId,
     this.currentlyInInbox,
     this.chatWith,

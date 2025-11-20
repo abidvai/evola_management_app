@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:evola/constants/app_colors.dart';
 import 'package:evola/model/order_model/order_history_model.dart';
 import 'package:evola/routes.dart';
@@ -94,11 +95,17 @@ class OrderScreen extends StatelessWidget {
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(12.r),
-              child: Image.network(
-                image,
-                width: double.infinity,
+              child: CachedNetworkImage(
+                imageUrl: image,
                 height: 160.h,
+                width: double.infinity,
                 fit: BoxFit.cover,
+                placeholder: (context, url) => Container(
+                  decoration: BoxDecoration(
+                    color: Colors.grey.withValues(alpha: 0.3),
+                  ),
+                ),
+                errorWidget: (context, url, error) => Icon(Icons.error),
               ),
             ),
             SizedBox(height: 12.h),

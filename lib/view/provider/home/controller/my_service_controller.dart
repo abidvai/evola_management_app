@@ -15,8 +15,13 @@ class MyServiceController extends GetxController {
   RxBool isEditable = RxBool(false);
   RxInt selectedServiceId = (-1).obs;
 
-  RxList<ProviderServiceModel> providerServiceList = <ProviderServiceModel>[].obs;
-  RxList<ProviderServiceModel> filteredServiceList = <ProviderServiceModel>[].obs;
+  RxList<ProviderServiceModel> providerServiceList =
+      <ProviderServiceModel>[].obs;
+  RxList<ProviderServiceModel> filteredServiceList =
+      <ProviderServiceModel>[].obs;
+
+  RxList<ProviderServiceModel> approvedServiceList =
+      <ProviderServiceModel>[].obs;
 
   void toggleEditable(int serviceId) {
     if (selectedServiceId.value == serviceId) {
@@ -27,16 +32,6 @@ class MyServiceController extends GetxController {
     }
   }
 
-  @override
-  void onInit() {
-    super.onInit();
-    fetchProviderService();
-
-    everAll([selectedOption, providerServiceList], (_) {
-      filteredService();
-    });
-  }
-
   Future<void> fetchProviderService() async {
     try {
       isLoading.value = true;
@@ -44,11 +39,7 @@ class MyServiceController extends GetxController {
 
       if (result.data!.isNotEmpty) {
         providerServiceList.assignAll(result.data!);
-      } else {
-        // utils.showCustomToast(
-        //   text: result.error ?? 'error while fetching data!',
-        // );
-      }
+      } else {}
     } catch (e) {
       print(e);
     } finally {
@@ -66,11 +57,7 @@ class MyServiceController extends GetxController {
       if (result.data!) {
         fetchProviderService();
         refresh();
-      } else {
-        // utils.showCustomToast(
-        //   text: result.error ?? 'error while fetching data!',
-        // );
-      }
+      } else {}
     } catch (e) {
       print(e);
     } finally {
@@ -86,5 +73,27 @@ class MyServiceController extends GetxController {
         return service.status == selected;
       }),
     );
+  }
+
+  void approvedService() {
+    approvedServiceList.assignAll(
+      providerServiceList.where((service) {
+        return service.status == 'Approved';
+      }),
+    );
+  }
+
+  @override
+  void onInit() {
+    super.onInit();
+    fetchProviderService();
+
+    everAll([selectedOption, providerServiceList], (_) {
+      filteredService();
+    });
+
+    ever(providerServiceList, (_) {
+      approvedService();
+    });
   }
 }

@@ -24,7 +24,7 @@ class ChatNotifyController extends GetxController {
       if (response.data != null) {
         conversationList.assignAll(response.data?? []);
       } else {
-        utils.showCustomToast(text: response.error!);
+        utils.showCustomToast(text: response.error ?? '');
       }
     } catch (e) {
       print(e);
@@ -33,20 +33,9 @@ class ChatNotifyController extends GetxController {
     }
   }
 
-  void shakeSocket() async {
-    /// Socket Connection
-
-    final token = await AppHelper.instance.getAccessToken();
-    final wsUrl = Uri.parse('ws://10.10.12.10:3000/ws/chat?token=$token');
-    final channel = WebSocketChannel.connect(wsUrl);
-
-    await channel.ready;
-  }
-
   @override
   void onInit() {
     super.onInit();
     getConversationList();
-    shakeSocket();
   }
 }

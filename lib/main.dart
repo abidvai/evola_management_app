@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:evola/constants/credential.dart';
+import 'package:evola/view/auth/controller/customer/signIn_controller.dart';
 import 'package:evola/view/auth/controller/provider/provider_signup_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -25,6 +26,8 @@ GlobalKey<ScaffoldState> scaffoldKey = GlobalKey<ScaffoldState>();
 final GlobalKey<ScaffoldMessengerState> rootScaffoldMessengerKey =
     GlobalKey<ScaffoldMessengerState>();
 
+WebSocketChannel? channel;
+
 void main() async {
   HttpOverrides.global = MyHttpOverrides();
   WidgetsFlutterBinding.ensureInitialized();
@@ -36,6 +39,7 @@ void main() async {
   ]);
 
   ProviderSignupController providerSignupController = Get.put(ProviderSignupController(), permanent: true);
+  SignInController signInController = Get.put(SignInController(), permanent: true);
 
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   await dotenv.load(fileName: ".env");

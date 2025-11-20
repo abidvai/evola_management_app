@@ -25,7 +25,7 @@ class ChatsModel {
     this.messageType,
     this.seen,
     this.createdAt,
-    this.myText = true,
+    this.myText = true
   });
 
   ChatsModel copyWith({
@@ -41,34 +41,40 @@ class ChatsModel {
     bool? seen,
     DateTime? createdAt,
     bool? myText,
-  }) =>
-      ChatsModel(
-        id: id ?? this.id,
-        conversation: conversation ?? this.conversation,
-        sender: sender ?? this.sender,
-        receiver: receiver ?? this.receiver,
-        text: text ?? this.text,
-        service: service ?? this.service,
-        offer: offer ?? this.offer,
-        media: media ?? this.media,
-        messageType: messageType ?? this.messageType,
-        seen: seen ?? this.seen,
-        createdAt: createdAt ?? this.createdAt,
-        myText: myText ?? this.myText
-      );
+  }) {
+    return ChatsModel(
+      id: id ?? this.id,
+      conversation: conversation ?? this.conversation,
+      sender: sender ?? this.sender,
+      receiver: receiver ?? this.receiver,
+      text: text ?? this.text,
+      service: service ?? this.service,
+      offer: offer ?? this.offer,
+      media: media ?? this.media,
+      messageType: messageType ?? this.messageType,
+      seen: seen ?? this.seen,
+      createdAt: createdAt ?? this.createdAt,
+      myText: myText ?? this.myText
+    );
+  }
 
   factory ChatsModel.fromJson(Map<String, dynamic> json) => ChatsModel(
     id: json["id"],
     conversation: json["conversation"],
-    sender: json["sender"] == null ? null : Receiver.fromJson(json["sender"]),
-    receiver: json["receiver"] == null ? null : Receiver.fromJson(json["receiver"]),
+    sender:
+    json["sender"] == null ? null : Receiver.fromJson(json["sender"]),
+    receiver: json["receiver"] == null
+        ? null
+        : Receiver.fromJson(json["receiver"]),
     text: json["text"],
     service: json["service"],
     offer: json["offer"] == null ? null : Offer.fromJson(json["offer"]),
     media: json["media"],
-    messageType: messageTypeValues.map[json["message_type"]]!,
+    messageType: messageTypeValues.map[json["message_type"]],
     seen: json["seen"],
-    createdAt: json["created_at"] == null ? null : DateTime.parse(json["created_at"]),
+    createdAt: json["created_at"] == null
+        ? null
+        : DateTime.parse(json["created_at"]),
   );
 
   Map<String, dynamic> toJson() => {
@@ -86,11 +92,7 @@ class ChatsModel {
   };
 }
 
-enum MessageType {
-  MEDIA,
-  OFFER,
-  TEXT
-}
+enum MessageType { MEDIA, OFFER, TEXT }
 
 final messageTypeValues = EnumValues({
   "Media": MessageType.MEDIA,
@@ -137,32 +139,40 @@ class Offer {
     String? status,
     Service? service,
     int? receiver,
-  }) =>
-      Offer(
-        id: id ?? this.id,
-        createdAt: createdAt ?? this.createdAt,
-        updatedAt: updatedAt ?? this.updatedAt,
-        description: description ?? this.description,
-        location: location ?? this.location,
-        eventTime: eventTime ?? this.eventTime,
-        eventDate: eventDate ?? this.eventDate,
-        price: price ?? this.price,
-        status: status ?? this.status,
-        service: service ?? this.service,
-        receiver: receiver ?? this.receiver,
-      );
+  }) {
+    return Offer(
+      id: id ?? this.id,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      description: description ?? this.description,
+      location: location ?? this.location,
+      eventTime: eventTime ?? this.eventTime,
+      eventDate: eventDate ?? this.eventDate,
+      price: price ?? this.price,
+      status: status ?? this.status,
+      service: service ?? this.service,
+      receiver: receiver ?? this.receiver,
+    );
+  }
 
   factory Offer.fromJson(Map<String, dynamic> json) => Offer(
     id: json["id"],
-    createdAt: json["created_at"] == null ? null : DateTime.parse(json["created_at"]),
-    updatedAt: json["updated_at"] == null ? null : DateTime.parse(json["updated_at"]),
+    createdAt: json["created_at"] == null
+        ? null
+        : DateTime.parse(json["created_at"]),
+    updatedAt: json["updated_at"] == null
+        ? null
+        : DateTime.parse(json["updated_at"]),
     description: json["description"],
     location: json["location"],
     eventTime: json["event_time"],
-    eventDate: json["event_date"] == null ? null : DateTime.parse(json["event_date"]),
+    eventDate: json["event_date"] == null
+        ? null
+        : DateTime.parse(json["event_date"]),
     price: json["price"],
     status: json["status"],
-    service: json["service"] == null ? null : Service.fromJson(json["service"]),
+    service:
+    json["service"] == null ? null : Service.fromJson(json["service"]),
     receiver: json["receiver"],
   );
 
@@ -173,7 +183,9 @@ class Offer {
     "description": description,
     "location": location,
     "event_time": eventTime,
-    "event_date": "${eventDate!.year.toString().padLeft(4, '0')}-${eventDate!.month.toString().padLeft(2, '0')}-${eventDate!.day.toString().padLeft(2, '0')}",
+    "event_date": eventDate == null
+        ? null
+        : "${eventDate!.year.toString().padLeft(4, '0')}-${eventDate!.month.toString().padLeft(2, '0')}-${eventDate!.day.toString().padLeft(2, '0')}",
     "price": price,
     "status": status,
     "service": service?.toJson(),
@@ -199,13 +211,14 @@ class Service {
     String? title,
     String? coverPhoto,
     String? price,
-  }) =>
-      Service(
-        id: id ?? this.id,
-        title: title ?? this.title,
-        coverPhoto: coverPhoto ?? this.coverPhoto,
-        price: price ?? this.price,
-      );
+  }) {
+    return Service(
+      id: id ?? this.id,
+      title: title ?? this.title,
+      coverPhoto: coverPhoto ?? this.coverPhoto,
+      price: price ?? this.price,
+    );
+  }
 
   factory Service.fromJson(Map<String, dynamic> json) => Service(
     id: json["id"],
@@ -224,48 +237,35 @@ class Service {
 
 class Receiver {
   final int? id;
-  final FullName? fullName;
+  final String? fullName;
   final String? photo;
 
-  Receiver({
-    this.id,
-    this.fullName,
-    this.photo,
-  });
+  Receiver({this.id, this.fullName, this.photo});
 
   Receiver copyWith({
     int? id,
-    FullName? fullName,
+    String? fullName,
     String? photo,
-  }) =>
-      Receiver(
-        id: id ?? this.id,
-        fullName: fullName ?? this.fullName,
-        photo: photo ?? this.photo,
-      );
+  }) {
+    return Receiver(
+      id: id ?? this.id,
+      fullName: fullName ?? this.fullName,
+      photo: photo ?? this.photo,
+    );
+  }
 
   factory Receiver.fromJson(Map<String, dynamic> json) => Receiver(
     id: json["id"],
-    fullName: fullNameValues.map[json["full_name"]]!,
+    fullName: json["full_name"], // String instead of enum
     photo: json["photo"],
   );
 
   Map<String, dynamic> toJson() => {
     "id": id,
-    "full_name": fullNameValues.reverse[fullName],
+    "full_name": fullName,
     "photo": photo,
   };
 }
-
-enum FullName {
-  HASIBUR_RAHMAN_AKASH,
-  MOINUL_HOSSAIN_NABIL
-}
-
-final fullNameValues = EnumValues({
-  "Hasibur Rahman Akash": FullName.HASIBUR_RAHMAN_AKASH,
-  "Moinul Hossain Nabil": FullName.MOINUL_HOSSAIN_NABIL
-});
 
 class EnumValues<T> {
   Map<String, T> map;

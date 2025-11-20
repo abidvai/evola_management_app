@@ -1,4 +1,5 @@
 import 'package:evola/constants/app_colors.dart';
+import 'package:evola/main.dart';
 import 'package:evola/routes.dart';
 import 'package:evola/view/customer/profile/customer_profile_setting.dart';
 import 'package:evola/view/profile/controller/profile_controller.dart';
@@ -112,6 +113,7 @@ class ProviderProfileSetting extends StatelessWidget {
                     height: 48.h,
                     onTap: () async {
                       await AppHelper.instance.clearAllPrefValue();
+                      channel?.sink.close();
                       myRoutes.go(CustomRouts.splash);
                     },
                     backgroundColor: AppColors.text,

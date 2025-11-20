@@ -1,4 +1,5 @@
 import 'package:evola/constants/app_colors.dart';
+import 'package:evola/view/customer/notification/controller/chat_notify_controller.dart';
 import 'package:evola/view/customer/notification/widgets/book_notification.dart';
 import 'package:evola/view/customer/notification/widgets/chat_item.dart';
 import 'package:evola/view/provider/message/controller/provider_chat_controller.dart';
@@ -13,6 +14,7 @@ class ProviderMessageScreen extends StatelessWidget {
   final ProviderChatController providerChatController = Get.put(
     ProviderChatController(),
   );
+  final ChatNotifyController chatNotifyController = Get.put(ChatNotifyController());
 
   Widget _optionSelectorWidget() {
     return Obx(() {

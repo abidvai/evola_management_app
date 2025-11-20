@@ -26,7 +26,6 @@ class _ChatItemState extends State<ChatItem> {
             builder: (_) => ChatDetailsScreen(chatsDetails: widget.chats),
           ),
         );
-        // myRoutes.push(CustomRouts.chatDetails);
       },
       child: Container(
         width: double.infinity,
@@ -51,7 +50,7 @@ class _ChatItemState extends State<ChatItem> {
                       width: 48.h,
                       height: 48.w,
                       decoration: BoxDecoration(
-                        color: Colors.blue.withValues(alpha: 0.3)
+                        color: Colors.blue.withValues(alpha: 0.3),
                       ),
                       child: Center(
                         child: Icon(
@@ -96,13 +95,33 @@ class _ChatItemState extends State<ChatItem> {
                         ),
                       ],
                     ),
-                    if(widget.chats.lastMessage!= null) Text(
-                      widget.chats.lastMessage?.text ?? '',
-                      style: TextStyle(
-                        color: AppColors.hintText,
-                        fontSize: 14.sp,
+                    if (widget.chats.lastMessage?.service != null)
+                      Row(
+                        children: [
+                          Text('Offer'),
+                          // Text(
+                          //   TimeFormatter.formatTimeCreatedAt(
+                          //     widget.chats.lastMessage?.createdAt,
+                          //   ),
+                          // ),
+                        ],
                       ),
-                    ),
+                    if (widget.chats.lastMessage?.media != null)
+                      Text(
+                        'Image',
+                        style: TextStyle(
+                          color: AppColors.hintText,
+                          fontSize: 14.sp,
+                        ),
+                      ),
+                    if (widget.chats.lastMessage != null)
+                      Text(
+                        widget.chats.lastMessage?.text ?? '',
+                        style: TextStyle(
+                          color: AppColors.hintText,
+                          fontSize: 14.sp,
+                        ),
+                      ),
                   ],
                 ),
               ),

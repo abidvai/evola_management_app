@@ -57,8 +57,7 @@ class _CustomOfferScreenState extends State<CustomOfferScreen> {
     ),
   );
 
-  TextEditingController _descriptionController = TextEditingController();
-  TextEditingController _priceController = TextEditingController();
+
 
   ServiceModel? _selectedService;
 
@@ -95,9 +94,7 @@ class _CustomOfferScreenState extends State<CustomOfferScreen> {
     );
   }
 
-  int? _selectedDate;
-  String? _selectedTime;
-  GoogleMapLocation? _selectedLocation;
+
 
   Widget _timeSelectorWidget() {
     return Column(
@@ -286,15 +283,15 @@ class _CustomOfferScreenState extends State<CustomOfferScreen> {
     );
   }
 
-  void _clearEverything() {
-    _selectedService = null;
-    _descriptionController.clear();
-    _priceController.clear();
-    _selectedDate = null;
-    _selectedTime = null;
-    _selectedLocation = null;
-    setState(() {});
-  }
+  // void _clearEverything() {
+  //   _selectedService = null;
+  //   _descriptionController.clear();
+  //   _priceController.clear();
+  //   _selectedDate = null;
+  //   _selectedTime = null;
+  //   _selectedLocation = null;
+  //   setState(() {});
+  // }
 
   @override
   Widget build(BuildContext context) {

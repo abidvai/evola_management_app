@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:evola/constants/app_colors.dart';
 import 'package:evola/model/service_model.dart';
 import 'package:evola/view/customer/favorite/controller/favourite_controller.dart';
@@ -48,14 +49,19 @@ class SavedServiceCard extends StatelessWidget {
                   tag: model.id ?? 0,
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(8.r),
-                    child: FadeInImage.assetNetwork(
+                    child: CachedNetworkImage(
                       width: 164.w,
                       height: 136.h,
                       fit: BoxFit.cover,
-                      placeholder: 'assets/images/logo.png',
-                      image:
+                      imageUrl:
                           model.service?.coverPhoto ??
                           'https://images.pexels.com/photos/1164985/pexels-photo-1164985.jpeg',
+                      placeholder: (context, url) => Container(
+                        decoration: BoxDecoration(
+                          color: Colors.grey.withValues(alpha: 0.3),
+                        ),
+                      ),
+                      errorWidget: (context, url, error) => Icon(Icons.error),
                     ),
                   ),
                 ),
@@ -73,14 +79,14 @@ class SavedServiceCard extends StatelessWidget {
                     height: 28,
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.4),
-                      shape: BoxShape.circle
+                      shape: BoxShape.circle,
                     ),
                     child: IconButton(
                       padding: EdgeInsets.zero,
                       onPressed: () {
                         favouriteController.removeSaved(model.id!);
                       },
-                      icon: Icon(Icons.favorite, color: Colors.red, size: 20.w,),
+                      icon: Icon(Icons.favorite, color: Colors.red, size: 20.w),
                     ),
                   );
                 }),

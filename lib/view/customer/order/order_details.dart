@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:evola/constants/app_colors.dart';
 import 'package:evola/model/order_model/order_history_model.dart';
 import 'package:evola/model/personalizarion/payment_history_model.dart';
@@ -60,13 +61,19 @@ class OrderDetailsScreen extends StatelessWidget {
         children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(6.r),
-            child: Image.network(
-              orderHistoryModel.service?.coverPhoto ?? '',
+            child: CachedNetworkImage(
               width: 62.w,
-              height: 46.w,
-              fit: BoxFit.cover,
+              height: 46.h,
+              imageUrl: orderHistoryModel.service?.coverPhoto ?? '',
+              placeholder: (context, url) => Container(
+                decoration: BoxDecoration(
+                  color: Colors.grey.withValues(alpha: 0.3),
+                ),
+              ),
+              errorWidget: (context, url, error) => Icon(Icons.error),
             ),
           ),
+
           SizedBox(width: 12.w),
           Expanded(
             child: Container(
@@ -377,4 +384,3 @@ class OrderDetailsScreen extends StatelessWidget {
     );
   }
 }
-
