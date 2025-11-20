@@ -1,19 +1,19 @@
 
 class OfferRequest {
-  final String? type;
-  final int? receiver;
-  final int? service;
-  final int? conversation;
-  final String? messageType;
-  final OfferData? offerData;
+  final String type;
+  final int receiver;
+  final int service;
+  final int conversation;
+  final String messageType;
+  final OfferData offerData;
 
   OfferRequest({
-    this.type,
-    this.receiver,
-    this.service,
-    this.conversation,
-    this.messageType,
-    this.offerData,
+    required this.type,
+    required this.receiver,
+    required this.service,
+    required this.conversation,
+    required this.messageType,
+    required this.offerData,
   });
 
   OfferRequest copyWith({
@@ -39,7 +39,7 @@ class OfferRequest {
     service: json["service"],
     conversation: json["conversation"],
     messageType: json["message_type"],
-    offerData: json["offer_data"] == null ? null : OfferData.fromJson(json["offer_data"]),
+    offerData: OfferData.fromJson(json["offer_data"]),
   );
 
   Map<String, dynamic> toJson() => {
@@ -48,29 +48,29 @@ class OfferRequest {
     "service": service,
     "conversation": conversation,
     "message_type": messageType,
-    "offer_data": offerData?.toJson(),
+    "offer_data": offerData.toJson(),
   };
 }
 
 class OfferData {
-  final String? description;
-  final String? location;
-  final String? placeId;
-  final String? latitude;
-  final String? longitude;
-  final String? eventTime;
-  final DateTime? eventDate;
-  final String? price;
+  final String description;
+  final String location;
+  final String placeId;
+  final String latitude;
+  final String longitude;
+  final String eventTime;
+  final String eventDate;
+  final String price;
 
   OfferData({
-    this.description,
-    this.location,
-    this.placeId,
-    this.latitude,
-    this.longitude,
-    this.eventTime,
-    this.eventDate,
-    this.price,
+    required this.description,
+    required this.location,
+    required this.placeId,
+    required this.latitude,
+    required this.longitude,
+    required this.eventTime,
+    required this.eventDate,
+    required this.price,
   });
 
   OfferData copyWith({
@@ -80,7 +80,7 @@ class OfferData {
     String? latitude,
     String? longitude,
     String? eventTime,
-    DateTime? eventDate,
+    String? eventDate,
     String? price,
   }) =>
       OfferData(
@@ -101,7 +101,7 @@ class OfferData {
     latitude: json["latitude"],
     longitude: json["longitude"],
     eventTime: json["event_time"],
-    eventDate: json["event_date"] == null ? null : DateTime.parse(json["event_date"]),
+    eventDate: json["event_date"],
     price: json["price"],
   );
 
@@ -112,7 +112,7 @@ class OfferData {
     "latitude": latitude,
     "longitude": longitude,
     "event_time": eventTime,
-    "event_date": "${eventDate!.year.toString().padLeft(4, '0')}-${eventDate!.month.toString().padLeft(2, '0')}-${eventDate!.day.toString().padLeft(2, '0')}",
+    "event_date": eventDate,
     "price": price,
   };
 }

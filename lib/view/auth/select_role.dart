@@ -7,6 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
+import '../../utils.dart' as utils;
+
 class SelectRoleScreen extends StatelessWidget {
   SelectRoleScreen({super.key});
 
@@ -106,6 +108,10 @@ class SelectRoleScreen extends StatelessWidget {
               child: PrimaryButton(
                 text: 'Continue',
                 onTap: () async {
+                  if(selectRoleController.selectedRole.value.isEmpty) {
+                    utils.showCustomToast(text: 'Please select any user type');
+                    return;
+                  }
                   if (selectRoleController.selectedRole.value == 'Buyer') {
                     await AppHelper.instance.setRole('Buyer');
                     myRoutes.push(CustomRouts.signIn);

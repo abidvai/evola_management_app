@@ -24,6 +24,12 @@ class ChatDetailsController extends GetxController {
 
   RxList<ChatsModel> messages = <ChatsModel>[].obs;
 
+  void a() {
+    messages.map((e) {
+      e.
+    });
+  }
+
   /// ----------------------------
   /// Load Chat History API
   /// ----------------------------

@@ -347,11 +347,11 @@ final myRoutes = GoRouter(
         return const OrderConfirmed();
       },
     ),
-    GoRoute(
-      path: CustomRouts.customOffer,
-      builder: (context, state) {
-        return const CustomOfferScreen();
-      },
-    ),
+    // GoRoute(
+    //   path: CustomRouts.customOffer,
+    //   builder: (context, state) {
+    //     return CustomOfferScreen();
+    //   },
+    // ),
   ],
 );

@@ -7,6 +7,7 @@ import 'package:evola/model/chat/chats_model.dart';
 import 'package:evola/model/chat/conversion_list_model.dart';
 import 'package:evola/routes.dart';
 import 'package:evola/utils/time_formatter.dart';
+import 'package:evola/view/chat/custom_offer.dart';
 import 'package:evola/view/chat/model/sent_message_request.dart';
 import 'package:evola/view/chat/widgets/custom_offer_accept.dart';
 import 'package:evola/view/chat/widgets/custom_offer_withdraw.dart';
@@ -18,8 +19,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:evola/utils.dart' as utils;
 import 'package:get/get.dart';
-import 'package:photo_view/photo_view.dart';
-import 'package:photo_view/photo_view_gallery.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ChatDetailsScreen extends StatefulWidget {
@@ -346,7 +345,17 @@ class _ChatDetailsScreenState extends State<ChatDetailsScreen> {
                 if (_userType == 'Seller')
                   GestureDetector(
                     onTap: () {
-                      myRoutes.push(CustomRouts.customOffer);
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) {
+                            return CustomOfferScreen(
+                              chatsDetails: widget.chatsDetails,
+                            );
+                          },
+                        ),
+                      );
+                      // myRoutes.push(CustomRouts.customOffer);
                     },
                     child: Container(
                       width: 40.w,

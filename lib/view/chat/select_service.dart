@@ -1,20 +1,25 @@
 import 'package:evola/constants/app_colors.dart';
 import 'package:evola/model/service.dart';
 import 'package:evola/routes.dart';
+import 'package:evola/view/provider/home/controller/my_service_controller.dart';
+import 'package:evola/view/provider/home/model/provider_service_model.dart';
+import 'package:evola/view/provider/message/controller/custom_offer_controller.dart';
 import 'package:evola/widgets/primary_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
+import 'package:get/get_core/src/get_main.dart';
 
-class SelectServiceScreen extends StatefulWidget {
-  final Function(ServiceModel) onServiceSelect;
+class SelectServiceScreen extends StatelessWidget {
+  final MyServiceController controller;
+  final CustomOfferController customOfferController;
 
-  const SelectServiceScreen({super.key, required this.onServiceSelect});
+  SelectServiceScreen({
+    super.key,
+    required this.controller,
+    required this.customOfferController
+  });
 
-  @override
-  State<SelectServiceScreen> createState() => _SelectServiceScreenState();
-}
-
-class _SelectServiceScreenState extends State<SelectServiceScreen> {
   final _header = SafeArea(
     bottom: false,
     child: Padding(
@@ -56,102 +61,69 @@ class _SelectServiceScreenState extends State<SelectServiceScreen> {
     ),
   );
 
-  List<ServiceModel> _services = [
-    ServiceModel(
-      favorite: false,
-      image: 'assets/images/temp/service_1.png',
-      price: 150,
-      rating: 4.5,
-      title: 'Rose garden wedding',
-    ),
-    ServiceModel(
-      favorite: false,
-      image: 'assets/images/temp/service_2.png',
-      price: 150,
-      rating: 4.5,
-      title: 'Photography api_services',
-    ),
-    ServiceModel(
-      favorite: false,
-      image: 'assets/images/temp/service_3.png',
-      price: 200,
-      rating: 4.5,
-      title: 'Grooming expert',
-    ),
-    ServiceModel(
-      favorite: false,
-      image: 'assets/images/temp/service_4.png',
-      price: 150,
-      rating: 4.5,
-      title: 'Rose garden wedding',
-    ),
-  ];
-
-  ServiceModel? _selectedService;
-
-  Widget _serviceWidget(ServiceModel service) {
+  Widget _serviceWidget(ProviderServiceModel service) {
     return GestureDetector(
       onTap: () {
-        setState(() {
-          _selectedService = service;
-        });
+        customOfferController.selectedService.value = service;
       },
-      child: Container(
-        width: double.infinity,
-        padding: EdgeInsets.all(10.w),
-        margin: EdgeInsets.only(left: 20.w, right: 20.w, bottom: 18.h),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(12.r),
-          boxShadow: [
-            BoxShadow(
-              color: Color(0xff242424).withValues(alpha: 0.1),
-              blurRadius: 20.w,
-            ),
-          ],
-          border: _selectedService == service
-              ? Border.all(color: AppColors.primary, width: 2.w)
-              : null,
-        ),
-        child: Row(
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(10.r),
-              child: Image.asset(
-                service.image,
-                height: 80.w,
-                width: 112.w,
-                fit: BoxFit.cover,
+      child: Obx(() {
+        return Container(
+          width: double.infinity,
+          padding: EdgeInsets.all(10.w),
+          margin: EdgeInsets.only(left: 20.w, right: 20.w, bottom: 18.h),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(12.r),
+            boxShadow: [
+              BoxShadow(
+                color: Color(0xff242424).withValues(alpha: 0.1),
+                blurRadius: 20.w,
               ),
-            ),
-            SizedBox(width: 18.w),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    service.title,
-                    style: TextStyle(
-                      color: AppColors.text,
-                      fontSize: 14.sp,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  SizedBox(height: 12.h),
-                  Text(
-                    '\$${service.price}',
-                    style: TextStyle(
-                      color: AppColors.text,
-                      fontSize: 18.sp,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
+            ],
+            border: customOfferController.selectedService.value == service
+                ? Border.all(color: AppColors.primary, width: 2.w)
+                : null,
+          ),
+          child: Row(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(10.r),
+                child: Image.network(
+                  service.coverPhoto ?? '',
+                  height: 80.w,
+                  width: 112.w,
+                  fit: BoxFit.cover,
+                ),
               ),
-            ),
-          ],
-        ),
-      ),
+              SizedBox(width: 18.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      service.title ?? '',
+                      style: TextStyle(
+                        color: AppColors.text,
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    SizedBox(height: 12.h),
+                    Text(
+                      '\$${service.price}',
+                      style: TextStyle(
+                        color: AppColors.text,
+                        fontSize: 18.sp,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      }),
     );
   }
 
@@ -172,8 +144,13 @@ class _SelectServiceScreenState extends State<SelectServiceScreen> {
                 width: double.infinity,
                 height: double.infinity,
                 child: SingleChildScrollView(
+                  padding: EdgeInsets.zero,
                   child: Column(
-                    children: _services.map(_serviceWidget).toList(),
+                    children: [
+                      ...controller.approvedServiceList.map((service) {
+                        return _serviceWidget(service);
+                      }).toList(),
+                    ],
                   ),
                 ),
               ),
@@ -181,12 +158,12 @@ class _SelectServiceScreenState extends State<SelectServiceScreen> {
             SafeArea(
               top: false,
               child: PrimaryButton(
-                disabled: _selectedService == null,
+                disabled: customOfferController.selectedService.value == null,
                 text: 'Custom Service',
                 margin: EdgeInsets.symmetric(horizontal: 20.w),
                 onTap: () {
-                  if (_selectedService != null) {
-                    widget.onServiceSelect(_selectedService!);
+                  if (customOfferController.selectedService.value != null) {
+                    // widget.onServiceSelect(customOfferController.selectedService.value!);
                     Navigator.of(context).pop();
                   }
                 },

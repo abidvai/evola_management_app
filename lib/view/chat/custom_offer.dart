@@ -3,6 +3,9 @@ import 'package:evola/env.dart';
 import 'package:evola/model/service.dart';
 import 'package:evola/routes.dart';
 import 'package:evola/view/chat/select_service.dart';
+import 'package:evola/view/provider/home/model/provider_service_model.dart';
+import 'package:evola/view/provider/message/controller/custom_offer_controller.dart';
+import 'package:evola/view/provider/message/model/offer_request_model.dart';
 import 'package:evola/widgets/google_map.dart';
 import 'package:evola/widgets/input_field_v_one.dart';
 import 'package:evola/widgets/primary_button.dart';
@@ -10,291 +13,277 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:evola/utils.dart' as utils;
+import 'package:get/get.dart';
+import 'package:get/get_core/src/get_main.dart';
 
-class CustomOfferScreen extends StatefulWidget {
-  const CustomOfferScreen({super.key});
+import '../../model/chat/conversion_list_model.dart';
+import '../provider/home/controller/my_service_controller.dart';
 
-  @override
-  State<CustomOfferScreen> createState() => _CustomOfferScreenState();
-}
+class CustomOfferScreen extends StatelessWidget {
+  final ConversationListModel chatsDetails;
 
-class _CustomOfferScreenState extends State<CustomOfferScreen> {
-  final _header = SafeArea(
-    bottom: false,
-    child: Row(
-      children: [
-        GestureDetector(
-          onTap: () {
-            myRoutes.pop();
-          },
-          child: Container(
-            width: 40.w,
-            height: 40.w,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: AppColors.border,
-            ),
-            child: Center(
-              child: Icon(
-                Icons.arrow_back_ios_rounded,
-                size: 16.w,
-                color: AppColors.text,
-              ),
-            ),
-          ),
-        ),
-        Spacer(flex: 1),
-        Text(
-          'Custom Offer',
-          style: TextStyle(
-            color: AppColors.text,
-            fontSize: 24.sp,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        Spacer(flex: 2),
-      ],
-    ),
+  CustomOfferScreen({super.key, required this.chatsDetails});
+
+  final CustomOfferController customOfferController = Get.put(
+    CustomOfferController(),
+  );
+  final MyServiceController myServiceController = Get.put(
+    MyServiceController(),
   );
 
-
-
-  ServiceModel? _selectedService;
-
   @override
-  void initState() {
-    super.initState();
-  }
-
-  @override
-  void dispose() {
-    _descriptionController.dispose();
-    _priceController.dispose();
-    super.dispose();
-  }
-
-  void _selectLocation() {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) {
-          return GoogleMapScreen(
-            apiKey: EnvHandler.load().googleMapApiKey,
-            initialPosition: _selectedLocation == null
-                ? null
-                : _selectedLocation!.position,
-            onLocationSelect: (location) {
-              setState(() {
-                _selectedLocation = location;
-              });
-              Navigator.of(context).pop();
+  Widget build(BuildContext context) {
+    final _header = SafeArea(
+      bottom: false,
+      child: Row(
+        children: [
+          GestureDetector(
+            onTap: () {
+              myRoutes.pop();
             },
-          );
-        },
-      ),
-    );
-  }
-
-
-
-  Widget _timeSelectorWidget() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Select Time',
-          style: TextStyle(
-            color: Color(0xff4A4A4A),
-            fontSize: 16.sp,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-        SizedBox(height: 6.h),
-        GestureDetector(
-          onTap: () async {
-            final time = await showTimePicker(
-              context: context,
-              initialTime: TimeOfDay(hour: 9, minute: 30),
-            );
-
-            setState(() {
-              _selectedTime = time!.format(context);
-            });
-          },
-          child: Container(
-            width: (1.sw - 40.w - 12.w) / 2,
-            height: 48.h,
-            padding: EdgeInsets.symmetric(horizontal: 12.w),
-            decoration: BoxDecoration(
-              border: Border.all(color: AppColors.border),
-              borderRadius: BorderRadius.circular(8.r),
-            ),
-            child: Row(
-              children: [
-                SvgPicture.asset(
-                  'assets/icons/clock.svg',
-                  width: 20.w,
-                  color: AppColors.primary,
+            child: Container(
+              width: 40.w,
+              height: 40.w,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: AppColors.border,
+              ),
+              child: Center(
+                child: Icon(
+                  Icons.arrow_back_ios_rounded,
+                  size: 16.w,
+                  color: AppColors.text,
                 ),
-                SizedBox(width: 12.w),
-                Expanded(
-                  child: Text(
-                    _selectedTime == null ? 'Select' : _selectedTime!,
-                    style: TextStyle(
-                      color: AppColors.hintText,
-                      fontSize: 14.sp,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _dateSelectorWidget() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Select Date',
-          style: TextStyle(
-            color: Color(0xff4A4A4A),
-            fontSize: 16.sp,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-        SizedBox(height: 6.h),
-        GestureDetector(
-          onTap: () async {
-            final date = await showDatePicker(
-              context: context,
-              firstDate: DateTime(1980),
-              lastDate: DateTime(2025),
-              initialDate: DateTime.now(),
-            );
-            if (date == null) return;
-
-            setState(() {
-              _selectedDate = date.millisecondsSinceEpoch;
-            });
-          },
-          child: Container(
-            width: (1.sw - 40.w - 12.w) / 2,
-            height: 48.h,
-            padding: EdgeInsets.symmetric(horizontal: 12.w),
-            decoration: BoxDecoration(
-              border: Border.all(color: AppColors.border),
-              borderRadius: BorderRadius.circular(8.r),
-              color: Colors.transparent,
-            ),
-            child: Row(
-              children: [
-                SvgPicture.asset(
-                  'assets/icons/calender.svg',
-                  width: 20.w,
-                  color: AppColors.primary,
-                ),
-                SizedBox(width: 12.w),
-                Expanded(
-                  child: Text(
-                    _selectedDate == null
-                        ? 'Select'
-                        : utils.prettyDate(_selectedDate!),
-                    style: TextStyle(
-                      color: AppColors.hintText,
-                      fontSize: 14.sp,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _serviceWidget(ServiceModel service) {
-    return GestureDetector(
-      onTap: () {
-        setState(() {
-          _selectedService = service;
-        });
-      },
-      child: Container(
-        width: double.infinity,
-        padding: EdgeInsets.all(10.w),
-        margin: EdgeInsets.only(left: 20.w, right: 20.w, bottom: 18.h),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(12.r),
-          boxShadow: [
-            BoxShadow(
-              color: Color(0xff242424).withValues(alpha: 0.1),
-              blurRadius: 20.w,
-            ),
-          ],
-        ),
-        child: Row(
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(10.r),
-              child: Image.asset(
-                service.image,
-                height: 80.w,
-                width: 112.w,
-                fit: BoxFit.cover,
               ),
             ),
-            SizedBox(width: 18.w),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+          ),
+          Spacer(flex: 1),
+          Text(
+            'Custom Offer',
+            style: TextStyle(
+              color: AppColors.text,
+              fontSize: 24.sp,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          Spacer(flex: 2),
+        ],
+      ),
+    );
+
+    void _selectLocation() {
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (context) {
+            return Obx(() {
+              return GoogleMapScreen(
+                apiKey: EnvHandler.load().googleMapApiKey,
+                initialPosition:
+                    customOfferController.selectedLocation.value == null
+                    ? null
+                    : customOfferController.selectedLocation.value!.position,
+                onLocationSelect: (location) {
+                  customOfferController.selectedLocation.value = location;
+
+                  // setState(() {
+                  //   _selectedLocation = location;
+                  // });
+                  Navigator.of(context).pop();
+                },
+              );
+            });
+          },
+        ),
+      );
+    }
+
+    Widget _timeSelectorWidget() {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Select Time',
+            style: TextStyle(
+              color: Color(0xff4A4A4A),
+              fontSize: 16.sp,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          SizedBox(height: 6.h),
+          GestureDetector(
+            onTap: () async {
+              final time = await showTimePicker(
+                context: context,
+                initialTime: TimeOfDay(hour: 9, minute: 30),
+              );
+              customOfferController.selectedTime.value = time!.format(context);
+            },
+            child: Container(
+              width: (1.sw - 40.w - 12.w) / 2,
+              height: 48.h,
+              padding: EdgeInsets.symmetric(horizontal: 12.w),
+              decoration: BoxDecoration(
+                border: Border.all(color: AppColors.border),
+                borderRadius: BorderRadius.circular(8.r),
+              ),
+              child: Row(
                 children: [
-                  Text(
-                    service.title,
-                    style: TextStyle(
-                      color: AppColors.text,
-                      fontSize: 14.sp,
-                      fontWeight: FontWeight.w500,
-                    ),
+                  SvgPicture.asset(
+                    'assets/icons/clock.svg',
+                    width: 20.w,
+                    color: AppColors.primary,
                   ),
-                  SizedBox(height: 12.h),
-                  Text(
-                    '\$${service.price}',
-                    style: TextStyle(
-                      color: AppColors.text,
-                      fontSize: 18.sp,
-                      fontWeight: FontWeight.w600,
+                  SizedBox(width: 12.w),
+                  Expanded(
+                    child: Text(
+                      customOfferController.selectedTime.value.isEmpty
+                          ? 'Select'
+                          : customOfferController.selectedTime.value,
+                      style: TextStyle(
+                        color: AppColors.hintText,
+                        fontSize: 14.sp,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                 ],
               ),
             ),
-          ],
+          ),
+        ],
+      );
+    }
+
+    Widget _dateSelectorWidget() {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Select Date',
+            style: TextStyle(
+              color: Color(0xff4A4A4A),
+              fontSize: 16.sp,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          SizedBox(height: 6.h),
+          Obx(() {
+            return GestureDetector(
+              onTap: () async {
+                final date = await showDatePicker(
+                  context: context,
+                  firstDate: DateTime(1980),
+                  lastDate: DateTime(2050),
+                  initialDate: DateTime.now(),
+                );
+                if (date == null) return;
+
+                customOfferController.selectedDate.value =
+                    date.millisecondsSinceEpoch;
+              },
+              child: Container(
+                width: (1.sw - 40.w - 12.w) / 2,
+                height: 48.h,
+                padding: EdgeInsets.symmetric(horizontal: 12.w),
+                decoration: BoxDecoration(
+                  border: Border.all(color: AppColors.border),
+                  borderRadius: BorderRadius.circular(8.r),
+                  color: Colors.transparent,
+                ),
+                child: Row(
+                  children: [
+                    SvgPicture.asset(
+                      'assets/icons/calender.svg',
+                      width: 20.w,
+                      color: AppColors.primary,
+                    ),
+                    SizedBox(width: 12.w),
+                    Expanded(
+                      child: Text(
+                        customOfferController.selectedDate.value == 0
+                            ? 'Select'
+                            : utils.prettyDate(
+                                customOfferController.selectedDate.value,
+                              ),
+                        style: TextStyle(
+                          color: AppColors.hintText,
+                          fontSize: 14.sp,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }),
+        ],
+      );
+    }
+
+    Widget _serviceWidget(ProviderServiceModel service) {
+      return GestureDetector(
+        onTap: () {
+          customOfferController.selectedService.value?.id == service.id;
+        },
+        child: Container(
+          width: double.infinity,
+          padding: EdgeInsets.all(10.w),
+          margin: EdgeInsets.only(left: 20.w, right: 20.w, bottom: 18.h),
+          decoration: BoxDecoration(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(12.r),
+            boxShadow: [
+              BoxShadow(
+                color: Color(0xff242424).withValues(alpha: 0.1),
+                blurRadius: 20.w,
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(10.r),
+                child: Image.network(
+                  service.coverPhoto ?? '',
+                  height: 80.w,
+                  width: 112.w,
+                  fit: BoxFit.cover,
+                ),
+              ),
+              SizedBox(width: 18.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      service.title ?? '',
+                      style: TextStyle(
+                        color: AppColors.text,
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    SizedBox(height: 12.h),
+                    Text(
+                      '\$${service.price}',
+                      style: TextStyle(
+                        color: AppColors.text,
+                        fontSize: 18.sp,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
-      ),
-    );
-  }
+      );
+    }
 
-  // void _clearEverything() {
-  //   _selectedService = null;
-  //   _descriptionController.clear();
-  //   _priceController.clear();
-  //   _selectedDate = null;
-  //   _selectedTime = null;
-  //   _selectedLocation = null;
-  //   setState(() {});
-  // }
-
-  @override
-  Widget build(BuildContext context) {
     return Scaffold(
       body: Container(
         width: double.infinity,
@@ -328,11 +317,9 @@ class _CustomOfferScreenState extends State<CustomOfferScreen> {
                               MaterialPageRoute(
                                 builder: (context) {
                                   return SelectServiceScreen(
-                                    onServiceSelect: (service) {
-                                      setState(() {
-                                        _selectedService = service;
-                                      });
-                                    },
+                                    controller: myServiceController,
+                                    customOfferController:
+                                        customOfferController,
                                   );
                                 },
                               ),
@@ -353,50 +340,54 @@ class _CustomOfferScreenState extends State<CustomOfferScreen> {
                   ],
                 ),
               ),
-              if (_selectedService == null)
-                GestureDetector(
-                  onTap: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) {
-                          return SelectServiceScreen(
-                            onServiceSelect: (service) {
-                              setState(() {
-                                _selectedService = service;
-                              });
-                            },
-                          );
-                        },
-                      ),
-                    );
-                  },
-                  child: Container(
-                    width: double.infinity,
-                    height: 112.h,
-                    margin: EdgeInsets.symmetric(horizontal: 20.w),
-                    decoration: BoxDecoration(
-                      color: AppColors.surface,
-                      borderRadius: BorderRadius.circular(16.w),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Color(0xff242424).withValues(alpha: 0.1),
-                          blurRadius: 20.r,
+
+              Obx(() {
+                if (customOfferController.selectedService.value == null) {
+                  return GestureDetector(
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (context) {
+                            return SelectServiceScreen(
+                              controller: myServiceController,
+                              customOfferController: customOfferController,
+                            );
+                          },
                         ),
-                      ],
-                    ),
-                    child: Center(
-                      child: Text(
-                        'Select',
-                        style: TextStyle(
-                          color: AppColors.primary,
-                          fontSize: 16.sp,
-                          fontWeight: FontWeight.w600,
+                      );
+                    },
+                    child: Container(
+                      width: double.infinity,
+                      height: 112.h,
+                      margin: EdgeInsets.symmetric(horizontal: 20.w),
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(16.w),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Color(0xff242424).withValues(alpha: 0.1),
+                            blurRadius: 20.r,
+                          ),
+                        ],
+                      ),
+                      child: Center(
+                        child: Text(
+                          'Select',
+                          style: TextStyle(
+                            color: AppColors.primary,
+                            fontSize: 16.sp,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ),
-              if (_selectedService != null) _serviceWidget(_selectedService!),
+                  );
+                } else {
+                  return _serviceWidget(
+                    customOfferController.selectedService.value!,
+                  );
+                }
+              }),
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: 20.w),
                 child: Column(
@@ -406,7 +397,7 @@ class _CustomOfferScreenState extends State<CustomOfferScreen> {
                     InputFieldVOne(
                       title: 'Description',
                       hintText: 'Your description goes here...',
-                      controller: _descriptionController,
+                      controller: customOfferController.descriptionController,
                       minLines: 4,
                       maxLines: 4,
                     ),
@@ -420,49 +411,59 @@ class _CustomOfferScreenState extends State<CustomOfferScreen> {
                       ),
                     ),
                     SizedBox(height: 6.h),
-                    GestureDetector(
-                      onTap: _selectLocation,
-                      child: Container(
-                        width: double.infinity,
-                        height: 48.h,
-                        padding: EdgeInsets.symmetric(horizontal: 12.w),
-                        decoration: BoxDecoration(
-                          border: Border.all(color: AppColors.border),
-                          borderRadius: BorderRadius.circular(8.r),
-                        ),
-                        child: Row(
-                          children: [
-                            SvgPicture.asset(
-                              'assets/icons/location.svg',
-                              width: 24.w,
-                              color: AppColors.primary,
-                            ),
-                            SizedBox(width: 12.w),
-                            Expanded(
-                              child: Text(
-                                _selectedLocation == null
-                                    ? 'Select address'
-                                    : _selectedLocation!.name,
-                                style: TextStyle(
-                                  color: AppColors.hintText,
-                                  fontSize: 14.sp,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                    Obx(() {
+                      return GestureDetector(
+                        onTap: _selectLocation,
+                        child: Container(
+                          width: double.infinity,
+                          height: 48.h,
+                          padding: EdgeInsets.symmetric(horizontal: 12.w),
+                          decoration: BoxDecoration(
+                            border: Border.all(color: AppColors.border),
+                            borderRadius: BorderRadius.circular(8.r),
+                          ),
+                          child: Row(
+                            children: [
+                              SvgPicture.asset(
+                                'assets/icons/location.svg',
+                                width: 24.w,
+                                color: AppColors.primary,
                               ),
-                            ),
-                          ],
+                              SizedBox(width: 12.w),
+                              Expanded(
+                                child: Text(
+                                  customOfferController
+                                              .selectedLocation
+                                              .value ==
+                                          null
+                                      ? 'Select address'
+                                      : customOfferController
+                                            .selectedLocation
+                                            .value!
+                                            .name,
+                                  style: TextStyle(
+                                    color: AppColors.hintText,
+                                    fontSize: 14.sp,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                    ),
+                      );
+                    }),
                     SizedBox(height: 24.h),
-                    Row(
-                      children: [
-                        _timeSelectorWidget(),
-                        SizedBox(width: 12.w),
-                        _dateSelectorWidget(),
-                      ],
-                    ),
+                    Obx(() {
+                      return Row(
+                        children: [
+                          _timeSelectorWidget(),
+                          SizedBox(width: 12.w),
+                          _dateSelectorWidget(),
+                        ],
+                      );
+                    }),
                     SizedBox(height: 24.h),
                     Text(
                       'Price',
@@ -491,7 +492,7 @@ class _CustomOfferScreenState extends State<CustomOfferScreen> {
                           SizedBox(width: 12.w),
                           Expanded(
                             child: TextField(
-                              controller: _priceController,
+                              controller: customOfferController.priceController,
                               decoration: InputDecoration(
                                 isDense: true,
                                 border: InputBorder.none,
@@ -515,7 +516,9 @@ class _CustomOfferScreenState extends State<CustomOfferScreen> {
                         Expanded(
                           child: PrimaryButton(
                             text: 'Reset',
-                            onTap: _clearEverything,
+                            onTap: () {
+                              customOfferController.clearAll();
+                            },
                             disabled: true,
                           ),
                         ),
@@ -524,10 +527,41 @@ class _CustomOfferScreenState extends State<CustomOfferScreen> {
                           child: PrimaryButton(
                             text: 'Send Offer',
                             onTap: () {
+                              if (customOfferController.selectedService.value == null ||
+                                  customOfferController.descriptionController.text.isEmpty ||
+                                  customOfferController.selectedLocation.value == null ||
+                                  customOfferController.selectedTime.value.isEmpty ||
+                                  customOfferController.selectedDate.value == 0 ||
+                                  customOfferController.priceController.text.isEmpty) {
+                                utils.showCustomToast(text: 'Please fill up all the fields');
+                                return;
+                              }
+
+                              final service = customOfferController.selectedService.value!;
+                              final data = OfferRequest(
+                                type: 'chat.message',
+                                receiver: chatsDetails.chatWith?.id ?? 0,
+                                service: service.id!,
+                                conversation: chatsDetails.id ?? 0,
+                                messageType: 'Offer',
+                                offerData: OfferData(
+                                  description: customOfferController.descriptionController.text,
+                                  location: customOfferController.selectedLocation.value!.name,
+                                  placeId: customOfferController.selectedLocation.value!.placeId,
+                                  latitude: customOfferController.selectedLocation.value!.position.latitude.toString(),
+                                  longitude: customOfferController.selectedLocation.value!.position.longitude.toString(),
+                                  eventTime: customOfferController.selectedTime.value,
+                                  eventDate: formatIntDateForBackend(customOfferController.selectedDate.value),
+                                  price: customOfferController.priceController.text,
+                                ),
+                              );
+
+                              customOfferController.sentOffer(data);
                               myRoutes.pop();
                             },
                           ),
-                        ),
+                        )
+
                       ],
                     ),
                     SizedBox(height: 96.h),
@@ -540,4 +574,11 @@ class _CustomOfferScreenState extends State<CustomOfferScreen> {
       ),
     );
   }
+}
+
+String formatIntDateForBackend(int timestamp) {
+  final date = DateTime.fromMillisecondsSinceEpoch(timestamp);
+  return "${date.year.toString().padLeft(4, '0')}-"
+      "${date.month.toString().padLeft(2, '0')}-"
+      "${date.day.toString().padLeft(2, '0')}";
 }

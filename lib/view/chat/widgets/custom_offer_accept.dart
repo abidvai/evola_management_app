@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 
 class CustomOfferAccept extends StatefulWidget {
+  final String location;
   const CustomOfferAccept({super.key});
 
   @override
@@ -70,7 +71,7 @@ class _CustomOfferAcceptState extends State<CustomOfferAccept> {
               ),
               SizedBox(height: 12.h),
               Text(
-                '1. Location in LA Tower \$250USD 2h\n2. Full catering 40 - \$20/plate\n3. Cleaning service - \$100\n4. Maintenance -  \$100',
+                widget.location,
                 style: TextStyle(
                   color: AppColors.text,
                   height: 1.6,
