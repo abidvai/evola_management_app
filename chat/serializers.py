@@ -11,6 +11,13 @@ from order.serializers import BookingSerializer, CustomBookingSerializer
 class MediaSerializer(serializers.Serializer):
     media = serializers.ImageField()
 
+    def validate(self, attrs):
+        image = attrs['media']
+        size_in_mb = 2
+        max_size = 1024 * 1024 * size_in_mb
+        if image.size > max_size:
+            raise serializers.ValidationError({"message": f"Image file must not exceed {size_in_mb} mb"})
+        return attrs
 
 class TextSerializer(serializers.Serializer):
     text = serializers.CharField()

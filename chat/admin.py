@@ -15,4 +15,5 @@ class ConversationAdmin(admin.ModelAdmin):
 @admin.register(Message)
 class MessageAdmin(admin.ModelAdmin):
     list_display = ["__str__", "id", "message_type", "sender", "receiver", ]
+    list_filter = ['conversation', ]
 
