@@ -5,6 +5,7 @@ import 'package:evola/utils/date_formatter.dart';
 import 'package:evola/utils/time_formatter.dart';
 import 'package:evola/view/customer/order/controller/order_controller.dart';
 import 'package:evola/view/customer/order/order_details.dart';
+import 'package:evola/view/service/payment_method.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -153,22 +154,7 @@ class OrderScreen extends StatelessWidget {
                       ),
                       Spacer(),
 
-                      ?accepted == true
-                          ? ElevatedButton(
-                              onPressed: () {},
-                              child: Text(
-                                'Pay',
-                                style: TextStyle(
-                                  fontSize: 12.sp,
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.primary,
-                              ),
-                            )
-                          : null,
+
                     ],
                   ),
                 ],

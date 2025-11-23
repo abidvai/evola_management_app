@@ -11,7 +11,9 @@ import 'package:evola/view/chat/custom_offer.dart';
 import 'package:evola/view/chat/model/sent_message_request.dart';
 import 'package:evola/view/chat/widgets/custom_offer_accept.dart';
 import 'package:evola/view/chat/widgets/custom_offer_withdraw.dart';
+import 'package:evola/view/chat/widgets/media_view.dart';
 import 'package:evola/view/chat/widgets/text_item.dart';
+import 'package:evola/view/chat/widgets/text_view.dart';
 import 'package:evola/view/provider/message/controller/chat_details_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -471,55 +473,10 @@ class _ChatDetailsScreenState extends State<ChatDetailsScreen> {
                       final chat = chatDetailsController.messages[index];
 
                       if (chat.messageType == MessageType.MEDIA) {
-                        return Row(
-                          mainAxisAlignment: chat.myText
-                              ? MainAxisAlignment.end
-                              : MainAxisAlignment.start,
-                          children: [
-                            GestureDetector(
-                              onTap: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => FullScreenImageViewer(
-                                      imageUrl: chat.media ?? '',
-                                    ),
-                                  ),
-                                );
-                              },
-                              child: Container(
-                                margin: EdgeInsets.only(bottom: 12.h),
-                                width: 170.w,
-                                height: 150.h,
-                                child: Column(
-                                  children: [
-                                    ClipRRect(
-                                      borderRadius: BorderRadius.circular(12),
-                                      child: CachedNetworkImage(
-                                        width: 164.w,
-                                        height: 126.h,
-                                        fit: BoxFit.cover,
-                                        imageUrl: chat.media ?? '',
-                                        placeholder: (context, url) =>
-                                            Container(
-                                              decoration: BoxDecoration(
-                                                color: Colors.grey.withValues(
-                                                  alpha: 0.3,
-                                                ),
-                                              ),
-                                            ),
-                                        errorWidget: (context, url, error) =>
-                                            Icon(Icons.error),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ],
-                        );
+                        return MediaView(chat: chat, context: context);
                       }
 
+                      /// Offer View
                       if (chat.messageType == MessageType.OFFER) {
                         if (_userType == 'Buyer')
                           return CustomOfferAccept(
@@ -534,44 +491,8 @@ class _ChatDetailsScreenState extends State<ChatDetailsScreen> {
                           );
                       }
 
-                      return Row(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        mainAxisAlignment: chat.myText
-                            ? MainAxisAlignment.end
-                            : MainAxisAlignment.start,
-                        children: [
-                          if (!chat.myText)
-                            Padding(
-                              padding: const EdgeInsets.only(
-                                right: 8.0,
-                                bottom: 28,
-                              ),
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(16),
-                                child:
-                                    (chat.sender?.photo != null &&
-                                        chat.sender!.photo!.isNotEmpty)
-                                    ? Image.network(
-                                        chat.sender!.photo!,
-                                        width: 32,
-                                        height: 32,
-                                        fit: BoxFit.cover,
-                                        errorBuilder:
-                                            (context, error, stackTrace) =>
-                                                Icon(Icons.person, size: 32),
-                                      )
-                                    : Icon(Icons.person, size: 32),
-                              ),
-                            ),
-                          Expanded(
-                            child: TextItemWidget(
-                              text: chat.text ?? '',
-                              myText: chat.myText,
-                              time: chat.createdAt ?? DateTime.now(),
-                            ),
-                          ),
-                        ],
-                      );
+                      /// Text View
+                      return TextView(chat: chat, context: context);
                     },
                   );
                 }),

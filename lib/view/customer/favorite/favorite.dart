@@ -44,9 +44,9 @@ class FavoriteScreen extends StatelessWidget {
                 top: true,
                 bottom: false,
                 child: Padding(
-                  padding: EdgeInsets.only(left: 16.h),
+                  padding: EdgeInsets.only(left: 14.h, top: 22.h),
                   child: Text(
-                    'Saved',
+                    'Favourite',
                     style: TextStyle(
                       color: AppColors.text,
                       fontSize: 28.sp,
@@ -55,7 +55,7 @@ class FavoriteScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              SizedBox(height: 18.h),
+              SizedBox(height: 10.h),
               Obx(() {
                 if (favouriteController.isLoading.value) {
                   return Center(child: CircularProgressIndicator());
@@ -75,35 +75,34 @@ class FavoriteScreen extends StatelessWidget {
                       final listingTitle = entry.key;
                       final services = entry.value;
       
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                      return ExpansionTile(
+                        expandedCrossAxisAlignment: CrossAxisAlignment.start,
+                        collapsedIconColor: AppColors.primary,
+                        collapsedTextColor: AppColors.primary,
+                        shape: RoundedRectangleBorder(),
+                        collapsedShape: RoundedRectangleBorder(),
+                        minTileHeight: 50.h,
+                        title: Text('$listingTitle (${services.length})', style: TextStyle(fontSize: 16.sp, color: AppColors.primary, fontWeight: FontWeight.bold)),
                         children: [
-                          Padding(
-                            padding: EdgeInsets.only(left: 20.w),
-                            child: Text(
-                              listingTitle,
-                              style: TextStyle(
-                                color: AppColors.primary,
-                                fontSize: 18.sp,
-                                fontWeight: FontWeight.bold,
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              SizedBox(height: 8.h),
+                              Container(
+                                clipBehavior: Clip.none,
+                                height: 190.h,
+                                child: ListView.builder(
+                                  scrollDirection: Axis.horizontal,
+                                  padding: EdgeInsets.only(left: 16.h),
+                                  itemBuilder: (context, index) {
+                                    return SavedServiceCard(model: services[index]);
+                                  },
+                                  itemCount: services.length,
+                                ),
                               ),
-                            ),
-                          ),
-                          SizedBox(height: 8.h),
-      
-                          Container(
-                            clipBehavior: Clip.none,
-                            height: 190.h,
-                            child: ListView.builder(
-                              scrollDirection: Axis.horizontal,
-                              padding: EdgeInsets.only(left: 16.h),
-                              itemBuilder: (context, index) {
-                                return SavedServiceCard(model: services[index]);
-                              },
-                              itemCount: services.length,
-                            ),
-                          ),
-                          SizedBox(height: 10.h),
+                              SizedBox(height: 10.h),
+                            ],
+                          )
                         ],
                       );
                     }).toList(),

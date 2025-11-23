@@ -20,102 +20,91 @@ class _FavoriteItemState extends State<FavoriteItem> {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () {
-        // Navigator.of(context).push(
-        //   MaterialPageRoute(
-        //     builder: (context) {
-        //       return ServiceDetails(model: widget.model);
-        //     },
-        //   ),
-        // );
-      },
-      child: Container(
-        width: (1.sw - 32.w - 18.w) / 2,
-        child: Column(
-          children: [
-            Flexible(
-              flex: 2,
-              child: Stack(
-                alignment: Alignment.topRight,
-                children: [
-                  Hero(
-                    tag: widget.model.id.toString(),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(8.r),
-                      child: Image.network(
-                        widget.model.service?.coverPhoto ?? '',
-                        width: (1.sw - 32.w - 18.w) / 2,
-                        height: 136.w,
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) {
-                          return Container(
-                            width: (1.sw - 32.w - 18.w) / 2,
-                            height: 136.w,
-                            color: Colors.grey[300],
-                            child: Icon(Icons.image_not_supported, color: Colors.grey),
-                          );
-                        },
-                      ),
-                    ),
-                  ),
-                  Padding(
-                    padding: EdgeInsets.only(top: 8.h, right: 8.w),
-                    child: IconButton(
-                      onPressed: () async {
-                        await favouriteController.removeSaved(widget.model.id!);
-                      },
-                      icon: Icon(Icons.favorite, color: Colors.red,),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            SizedBox(height: 2.h),
-            Container(
-              height: 26.h,
-              width: double.infinity,
-              child: Text(
-                widget.model.service?.title ?? '',
-                style: TextStyle(
-                  color: AppColors.text,
-                  fontSize: 16.sp,
-                  fontWeight: FontWeight.w600,
-                ),
-                overflow: TextOverflow.ellipsis,
-                maxLines: 2,
-              ),
-            ),
-            SizedBox(height: 8.h),
-            Row(
+    return Container(
+      width: (1.sw - 32.w - 18.w) / 2,
+      child: Column(
+        children: [
+          Flexible(
+            flex: 2,
+            child: Stack(
+              alignment: Alignment.topRight,
               children: [
-                Text(
-                  '\$${widget.model.service?.price.toString()}',
-                  style: TextStyle(
-                    color: AppColors.deselected,
-                    fontSize: 15.sp,
+                Hero(
+                  tag: widget.model.id.toString(),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(8.r),
+                    child: Image.network(
+                      widget.model.service?.coverPhoto ?? '',
+                      width: (1.sw - 32.w - 18.w) / 2,
+                      height: 136.w,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) {
+                        return Container(
+                          width: (1.sw - 32.w - 18.w) / 2,
+                          height: 136.w,
+                          color: Colors.grey[300],
+                          child: Icon(Icons.image_not_supported, color: Colors.grey),
+                        );
+                      },
+                    ),
                   ),
                 ),
-                Spacer(),
                 Padding(
-                  padding: EdgeInsets.only(bottom: 2.h, right: 4.w),
-                  child: Icon(
-                    Icons.star_rate_rounded,
-                    size: 20,
-                    color: Colors.yellow[600],
-                  ),
-                ),
-                Text(
-                  '${widget.model.averageRating.toString()}',
-                  style: TextStyle(
-                    color: AppColors.deselected,
-                    fontSize: 15.sp,
+                  padding: EdgeInsets.only(top: 8.h, right: 8.w),
+                  child: IconButton(
+                    onPressed: () async {
+                      await favouriteController.removeSaved(widget.model.id!);
+                    },
+                    icon: Icon(Icons.favorite, color: Colors.red,),
                   ),
                 ),
               ],
             ),
-          ],
-        ),
+          ),
+          SizedBox(height: 2.h),
+          Container(
+            height: 26.h,
+            width: double.infinity,
+            child: Text(
+              widget.model.service?.title ?? '',
+              style: TextStyle(
+                color: AppColors.text,
+                fontSize: 16.sp,
+                fontWeight: FontWeight.w600,
+              ),
+              overflow: TextOverflow.ellipsis,
+              maxLines: 2,
+            ),
+          ),
+          SizedBox(height: 8.h),
+          Row(
+            children: [
+              Text(
+                '\$${widget.model.service?.price.toString()}',
+                style: TextStyle(
+                  color: AppColors.deselected,
+                  fontSize: 15.sp,
+                ),
+              ),
+              Spacer(),
+              Padding(
+                padding: EdgeInsets.only(bottom: 2.h, right: 4.w),
+                child: Icon(
+                  Icons.star_rate_rounded,
+                  size: 20,
+                  color: Colors.yellow[600],
+                ),
+              ),
+              Text(
+                '${widget.model.averageRating.toString()}',
+                style: TextStyle(
+                  color: AppColors.deselected,
+                  fontSize: 15.sp,
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

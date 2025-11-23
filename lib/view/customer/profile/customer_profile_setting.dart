@@ -3,7 +3,11 @@ import 'package:evola/constants/app_colors.dart';
 import 'package:evola/constants/helper/App_helper.dart';
 import 'package:evola/routes.dart';
 import 'package:evola/view/customer/controller/payment_history_controller.dart';
+import 'package:evola/view/customer/favorite/controller/favourite_controller.dart';
+import 'package:evola/view/customer/notification/controller/chat_notify_controller.dart';
+import 'package:evola/view/customer/order/controller/order_controller.dart';
 import 'package:evola/view/profile/controller/profile_controller.dart';
+import 'package:evola/view/provider/message/controller/chat_details_controller.dart';
 import 'package:evola/widgets/image_uploader_v_one.dart';
 import 'package:evola/widgets/primary_button.dart';
 import 'package:flutter/material.dart';
@@ -152,6 +156,10 @@ class _CustomerProfileSettingState extends State<CustomerProfileSetting> {
                     onTap: () async {
                       await AppHelper.instance.clearAllPrefValue();
                       Get.delete<ProfileController>();
+                      Get.delete<ChatNotifyController>();
+                      Get.delete<FavouriteController>();
+                      Get.delete<OrderController>();
+                      Get.delete<ChatDetailsController>();
                       myRoutes.go(CustomRouts.splash);
                     },
                     backgroundColor: AppColors.text,

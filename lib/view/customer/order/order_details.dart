@@ -4,11 +4,12 @@ import 'package:evola/model/order_model/order_history_model.dart';
 import 'package:evola/routes.dart';
 import 'package:evola/utils/date_formatter.dart';
 import 'package:evola/utils/time_formatter.dart';
-import 'package:evola/view/chat/chat_details.dart';
 import 'package:evola/widgets/primary_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
+
+import '../../service/payment_method.dart';
 
 class OrderDetailsScreen extends StatelessWidget {
   final OrderHistoryModel orderHistoryModel;
@@ -193,16 +194,7 @@ class OrderDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final mainServicePrice = orderHistoryModel.service?.price ?? 0;
     final mainOfferPrice = orderHistoryModel.amount;
-
-    final additionalsTotal =
-        orderHistoryModel.additionals
-            ?.fold<double>(0, (sum, item) => sum + (item.price ?? 0))
-            .toInt() ??
-        0;
-
-    final totalPrice = mainServicePrice + additionalsTotal;
     final timeLeft = orderHistoryModel.eventDate?.difference(DateTime.now());
 
     return Scaffold(
@@ -303,25 +295,10 @@ class OrderDetailsScreen extends StatelessWidget {
                     ),
                     SizedBox(height: 18.h),
 
-                    mainOfferPrice!.isEmpty ? _priceOption(
-                      feature: 'Main Service Price',
-                      price: mainServicePrice,
-                    ) : _priceOption(
-                      feature: 'Offer Price',
+                    _priceOption(
+                      feature: 'Payable Price',
                       price: mainOfferPrice,
                     ),
-                    ?mainOfferPrice.isEmpty ?
-                    _priceOption(
-                      feature: 'Additionals Price',
-                      price: additionalsTotal,
-                    ) : null,
-                    Container(
-                      width: double.infinity,
-                      height: 1,
-                      color: AppColors.border,
-                    ),
-                    SizedBox(height: 12.h),
-                    ?mainOfferPrice.isEmpty ? _priceOption(feature: 'Total', price: totalPrice) : null,
                     SizedBox(height: 200.h),
                   ],
                 ),
@@ -368,18 +345,37 @@ class OrderDetailsScreen extends StatelessWidget {
                       ),
                     ),
                     SizedBox(height: 12.h),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: PrimaryButton(
-                            text: 'Send Message',
-                            onTap: () {
-                              // Navigator.push(context, MaterialPageRoute(builder: (_) => ChatDetailsScreen(chatsDetails: chatsDetails)));
-                            },
+                    if (orderHistoryModel.status == 'Accepted')
+                      Row(
+                        children: [
+                          Expanded(
+                            child: PrimaryButton(
+                              text: 'Payment',
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => SelectPaymentMethod(orderId: orderHistoryModel.id!,),
+                                  ),
+                                );
+                              },
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
+                        ],
+                      )
+                    else
+                      Row(
+                        children: [
+                          Expanded(
+                            child: PrimaryButton(
+                              text: 'Send Message',
+                              onTap: () {
+                                myRoutes.push(CustomRouts.chatDetails);
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
                   ],
                 ),
               ),
