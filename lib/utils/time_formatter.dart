@@ -27,5 +27,11 @@ class TimeFormatter {
 
     return DateFormat('HH:mm a').format(date);
   }
+
+  static String convertTo24(String time) {
+    final input = DateFormat("h:mm a");
+    final output = DateFormat("HH:mm");
+    return output.format(input.parse(time));
+  }
 }
 

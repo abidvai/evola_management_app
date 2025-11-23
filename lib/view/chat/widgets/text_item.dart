@@ -64,7 +64,6 @@ class _TextItemWidgetState extends State<TextItemWidget> {
                 fontSize: 12.sp,
               ),
             ),
-            SizedBox(height: 24.h),
           ],
         ),
       ],

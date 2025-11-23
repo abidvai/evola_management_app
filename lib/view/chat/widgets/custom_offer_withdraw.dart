@@ -1,17 +1,26 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:evola/constants/app_colors.dart';
+import 'package:evola/constants/enum/offer_status.dart';
+import 'package:evola/model/chat/chats_model.dart';
+import 'package:evola/view/provider/message/controller/chat_details_controller.dart';
 import 'package:evola/widgets/primary_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
+import '../../../utils/date_formatter.dart';
+import '../../../utils/time_formatter.dart';
+import '../model/offer_activity.dart';
 
-class CustomOfferWithdraw extends StatefulWidget {
-  const CustomOfferWithdraw({super.key});
+class CustomOfferWithdraw extends StatelessWidget {
+  final ChatsModel chatsModel;
+  final ChatDetailsController chatDetailsController;
 
-  @override
-  State<CustomOfferWithdraw> createState() => _CustomOfferWithdrawState();
-}
+  const CustomOfferWithdraw({
+    super.key,
+    required this.chatsModel,
+    required this.chatDetailsController,
+  });
 
-class _CustomOfferWithdrawState extends State<CustomOfferWithdraw> {
   Widget _infoOption({
     required String image,
     required String feature,
@@ -28,12 +37,14 @@ class _CustomOfferWithdrawState extends State<CustomOfferWithdraw> {
             color: AppColors.text,
           ),
           SizedBox(width: 12.w),
-          Text(
-            value,
-            style: TextStyle(
-              color: AppColors.text,
-              fontSize: 14.sp,
-              fontWeight: FontWeight.w500,
+          Expanded(
+            child: Text(
+              value,
+              style: TextStyle(
+                color: AppColors.text,
+                fontSize: 14.sp,
+                fontWeight: FontWeight.w500,
+              ),
             ),
           ),
         ],
@@ -43,11 +54,15 @@ class _CustomOfferWithdrawState extends State<CustomOfferWithdraw> {
 
   @override
   Widget build(BuildContext context) {
+    final isWithdrawn = chatsModel.offer?.status == OfferStatus.Withdrawn.name;
+
     return Column(
       children: [
         Text(
-          'Seller sent you a custom offer.',
+          'you sent custom offer to ${chatsModel.receiver?.fullName?.split(" ").last ?? ''} wait for response',
           style: TextStyle(color: AppColors.hintText, fontSize: 12.sp),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
         ),
         SizedBox(height: 6.h),
         Container(
@@ -70,7 +85,7 @@ class _CustomOfferWithdrawState extends State<CustomOfferWithdraw> {
               ),
               SizedBox(height: 12.h),
               Text(
-                '1. Location in LA Tower \$250USD 2h\n2. Full catering 40 - \$20/plate\n3. Cleaning service - \$100\n4. Maintenance -  \$100',
+                chatsModel.offer?.description ?? '',
                 style: TextStyle(
                   color: AppColors.text,
                   height: 1.6,
@@ -80,17 +95,19 @@ class _CustomOfferWithdrawState extends State<CustomOfferWithdraw> {
               SizedBox(height: 24.h),
               _infoOption(
                 feature: 'Event Time',
-                value: '3:00 PM',
+                value: TimeFormatter.formatTime(
+                  chatsModel.offer?.eventTime ?? '',
+                ),
                 image: 'assets/icons/clock.svg',
               ),
               _infoOption(
                 feature: 'Event Date',
-                value: 'Mar 25, 2025',
+                value: DateFormatter.formatDate(chatsModel.offer!.eventDate),
                 image: 'assets/icons/calender.svg',
               ),
               _infoOption(
                 feature: 'Location',
-                value: '775 Rolling Green Rd.',
+                value: chatsModel.offer?.location ?? '',
                 image: 'assets/icons/location.svg',
               ),
               SizedBox(height: 24.h),
@@ -105,10 +122,20 @@ class _CustomOfferWithdrawState extends State<CustomOfferWithdraw> {
                   children: [
                     ClipRRect(
                       borderRadius: BorderRadius.circular(4.r),
-                      child: Image.asset(
-                        'assets/images/temp/service_5.png',
-                        height: 72.w,
+                      child: CachedNetworkImage(
                         width: 84.w,
+                        height: 72.h,
+                        imageUrl: chatsModel.offer?.service?.coverPhoto ?? '',
+                        placeholder: (context, url) {
+                          return Container(
+                            height: 72.h,
+                            width: 84.w,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(12.r),
+                              color: Colors.grey.withValues(alpha: 0.5),
+                            ),
+                          );
+                        },
                         fit: BoxFit.cover,
                       ),
                     ),
@@ -118,7 +145,7 @@ class _CustomOfferWithdrawState extends State<CustomOfferWithdraw> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Destination wedding location service.',
+                            chatsModel.offer?.service?.title ?? '',
                             style: TextStyle(
                               color: AppColors.text,
                               fontSize: 14.sp,
@@ -127,7 +154,7 @@ class _CustomOfferWithdrawState extends State<CustomOfferWithdraw> {
                           ),
                           SizedBox(height: 4.h),
                           Text(
-                            '\$159.99',
+                            chatsModel.offer?.price ?? '0.0',
                             style: TextStyle(
                               color: AppColors.text,
                               fontSize: 14.sp,
@@ -140,15 +167,35 @@ class _CustomOfferWithdrawState extends State<CustomOfferWithdraw> {
                 ),
               ),
               SizedBox(height: 24.h),
-              PrimaryButton(
-                text: "Withdraw",
-                backgroundColor: Color(0xffFFE5E6),
-                textStyle: TextStyle(
-                  color: Color(0xffDB3D40),
-                  fontSize: 14.sp,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
+              isWithdrawn
+                  ? PrimaryButton(
+                      disabled: isWithdrawn,
+                      text: 'Withdrawn',
+                      backgroundColor: Colors.red.shade200,
+                      textStyle: TextStyle(
+                        color: Color(0xffDB3D40),
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    )
+                  : PrimaryButton(
+                      disabled: isWithdrawn,
+                      text: "Withdraw Offer",
+                      backgroundColor: Color(0xffFFE5E6),
+                      textStyle: TextStyle(
+                        color: Color(0xffDB3D40),
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w500,
+                      ),
+                      onTap: () {
+                        final model = OfferActivity(
+                          type: "chat.update_offer",
+                          messageId: chatsModel.id!,
+                          status: OfferStatus.Withdrawn.name,
+                        );
+                        chatDetailsController.setOfferActivity(model);
+                      },
+                    ),
             ],
           ),
         ),

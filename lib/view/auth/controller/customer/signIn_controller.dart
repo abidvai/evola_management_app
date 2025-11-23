@@ -38,9 +38,8 @@ class SignInController extends GetxController {
       final result = await authService.signIn(email, password);
 
       if (result.data != null) {
-        final authRole = await AppHelper.instance.getAuthRole();
 
-        if (authRole == 'Buyer') {
+        if (result.data?.role == 'Buyer') {
           myRoutes.go(CustomRouts.customerHome);
 
           /// ----------------------------
@@ -51,7 +50,7 @@ class SignInController extends GetxController {
 
           channel = WebSocketChannel.connect(wsUrl);
           await channel?.ready;
-        } else if (authRole == 'Seller') {
+        } else if (result.data?.role  == 'Seller') {
           myRoutes.go(CustomRouts.providerHome);
 
           /// ----------------------------

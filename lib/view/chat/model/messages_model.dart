@@ -1,4 +1,6 @@
 
+import 'package:evola/constants/enum/offer_status.dart';
+
 class MessagesModel {
   final int? id;
   final int? conversation;
@@ -103,7 +105,7 @@ class Offer {
   final String? eventTime;
   final DateTime? eventDate;
   final String? price;
-  final String? status;
+  final OfferStatus status;
   final Service? service;
   final int? receiver;
 
@@ -116,7 +118,7 @@ class Offer {
     this.eventTime,
     this.eventDate,
     this.price,
-    this.status,
+    required this.status,
     this.service,
     this.receiver,
   });
@@ -130,7 +132,7 @@ class Offer {
     String? eventTime,
     DateTime? eventDate,
     String? price,
-    String? status,
+    OfferStatus? status,
     Service? service,
     int? receiver,
   }) =>
@@ -157,7 +159,7 @@ class Offer {
     eventTime: json["event_time"],
     eventDate: json["event_date"] == null ? null : DateTime.parse(json["event_date"]),
     price: json["price"],
-    status: json["status"],
+    status: OfferStatus.values.firstWhere((e) => e.name == json['status']),
     service: json["service"] == null ? null : Service.fromJson(json["service"]),
     receiver: json["receiver"],
   );
@@ -171,7 +173,7 @@ class Offer {
     "event_time": eventTime,
     "event_date": "${eventDate!.year.toString().padLeft(4, '0')}-${eventDate!.month.toString().padLeft(2, '0')}-${eventDate!.day.toString().padLeft(2, '0')}",
     "price": price,
-    "status": status,
+    "status": status.name.toString(),
     "service": service?.toJson(),
     "receiver": receiver,
   };

@@ -77,6 +77,7 @@ class AuthService {
       await AppHelper.instance.setAccessToken(response.data['access_token']);
       await AppHelper.instance.setRefToken(response.data['refresh_token']);
       await AppHelper.instance.setTokenValidity(response.data['access_token_valid_till']);
+      await AppHelper.instance.setRole(response.data['role']);
 
       final token = await AppHelper.instance.getAccessToken();
       print(' ====================================> ${token}');

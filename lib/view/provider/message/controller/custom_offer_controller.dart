@@ -3,11 +3,10 @@ import 'dart:convert';
 import 'package:evola/main.dart';
 import 'package:evola/view/provider/message/model/offer_request_model.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:get/get.dart';
 
+import '../../../../utils.dart' as utils;
 import '../../../../widgets/google_map.dart';
-import '../../home/controller/my_service_controller.dart';
 import '../../home/model/provider_service_model.dart';
 
 class CustomOfferController extends GetxController {
@@ -19,10 +18,6 @@ class CustomOfferController extends GetxController {
   Rxn<GoogleMapLocation> selectedLocation = Rxn<GoogleMapLocation>(null);
   Rxn<ProviderServiceModel> selectedService = Rxn<ProviderServiceModel>(null);
 
-  // GoogleMapLocation? selectedLocation;
-
-  // final serviceList =
-
   void clearAll() {
     descriptionController.clear();
     priceController.clear();
@@ -32,13 +27,31 @@ class CustomOfferController extends GetxController {
     selectedService.value = null;
   }
 
-  void sentOffer(OfferRequest data) {
-    channel?.sink.add(jsonEncode(data.toJson()));
+  Future<bool> sentOffer(OfferRequest data) async {
+    if (channel == null) {
+      print('Socket disconnected');
+      utils.showCustomToast(text: 'Connection lost. Reconnecting...');
+      return false;
+    }
+    try {
+      final jsonData = jsonEncode(data.toJson());
+
+      debugPrint('Sending offer: $jsonData');
+
+      channel!.sink.add(jsonData);
+      clearAll();
+
+      return true;
+    } catch (e) {
+      //  5. Error handling
+      debugPrint('Offer send error: $e');
+      utils.showCustomToast(text: 'Failed to send offer');
+      return false;
+    }
   }
 
   @override
   void onClose() {
-    // TODO: implement onClose
     super.onClose();
     descriptionController.dispose();
     priceController.dispose();

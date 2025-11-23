@@ -256,7 +256,7 @@ class Receiver {
 
   factory Receiver.fromJson(Map<String, dynamic> json) => Receiver(
     id: json["id"],
-    fullName: json["full_name"], // String instead of enum
+    fullName: json["full_name"],
     photo: json["photo"],
   );
 

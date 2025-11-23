@@ -1,7 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:evola/constants/app_colors.dart';
 import 'package:evola/model/order_model/order_history_model.dart';
-import 'package:evola/model/personalizarion/payment_history_model.dart';
 import 'package:evola/routes.dart';
 import 'package:evola/utils/date_formatter.dart';
 import 'package:evola/utils/time_formatter.dart';

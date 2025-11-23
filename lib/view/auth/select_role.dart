@@ -113,10 +113,10 @@ class SelectRoleScreen extends StatelessWidget {
                     return;
                   }
                   if (selectRoleController.selectedRole.value == 'Buyer') {
-                    await AppHelper.instance.setRole('Buyer');
+                    // await AppHelper.instance.setRole('Buyer');
                     myRoutes.push(CustomRouts.signIn);
                   } else {
-                    await AppHelper.instance.setRole('Seller');
+                    // await AppHelper.instance.setRole('Seller');
                     // myRoutes.push(CustomRouts.workDetails);
                     myRoutes.push(CustomRouts.signIn);
                     // Navigator.push(context, MaterialPageRoute(builder: (_) => ProviderSignup()));

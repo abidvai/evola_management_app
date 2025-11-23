@@ -1,7 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:evola/constants/app_colors.dart';
 import 'package:evola/model/order_model/order_history_model.dart';
-import 'package:evola/routes.dart';
 import 'package:evola/utils/date_formatter.dart';
 import 'package:evola/utils/time_formatter.dart';
 import 'package:evola/view/customer/order/controller/order_controller.dart';
@@ -10,8 +9,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
-import 'package:get/get_core/src/get_main.dart';
-import 'package:path/path.dart';
 
 class OrderScreen extends StatelessWidget {
   OrderScreen({super.key});
@@ -156,7 +153,6 @@ class OrderScreen extends StatelessWidget {
                       ),
                       Spacer(),
 
-                      //TODO: payment functionality
                       ?accepted == true
                           ? ElevatedButton(
                               onPressed: () {},
@@ -164,7 +160,7 @@ class OrderScreen extends StatelessWidget {
                                 'Pay',
                                 style: TextStyle(
                                   fontSize: 12.sp,
-                                  color: Colors.black.withValues(alpha: 0.7),
+                                  color: Colors.white,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
@@ -187,49 +183,51 @@ class OrderScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Container(
-        width: double.infinity,
-        height: double.infinity,
-        color: AppColors.surface,
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SafeArea(
-                bottom: false,
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 16.w),
-                  child: Text(
-                    'Order',
-                    style: TextStyle(
-                      color: AppColors.text,
-                      fontSize: 28.sp,
-                      fontWeight: FontWeight.w600,
+    return Scaffold(
+      body: SafeArea(
+        child: Container(
+          width: double.infinity,
+          height: double.infinity,
+          color: AppColors.surface,
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SafeArea(
+                  bottom: false,
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16.w),
+                    child: Text(
+                      'Order',
+                      style: TextStyle(
+                        color: AppColors.text,
+                        fontSize: 28.sp,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
                   ),
                 ),
-              ),
-              SizedBox(height: 18.h),
-              _optionSelectorWidget(),
-              SizedBox(height: 24.h),
-              Obx(() {
-                switch (orderController.selectedOption.value) {
-                  case 'Active':
-                    return _activeOrder();
-                  case 'Pending':
-                    return _pendingOrder();
-                  case 'Accepted':
-                    return _acceptedOrder();
-                  case 'Completed':
-                    return _completeOrder();
-                  case 'Cancelled':
-                    return _CanceledOrder();
-                  default:
-                    return Text('None bro default');
-                }
-              }),
-            ],
+                SizedBox(height: 18.h),
+                _optionSelectorWidget(),
+                SizedBox(height: 24.h),
+                Obx(() {
+                  switch (orderController.selectedOption.value) {
+                    case 'Active':
+                      return _activeOrder();
+                    case 'Pending':
+                      return _pendingOrder();
+                    case 'Accepted':
+                      return _acceptedOrder();
+                    case 'Completed':
+                      return _completeOrder();
+                    case 'Cancelled':
+                      return _CanceledOrder();
+                    default:
+                      return Text('None bro default');
+                  }
+                }),
+              ],
+            ),
           ),
         ),
       ),
@@ -332,9 +330,9 @@ class OrderScreen extends StatelessWidget {
       if (orderController.isLoading.value) {
         return Center(child: CircularProgressIndicator());
       }
-      final completedList = orderController.filteredOrderList;
+      final acceptedList = orderController.filteredOrderList;
 
-      if (completedList.isEmpty) {
+      if (acceptedList.isEmpty) {
         return SizedBox(
           height: 1.sh - 300.h,
           child: Center(
@@ -350,10 +348,10 @@ class OrderScreen extends StatelessWidget {
         padding: EdgeInsets.zero,
         physics: NeverScrollableScrollPhysics(),
         shrinkWrap: true,
-        itemCount: completedList.length,
+        itemCount: acceptedList.length,
         separatorBuilder: (_, __) => SizedBox(height: 10.h),
         itemBuilder: (context, index) {
-          final completed = completedList[index];
+          final completed = acceptedList[index];
           return Padding(
             padding: EdgeInsets.symmetric(horizontal: 16.w),
             child: _orderItem(

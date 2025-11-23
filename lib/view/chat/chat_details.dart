@@ -11,7 +11,6 @@ import 'package:evola/view/chat/custom_offer.dart';
 import 'package:evola/view/chat/model/sent_message_request.dart';
 import 'package:evola/view/chat/widgets/custom_offer_accept.dart';
 import 'package:evola/view/chat/widgets/custom_offer_withdraw.dart';
-import 'package:evola/view/chat/widgets/custom_order_confirm.dart';
 import 'package:evola/view/chat/widgets/text_item.dart';
 import 'package:evola/view/provider/message/controller/chat_details_controller.dart';
 import 'package:flutter/material.dart';
@@ -67,7 +66,7 @@ class _ChatDetailsScreenState extends State<ChatDetailsScreen> {
 
     SharedPreferences.getInstance().then((localStorage) {
       setState(() {
-        _userType = localStorage.getString('selected_role') ?? 'Buyer';
+        _userType = localStorage.getString('role') ?? 'Buyer';
       });
     });
   }
@@ -84,7 +83,7 @@ class _ChatDetailsScreenState extends State<ChatDetailsScreen> {
         SafeArea(
           bottom: false,
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            // mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               GestureDetector(
                 onTap: () {
@@ -106,6 +105,7 @@ class _ChatDetailsScreenState extends State<ChatDetailsScreen> {
                   ),
                 ),
               ),
+              SizedBox(width: 100.h,),
               ClipRRect(
                 borderRadius: BorderRadius.circular(26.r),
                 child:
@@ -124,23 +124,23 @@ class _ChatDetailsScreenState extends State<ChatDetailsScreen> {
                           );
                         },
                       )
-                    : Icon(Icons.person, color: AppColors.primary, size: 24.h),
+                    : Icon(Icons.person, color: AppColors.primary, size: 26.h),
               ),
-              Container(
-                width: 40.w,
-                height: 40.w,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppColors.border,
-                ),
-                child: Center(
-                  child: Icon(
-                    Icons.more_vert_rounded,
-                    size: 18.w,
-                    color: AppColors.text,
-                  ),
-                ),
-              ),
+              // Container(
+              //   width: 40.w,
+              //   height: 40.w,
+              //   decoration: BoxDecoration(
+              //     shape: BoxShape.circle,
+              //     color: AppColors.border,
+              //   ),
+              //   child: Center(
+              //     child: Icon(
+              //       Icons.more_vert_rounded,
+              //       size: 18.w,
+              //       color: AppColors.text,
+              //     ),
+              //   ),
+              // ),
             ],
           ),
         ),
@@ -378,23 +378,27 @@ class _ChatDetailsScreenState extends State<ChatDetailsScreen> {
 
                 GestureDetector(
                   onTap: () async {
-                    final data = SentMessageRequest(
-                      type: 'chat.message',
-                      receiver: widget.chatsDetails.chatWith?.id ?? 0,
-                      text: chatDetailsController.messageController.text,
-                      conversation: widget.chatsDetails.id ?? 0,
-                      messageType: 'Text',
-                    );
+                    final text = chatDetailsController.messageController.text
+                        .trim();
 
-                    if (chatDetailsController
-                        .messageController
-                        .text
-                        .isNotEmpty) {
+                    /// Text Message
+                    if (text.isNotEmpty) {
+                      final data = SentMessageRequest(
+                        type: 'chat.message',
+                        receiver: widget.chatsDetails.chatWith?.id ?? 0,
+                        text: chatDetailsController.messageController.text,
+                        conversation: widget.chatsDetails.id ?? 0,
+                        messageType: 'Text',
+                      );
+
                       chatDetailsController.sentMessage(data);
                       scrollToBottom();
-                    }
-                    chatDetailsController.messageController.clear();
 
+                      chatDetailsController.messageController.clear();
+                      return;
+                    }
+
+                    /// Image Message
                     if (imageFiles.isNotEmpty) {
                       await chatDetailsController.sentImage(
                         widget.chatsDetails.id.toString(),
@@ -407,6 +411,7 @@ class _ChatDetailsScreenState extends State<ChatDetailsScreen> {
                         images.clear();
                         imageFiles.clear();
                       });
+                      return;
                     }
                   },
                   child: Container(
@@ -501,18 +506,17 @@ class _ChatDetailsScreenState extends State<ChatDetailsScreen> {
                       }
 
                       if (chat.messageType == MessageType.OFFER) {
-                        if (_userType == 'Buyer') return CustomOfferAccept();
-                        if (_userType == 'Seller') return CustomOfferWithdraw();
-                        return Column(
-                          children: [
-                            TextItemWidget(
-                              text: 'I will accept the offer soon.',
-                              myText: true,
-                              time: DateTime.now(),
-                            ),
-                            CustomOrderConfirm(),
-                          ],
-                        );
+                        if (_userType == 'Buyer')
+                          return CustomOfferAccept(
+                            chatsModel: chat,
+                            chatDetailsController: chatDetailsController,
+                          );
+
+                        if (_userType == 'Seller')
+                          return CustomOfferWithdraw(
+                            chatsModel: chat,
+                            chatDetailsController: chatDetailsController,
+                          );
                       }
 
                       return Row(
@@ -521,26 +525,26 @@ class _ChatDetailsScreenState extends State<ChatDetailsScreen> {
                             ? MainAxisAlignment.end
                             : MainAxisAlignment.start,
                         children: [
-                          // if (!chat.myText)
-                          //                             Padding(
-                          //                               padding: const EdgeInsets.only(right: 8.0),
-                          //                               child: ClipRRect(
-                          //                                 borderRadius: BorderRadius.circular(16),
-                          //                                 child:
-                          //                                     (chat.sender?.photo != null &&
-                          //                                         chat.sender!.photo!.isNotEmpty)
-                          //                                     ? Image.network(
-                          //                                         chat.sender!.photo!,
-                          //                                         width: 32,
-                          //                                         height: 32,
-                          //                                         fit: BoxFit.cover,
-                          //                                         errorBuilder:
-                          //                                             (context, error, stackTrace) =>
-                          //                                                 Icon(Icons.person, size: 32),
-                          //                                       )
-                          //                                     : Icon(Icons.person, size: 32),
-                          //                               ),
-                          //                             ),
+                          if (!chat.myText)
+                            Padding(
+                              padding: const EdgeInsets.only(right: 8.0, bottom: 28),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(16),
+                                child:
+                                    (chat.sender?.photo != null &&
+                                        chat.sender!.photo!.isNotEmpty)
+                                    ? Image.network(
+                                        chat.sender!.photo!,
+                                        width: 32,
+                                        height: 32,
+                                        fit: BoxFit.cover,
+                                        errorBuilder:
+                                            (context, error, stackTrace) =>
+                                                Icon(Icons.person, size: 32),
+                                      )
+                                    : Icon(Icons.person, size: 32),
+                              ),
+                            ),
                           Expanded(
                             child: TextItemWidget(
                               text: chat.text ?? '',

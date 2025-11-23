@@ -2,6 +2,7 @@ import 'package:evola/constants/app_colors.dart';
 import 'package:evola/env.dart';
 import 'package:evola/model/service.dart';
 import 'package:evola/routes.dart';
+import 'package:evola/utils/time_formatter.dart';
 import 'package:evola/view/chat/select_service.dart';
 import 'package:evola/view/provider/home/model/provider_service_model.dart';
 import 'package:evola/view/provider/message/controller/custom_offer_controller.dart';
@@ -550,7 +551,7 @@ class CustomOfferScreen extends StatelessWidget {
                                   placeId: customOfferController.selectedLocation.value!.placeId,
                                   latitude: customOfferController.selectedLocation.value!.position.latitude.toString(),
                                   longitude: customOfferController.selectedLocation.value!.position.longitude.toString(),
-                                  eventTime: customOfferController.selectedTime.value,
+                                  eventTime: TimeFormatter.convertTo24(customOfferController.selectedTime.value),
                                   eventDate: formatIntDateForBackend(customOfferController.selectedDate.value),
                                   price: customOfferController.priceController.text,
                                 ),

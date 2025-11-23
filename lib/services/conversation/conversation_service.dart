@@ -6,7 +6,6 @@ import 'package:evola/model/chat/chats_model.dart';
 import 'package:evola/model/chat/conversion_list_model.dart';
 import 'package:evola/services/api_response.dart';
 import 'package:evola/utils.dart';
-import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'package:path/path.dart';
 
