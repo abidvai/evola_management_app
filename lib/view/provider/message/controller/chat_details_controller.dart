@@ -60,37 +60,37 @@ class ChatDetailsController extends GetxController {
   /// SOCKET EVENT LISTENER
   /// ----------------------------
   void getChatsEvent() {
-    channel?.stream.listen((event) async {
-      try {
-        final data = jsonDecode(event);
+    channel?.stream.listen(
+      (event) async {
+        try {
+          final data = jsonDecode(event);
 
-        // Log all events for debugging
-        print("Socket Event Type: ${data["type"]}");
-        print("Socket Data: $data");
+          // Log all events for debugging
+          print("Socket Event Type: ${data["type"]}");
+          print("Socket Data: $data");
 
-        // Skip connection events
-        if (data["type"] == "connection.open") return;
+          // Skip connection events
+          if (data["type"] == "connection.open") return;
 
-        // Handle different message types
-        if (data["type"] == "chat.message" ||
-            data["type"] == "chat.offer" ||
-            data["type"] == "message.sent") {
-
-          await _handleNewMessage(data["data"]);
+          // Handle different message types
+          if (data["type"] == "chat.message" ||
+              data["type"] == "chat.offer" ||
+              data["type"] == "message.sent") {
+            await _handleNewMessage(data["data"]);
+          }
+          // Handle offer status updates
+          else if (data["type"] == "offer.status" ||
+              data["type"] == "offer.update") {
+            await _handleOfferUpdate(data["data"]);
+          }
+        } catch (e) {
+          print(" Socket event error: $e");
         }
-
-        // Handle offer status updates
-        else if (data["type"] == "offer.status" ||
-            data["type"] == "offer.update") {
-          await _handleOfferUpdate(data["data"]);
-        }
-
-      } catch (e) {
-        print(" Socket event error: $e");
-      }
-    }, onError: (error) {
-      print(" Socket stream error: $error");
-    });
+      },
+      onError: (error) {
+        print(" Socket stream error: $error");
+      },
+    );
   }
 
   /// ----------------------------
@@ -100,8 +100,9 @@ class ChatDetailsController extends GetxController {
     try {
       final userId = await AppHelper.instance.getUserId();
 
-      final newMsg = ChatsModel.fromJson(messageData)
-          .copyWith(myText: messageData["sender"]["id"] == userId);
+      final newMsg = ChatsModel.fromJson(
+        messageData,
+      ).copyWith(myText: messageData["sender"]["id"] == userId);
 
       final index = messages.indexWhere((m) => m.id == newMsg.id);
 
@@ -117,12 +118,10 @@ class ChatDetailsController extends GetxController {
 
       //  Update conversation list
       await _updateConversationList(newMsg);
-
     } catch (e) {
       print("Handle message error: $e");
     }
   }
-
 
   /// ----------------------------
   /// Handle Offer Status Update
@@ -143,10 +142,18 @@ class ChatDetailsController extends GetxController {
         );
 
         messages.refresh();
+        final orderIndex = orderHistoryController.filteredOrderList.indexWhere(
+          (d) => messages[index].offer?.service?.id == d.service?.id,
+        );
+        final updateOrder = orderHistoryController.filteredOrderList[orderIndex]
+            .copyWith(amount: messages[orderIndex].offer?.price);
+        orderHistoryController.filteredOrderList[orderIndex] = updateOrder;
+        orderHistoryController.filteredOrderList.refresh();
+
         await orderHistoryController.fetchOrderHistory();
+        orderHistoryController.filteredOrderList.refresh();
         print("Offer updated: $messageId - Status: $status");
       }
-
     } catch (e) {
       print("Handle offer update error: $e");
     }
@@ -166,13 +173,14 @@ class ChatDetailsController extends GetxController {
       lastMsg = "Offer";
     }
 
-    final convoIndex = chatNotifyController.conversationList
-        .indexWhere((c) => c.id == newMsg.conversation);
+    final convoIndex = chatNotifyController.conversationList.indexWhere(
+      (c) => c.id == newMsg.conversation,
+    );
 
     if (convoIndex != -1) {
-      chatNotifyController.conversationList[convoIndex] =
-          chatNotifyController.conversationList[convoIndex]
-              .copyWith(lastMessage: LastMessage(text: lastMsg));
+      chatNotifyController.conversationList[convoIndex] = chatNotifyController
+          .conversationList[convoIndex]
+          .copyWith(lastMessage: LastMessage(text: lastMsg));
     }
   }
 
@@ -262,19 +270,13 @@ class ChatDetailsController extends GetxController {
         );
 
         messages.refresh();
-        orderHistoryController.fetchOrderHistory();
-        orderHistoryController.filteredOrderList.refresh();
         print("Offer status updated locally");
       }
-
     } catch (e) {
       print("Set offer activity error: $e");
       utils.showCustomToast(text: "Failed to update offer");
     }
   }
-
-
-
 
   @override
   void onInit() {

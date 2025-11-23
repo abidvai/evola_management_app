@@ -4,6 +4,7 @@ import 'package:evola/model/order_model/order_history_model.dart';
 import 'package:evola/routes.dart';
 import 'package:evola/utils/date_formatter.dart';
 import 'package:evola/utils/time_formatter.dart';
+import 'package:evola/view/chat/chat_details.dart';
 import 'package:evola/widgets/primary_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -193,6 +194,7 @@ class OrderDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final mainServicePrice = orderHistoryModel.service?.price ?? 0;
+    final mainOfferPrice = orderHistoryModel.amount;
 
     final additionalsTotal =
         orderHistoryModel.additionals
@@ -300,21 +302,26 @@ class OrderDetailsScreen extends StatelessWidget {
                       ),
                     ),
                     SizedBox(height: 18.h),
-                    _priceOption(
+
+                    mainOfferPrice!.isEmpty ? _priceOption(
                       feature: 'Main Service Price',
                       price: mainServicePrice,
+                    ) : _priceOption(
+                      feature: 'Offer Price',
+                      price: mainOfferPrice,
                     ),
+                    ?mainOfferPrice.isEmpty ?
                     _priceOption(
                       feature: 'Additionals Price',
                       price: additionalsTotal,
-                    ),
+                    ) : null,
                     Container(
                       width: double.infinity,
                       height: 1,
                       color: AppColors.border,
                     ),
                     SizedBox(height: 12.h),
-                    _priceOption(feature: 'Total', price: totalPrice),
+                    ?mainOfferPrice.isEmpty ? _priceOption(feature: 'Total', price: totalPrice) : null,
                     SizedBox(height: 200.h),
                   ],
                 ),
@@ -367,7 +374,7 @@ class OrderDetailsScreen extends StatelessWidget {
                           child: PrimaryButton(
                             text: 'Send Message',
                             onTap: () {
-                              myRoutes.push(CustomRouts.chatDetails);
+                              // Navigator.push(context, MaterialPageRoute(builder: (_) => ChatDetailsScreen(chatsDetails: chatsDetails)));
                             },
                           ),
                         ),

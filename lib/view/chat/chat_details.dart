@@ -20,6 +20,8 @@ import 'package:evola/utils.dart' as utils;
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../utils/full_screen_image_view.dart';
+
 class ChatDetailsScreen extends StatefulWidget {
   final ConversationListModel chatsDetails;
 
@@ -105,7 +107,7 @@ class _ChatDetailsScreenState extends State<ChatDetailsScreen> {
                   ),
                 ),
               ),
-              SizedBox(width: 100.h,),
+              SizedBox(width: 100.h),
               ClipRRect(
                 borderRadius: BorderRadius.circular(26.r),
                 child:
@@ -474,31 +476,44 @@ class _ChatDetailsScreenState extends State<ChatDetailsScreen> {
                               ? MainAxisAlignment.end
                               : MainAxisAlignment.start,
                           children: [
-                            Container(
-                              margin: EdgeInsets.only(bottom: 12.h),
-                              width: 170.w,
-                              height: 150.h,
-                              child: Column(
-                                children: [
-                                  ClipRRect(
-                                    borderRadius: BorderRadius.circular(12),
-                                    child: CachedNetworkImage(
-                                      width: 164.w,
-                                      height: 126.h,
-                                      fit: BoxFit.cover,
+                            GestureDetector(
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => FullScreenImageViewer(
                                       imageUrl: chat.media ?? '',
-                                      placeholder: (context, url) => Container(
-                                        decoration: BoxDecoration(
-                                          color: Colors.grey.withValues(
-                                            alpha: 0.3,
-                                          ),
-                                        ),
-                                      ),
-                                      errorWidget: (context, url, error) =>
-                                          Icon(Icons.error),
                                     ),
                                   ),
-                                ],
+                                );
+                              },
+                              child: Container(
+                                margin: EdgeInsets.only(bottom: 12.h),
+                                width: 170.w,
+                                height: 150.h,
+                                child: Column(
+                                  children: [
+                                    ClipRRect(
+                                      borderRadius: BorderRadius.circular(12),
+                                      child: CachedNetworkImage(
+                                        width: 164.w,
+                                        height: 126.h,
+                                        fit: BoxFit.cover,
+                                        imageUrl: chat.media ?? '',
+                                        placeholder: (context, url) =>
+                                            Container(
+                                              decoration: BoxDecoration(
+                                                color: Colors.grey.withValues(
+                                                  alpha: 0.3,
+                                                ),
+                                              ),
+                                            ),
+                                        errorWidget: (context, url, error) =>
+                                            Icon(Icons.error),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ],
@@ -527,7 +542,10 @@ class _ChatDetailsScreenState extends State<ChatDetailsScreen> {
                         children: [
                           if (!chat.myText)
                             Padding(
-                              padding: const EdgeInsets.only(right: 8.0, bottom: 28),
+                              padding: const EdgeInsets.only(
+                                right: 8.0,
+                                bottom: 28,
+                              ),
                               child: ClipRRect(
                                 borderRadius: BorderRadius.circular(16),
                                 child:

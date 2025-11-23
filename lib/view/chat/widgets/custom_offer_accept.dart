@@ -59,6 +59,7 @@ class CustomOfferAccept extends StatelessWidget {
   Widget build(BuildContext context) {
     final isAccepted = chatsModel.offer?.status == OfferStatus.Accepted.name;
     final isDeclined = chatsModel.offer?.status == OfferStatus.Declined.name;
+    final isWithdraw = chatsModel.offer?.status == OfferStatus.Withdrawn.name;
 
     return Column(
       children: [
@@ -74,7 +75,25 @@ class CustomOfferAccept extends StatelessWidget {
             border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
           ),
           padding: EdgeInsets.all(12.r),
-          child: isAccepted
+          child: isWithdraw
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    SizedBox(height: 24.h),
+                    Icon(Icons.info, size: 50.w, color: Colors.red,),
+                    SizedBox(height: 18.h),
+                    Text(
+                      'order cancelled by the seller',
+                      style: TextStyle(
+                        color: AppColors.text,
+                        fontSize: 18.sp,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    SizedBox(height: 24.h),
+                  ],
+                )
+              : isAccepted
               ? CustomOrderConfirm()
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
