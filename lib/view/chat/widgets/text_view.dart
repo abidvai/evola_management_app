@@ -12,8 +12,8 @@ Widget TextView({required ChatsModel chat, required BuildContext context}) {
       if (!chat.myText)
         Padding(
           padding: const EdgeInsets.only(
-            right: 8.0,
-            bottom: 28,
+            right: 6.0,
+            bottom: 20,
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(16),

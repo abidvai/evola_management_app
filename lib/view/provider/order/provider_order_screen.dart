@@ -151,59 +151,61 @@ class ProviderOrderScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      height: double.infinity,
-      color: AppColors.surface,
-      child: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SafeArea(
-              bottom: false,
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16.w),
-                child: Text(
-                  'Order',
-                  style: TextStyle(
-                    color: AppColors.text,
-                    fontSize: 28.sp,
-                    fontWeight: FontWeight.w600,
+    return Scaffold(
+      body: Container(
+        width: double.infinity,
+        height: double.infinity,
+        color: AppColors.surface,
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SafeArea(
+                bottom: false,
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16.w),
+                  child: Text(
+                    'Order',
+                    style: TextStyle(
+                      color: AppColors.text,
+                      fontSize: 28.sp,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ),
-            ),
-            SizedBox(height: 18.h),
-            _optionSelectorWidget(),
-            SizedBox(height: 24.h),
-            Obx(() {
-              if (providerOrderController.isLoading.value) {
-                return Center(child: CircularProgressIndicator());
-              }
-              final order = providerOrderController.filteredList;
-
-              if (order.isEmpty) {
-                return Center(
-                  child: Text(
-                    'No ${providerOrderController.selectedOption} order yet',
-                  ),
+              SizedBox(height: 18.h),
+              _optionSelectorWidget(),
+              SizedBox(height: 24.h),
+              Obx(() {
+                if (providerOrderController.isLoading.value) {
+                  return Center(child: CircularProgressIndicator());
+                }
+                final order = providerOrderController.filteredList;
+      
+                if (order.isEmpty) {
+                  return Center(
+                    child: Text(
+                      'No ${providerOrderController.selectedOption} order yet',
+                    ),
+                  );
+                }
+      
+                return ListView.separated(
+                  padding: EdgeInsets.zero,
+                  physics: NeverScrollableScrollPhysics(),
+                  shrinkWrap: true,
+                  itemCount: order.length,
+                  separatorBuilder: (context, index) {
+                    return SizedBox(height: 5.h);
+                  },
+                  itemBuilder: (context, index) {
+                    return _orderItem(order: order[index], context: context);
+                  },
                 );
-              }
-
-              return ListView.separated(
-                padding: EdgeInsets.zero,
-                physics: NeverScrollableScrollPhysics(),
-                shrinkWrap: true,
-                itemCount: order.length,
-                separatorBuilder: (context, index) {
-                  return SizedBox(height: 5.h);
-                },
-                itemBuilder: (context, index) {
-                  return _orderItem(order: order[index], context: context);
-                },
-              );
-            }),
-          ],
+              }),
+            ],
+          ),
         ),
       ),
     );

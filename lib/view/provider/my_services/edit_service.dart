@@ -6,14 +6,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
-import 'package:get/get_core/src/get_main.dart';
 import 'package:http/http.dart' as http;
 import '../../../constants/app_colors.dart';
 import '../../../widgets/primary_button.dart';
 import '../../../utils.dart' as utils;
 import '../../provider/home/model/provider_service_model.dart';
 import 'model/edit_service_request.dart';
-import 'model/sevice_create_request_model.dart';
 
 class EditService extends StatefulWidget {
   final ProviderServiceModel serviceModel;

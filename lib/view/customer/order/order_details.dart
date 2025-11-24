@@ -4,6 +4,7 @@ import 'package:evola/model/order_model/order_history_model.dart';
 import 'package:evola/routes.dart';
 import 'package:evola/utils/date_formatter.dart';
 import 'package:evola/utils/time_formatter.dart';
+import 'package:evola/view/chat/chat_details.dart';
 import 'package:evola/widgets/primary_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -370,7 +371,9 @@ class OrderDetailsScreen extends StatelessWidget {
                             child: PrimaryButton(
                               text: 'Send Message',
                               onTap: () {
-                                myRoutes.push(CustomRouts.chatDetails);
+                                //TODO: Go to chatDetails screen
+                                // Navigator.push(context, MaterialPageRoute(builder: (_) => ChatDetailsScreen(chatsDetails: chatsDetails)))
+                                // myRoutes.push(CustomRouts.chatDetails);
                               },
                             ),
                           ),

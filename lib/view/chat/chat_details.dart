@@ -1,7 +1,6 @@
 import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:evola/constants/app_colors.dart';
 import 'package:evola/model/chat/chats_model.dart';
 import 'package:evola/model/chat/conversion_list_model.dart';
@@ -12,7 +11,6 @@ import 'package:evola/view/chat/model/sent_message_request.dart';
 import 'package:evola/view/chat/widgets/custom_offer_accept.dart';
 import 'package:evola/view/chat/widgets/custom_offer_withdraw.dart';
 import 'package:evola/view/chat/widgets/media_view.dart';
-import 'package:evola/view/chat/widgets/text_item.dart';
 import 'package:evola/view/chat/widgets/text_view.dart';
 import 'package:evola/view/provider/message/controller/chat_details_controller.dart';
 import 'package:flutter/material.dart';
@@ -21,8 +19,6 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:evola/utils.dart' as utils;
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
-import '../../utils/full_screen_image_view.dart';
 
 class ChatDetailsScreen extends StatefulWidget {
   final ConversationListModel chatsDetails;
@@ -299,7 +295,6 @@ class _ChatDetailsScreenState extends State<ChatDetailsScreen> {
                 Expanded(
                   child: TextField(
                     controller: chatDetailsController.messageController,
-                    // readOnly: imageFiles.isNotEmpty,
                     enabled: images.isEmpty,
                     decoration: InputDecoration(
                       hintText: 'Type your message...',
@@ -359,7 +354,6 @@ class _ChatDetailsScreenState extends State<ChatDetailsScreen> {
                           },
                         ),
                       );
-                      // myRoutes.push(CustomRouts.customOffer);
                     },
                     child: Container(
                       width: 40.w,
@@ -461,6 +455,9 @@ class _ChatDetailsScreenState extends State<ChatDetailsScreen> {
                 width: double.infinity,
                 color: Colors.white,
                 child: Obx(() {
+                  if (chatDetailsController.isLoading.value) {
+                    return Center(child: CircularProgressIndicator());
+                  }
                   return ListView.builder(
                     controller: _scrollController,
                     reverse: true,

@@ -3,6 +3,9 @@ import 'package:evola/main.dart';
 import 'package:evola/routes.dart';
 import 'package:evola/view/customer/profile/customer_profile_setting.dart';
 import 'package:evola/view/profile/controller/profile_controller.dart';
+import 'package:evola/view/provider/message/controller/chat_details_controller.dart';
+import 'package:evola/view/provider/message/controller/provider_chat_controller.dart';
+import 'package:evola/view/provider/order/controller/order_controller.dart';
 import 'package:evola/view/provider/profile/provider_credencial_update.dart';
 import 'package:evola/widgets/image_uploader_v_one.dart';
 import 'package:evola/widgets/primary_button.dart';
@@ -113,6 +116,10 @@ class ProviderProfileSetting extends StatelessWidget {
                     height: 48.h,
                     onTap: () async {
                       await AppHelper.instance.clearAllPrefValue();
+                      Get.delete<ProfileController>();
+                      Get.delete<ProviderChatController>();
+                      Get.delete<ProviderOrderController>();
+                      Get.delete<ChatDetailsController>();
                       channel?.sink.close();
                       myRoutes.go(CustomRouts.splash);
                     },

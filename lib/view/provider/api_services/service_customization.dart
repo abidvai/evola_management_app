@@ -248,25 +248,15 @@ class ServiceCustomization {
       //       .toList(),
       // );
 
-      // // Cover photo
-      // request.files.add(
-      //   await http.MultipartFile.fromPath(
-      //     'cover_photo',
-      //     data.coverPhoto!.path,
-      //     filename: basename(data.coverPhoto!.path),
-      //   ),
-      // );
+      // Cover photo
+      request.files.add(
+        await http.MultipartFile.fromPath(
+          'cover_photo',
+          data.coverPhoto!.path,
+          filename: basename(data.coverPhoto!.path),
+        ),
+      );
 
-      //
-      // for (var portfolio in data.portfolioPhotos) {
-      //   request.files.add(
-      //     await http.MultipartFile.fromPath(
-      //       'portfolio_photos',
-      //       portfolio.path,
-      //       filename: basename(portfolio.path),
-      //     ),
-      //   );
-      // }
 
       var streamedResponse = await request.send();
       var response = await http.Response.fromStream(streamedResponse);

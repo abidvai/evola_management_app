@@ -80,10 +80,10 @@ class CustomOfferAccept extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     SizedBox(height: 24.h),
-                    Icon(Icons.info, size: 50.w, color: Colors.red,),
+                    Icon(Icons.info, size: 50.w, color: Colors.red.shade200,),
                     SizedBox(height: 18.h),
                     Text(
-                      'order cancelled by the seller',
+                      'Offer cancelled by the seller',
                       style: TextStyle(
                         color: AppColors.text,
                         fontSize: 18.sp,
