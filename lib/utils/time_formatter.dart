@@ -16,7 +16,7 @@ class TimeFormatter {
       DateTime date = DateTime(0, 1, 1, hour, minute);
 
       // Format to 12-hour
-      return DateFormat('HH:mm a').format(date);
+      return DateFormat('HH:mm').format(date);
     } catch (e) {
       return "Invalid time";
     }

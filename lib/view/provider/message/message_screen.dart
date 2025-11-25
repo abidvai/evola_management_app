@@ -1,20 +1,37 @@
+
 import 'package:evola/constants/app_colors.dart';
 import 'package:evola/view/customer/notification/controller/chat_notify_controller.dart';
-import 'package:evola/view/customer/notification/widgets/book_notification.dart';
 import 'package:evola/view/customer/notification/widgets/chat_item.dart';
+import 'package:evola/view/provider/message/controller/chat_details_controller.dart';
 import 'package:evola/view/provider/message/controller/provider_chat_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:get/get_core/src/get_main.dart';
 
-class ProviderMessageScreen extends StatelessWidget {
+class ProviderMessageScreen extends StatefulWidget {
   ProviderMessageScreen({super.key});
+
+  @override
+  State<ProviderMessageScreen> createState() => _ProviderMessageScreenState();
+}
+
+class _ProviderMessageScreenState extends State<ProviderMessageScreen> {
+  late ChatDetailsController chatDetailsController;
 
   final ProviderChatController providerChatController = Get.put(
     ProviderChatController(),
   );
+
   final ChatNotifyController chatNotifyController = Get.put(ChatNotifyController());
+
+  @override
+  void initState() {
+    super.initState();
+    chatDetailsController = Get.put(
+      ChatDetailsController(),
+    );
+  }
+
 
   Widget _optionSelectorWidget() {
     return Obx(() {
@@ -97,7 +114,6 @@ class ProviderMessageScreen extends StatelessWidget {
                         else
                           ...providerChatController.conversationList
                               .map((e) => ChatItem(chats: e))
-                              .toList(),
 
                       ],
                     ),

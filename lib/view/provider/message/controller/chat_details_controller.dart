@@ -1,13 +1,12 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:evola/constants/helper/App_helper.dart';
-import 'package:evola/model/order_model/order_history_model.dart';
+import 'package:evola/model/chat/chat_join_model.dart';
 import 'package:evola/view/chat/model/offer_activity.dart';
 import 'package:evola/view/chat/model/sent_message_request.dart';
 import 'package:evola/view/customer/notification/controller/chat_notify_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:web_socket_channel/web_socket_channel.dart';
 import '../../../../constants/enum/offer_status.dart';
 import '../../../../main.dart';
 import '../../../../model/chat/chats_model.dart';
@@ -15,19 +14,22 @@ import '../../../../model/chat/conversion_list_model.dart';
 import '../../../../services/conversation/conversation_service.dart';
 import '../../../../utils.dart' as utils;
 import '../../../customer/order/controller/order_controller.dart';
-import '../../order/model/order_Status_change.dart';
+
 
 class ChatDetailsController extends GetxController {
+
+
   RxBool isLoading = RxBool(false);
   final ConversationService conversationService = ConversationService();
   final ChatNotifyController chatNotifyController =
-      Get.find<ChatNotifyController>();
+      Get.put(ChatNotifyController());
 
   final OrderController orderHistoryController = Get.put(OrderController());
 
   TextEditingController messageController = TextEditingController();
 
   RxList<ChatsModel> messages = <ChatsModel>[].obs;
+  Rxn<ChatJoinModel> chatJoinData = Rxn<ChatJoinModel>(null);
 
   /// ----------------------------
   /// Load Chat History API
@@ -36,6 +38,8 @@ class ChatDetailsController extends GetxController {
     try {
       isLoading.value = true;
 
+      print('################################### $convoId');
+      if (convoId == 0) return;
       final response = await conversationService.getChats(convoId);
       final userId = await AppHelper.instance.getUserId();
 
@@ -59,36 +63,45 @@ class ChatDetailsController extends GetxController {
   /// ----------------------------
   /// SOCKET EVENT LISTENER
   /// ----------------------------
+
   void getChatsEvent() {
     channel?.stream.listen(
-      (event) async {
+          (event) async {
         try {
           final data = jsonDecode(event);
 
-          // Log all events for debugging
           print("Socket Event Type: ${data["type"]}");
           print("Socket Data: $data");
 
-          // Skip connection events
-          if (data["type"] == "connection.open") return;
+          final eventType = data["type"];
 
-          // Handle different message types
-          if (data["type"] == "chat.message" ||
-              data["type"] == "chat.offer" ||
-              data["type"] == "message.sent") {
-            await _handleNewMessage(data["data"]);
-          }
-          // Handle offer status updates
-          else if (data["type"] == "offer.status" ||
-              data["type"] == "offer.update") {
-            await _handleOfferUpdate(data["data"]);
+          // Skip connection events
+          if (eventType == "connection.open") return;
+
+          switch (eventType) {
+            case "chat.message":
+            case "chat.offer":
+            case "message.sent":
+              await _handleNewMessage(data["data"]);
+              break;
+
+            case "offer.status":
+            case "offer.update":
+              await _handleOfferUpdate(data["data"]);
+              break;
+            case "chat.join" :
+              final joinData = ChatJoinModel.fromJson(data['data']);
+              chatJoinData.value = joinData;
+
+            default:
+              print("Unhandled socket event: $eventType");
           }
         } catch (e) {
-          print(" Socket event error: $e");
+          print("Socket event error: $e");
         }
       },
       onError: (error) {
-        print(" Socket stream error: $error");
+        print("Socket stream error: $error");
       },
     );
   }
@@ -278,10 +291,26 @@ class ChatDetailsController extends GetxController {
     }
   }
 
+  void chatFirstTime (int receiverId) {
+    channel?.sink.add(jsonEncode({
+      "type": "chat.join",
+      "receiver": receiverId
+    }));
+  }
+
   @override
   void onInit() {
     super.onInit();
     getChatsEvent();
+    // chatFirstTime();
+
+    // Listen to chatJoinData and fetch chat history once it's available
+    ever(chatJoinData, (joinData) {
+      if (joinData != null) {
+        getChats(joinData.conversation);
+      }
+    });
+
   }
 
   @override

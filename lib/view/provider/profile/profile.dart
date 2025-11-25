@@ -1,9 +1,13 @@
 import 'package:evola/constants/app_colors.dart';
 import 'package:evola/model/service.dart';
+import 'package:evola/view/chat/chat_details.dart';
+import 'package:evola/view/provider/message/controller/chat_details_controller.dart';
 import 'package:evola/view/service/model/view_seller_model.dart';
 import 'package:evola/view/service/widgets/glass_container.dart';
+import 'package:evola/widgets/primary_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
 
 class ProviderProfileScreen extends StatefulWidget {
   final ViewSellerDetailsModel sellerDetailsModel;
@@ -15,6 +19,17 @@ class ProviderProfileScreen extends StatefulWidget {
 }
 
 class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
+  late ChatDetailsController chatDetailsController;
+
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      chatDetailsController = Get.put(ChatDetailsController());
+    });
+  }
+
   Widget _ratingReviewBasic() {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 20.w),
@@ -204,6 +219,17 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
                 ),
                 SizedBox(height: 24.h),
                 _ratingReviewBasic(),
+                SizedBox(height: 24.h),
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 26.w),
+
+                  /// Messages Options
+                  child: PrimaryButton(text: 'Message', onTap: () {
+                    chatDetailsController.chatFirstTime(widget.sellerDetailsModel.userId ?? 0);
+                    Navigator.push(context, MaterialPageRoute(builder: (_) => ChatDetailsScreen(sellerDetailsModel: widget.sellerDetailsModel,)));
+                  }),
+                ),
+
                 _sectionHeader(name: '$title\'s Services', onTap: () {}),
                 SizedBox(
                   height: 210.h,
@@ -220,7 +246,8 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
                     separatorBuilder: (context, index) {
                       return SizedBox(height: 20.h);
                     },
-                    itemCount: widget.sellerDetailsModel.services?.length ?? 0),
+                    itemCount: widget.sellerDetailsModel.services?.length ?? 0,
+                  ),
                 ),
                 _sectionHeader(name: '$title\'s Reviews', onTap: () {}),
                 Wrap(

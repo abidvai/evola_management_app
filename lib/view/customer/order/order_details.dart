@@ -5,10 +5,13 @@ import 'package:evola/routes.dart';
 import 'package:evola/utils/date_formatter.dart';
 import 'package:evola/utils/time_formatter.dart';
 import 'package:evola/view/chat/chat_details.dart';
+import 'package:evola/view/provider/message/controller/chat_details_controller.dart';
 import 'package:evola/widgets/primary_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:get/get.dart';
+import 'package:get/get_core/src/get_main.dart';
 
 import '../../service/payment_method.dart';
 
@@ -16,6 +19,8 @@ class OrderDetailsScreen extends StatelessWidget {
   final OrderHistoryModel orderHistoryModel;
 
   OrderDetailsScreen({super.key, required this.orderHistoryModel});
+
+  final ChatDetailsController chatDetailsScreen = Get.put(ChatDetailsController());
 
   final _header = SafeArea(
     bottom: false,
@@ -364,21 +369,22 @@ class OrderDetailsScreen extends StatelessWidget {
                           ),
                         ],
                       )
-                    else
-                      Row(
-                        children: [
-                          Expanded(
-                            child: PrimaryButton(
-                              text: 'Send Message',
-                              onTap: () {
-                                //TODO: Go to chatDetails screen
-                                // Navigator.push(context, MaterialPageRoute(builder: (_) => ChatDetailsScreen(chatsDetails: chatsDetails)))
-                                // myRoutes.push(CustomRouts.chatDetails);
-                              },
-                            ),
-                          ),
-                        ],
-                      ),
+                    // else
+                      // Row(
+                      //   children: [
+                      //     Expanded(
+                      //       child: PrimaryButton(
+                      //         text: 'Send Message',
+                      //         onTap: () {
+                      //           chatDetailsScreen.chatFirstTime(orderHistoryModel.user ?? 0);
+                      //           //TODO: Go to chatDetails screen
+                      //           Navigator.push(context, MaterialPageRoute(builder: (_) => ChatDetailsScreen()));
+                      //           // myRoutes.push(CustomRouts.chatDetails);
+                      //         },
+                      //       ),
+                      //     ),
+                      //   ],
+                      // ),
                   ],
                 ),
               ),

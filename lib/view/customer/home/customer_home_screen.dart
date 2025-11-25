@@ -200,24 +200,25 @@ class _CustomerHomeScreenState extends State<CustomerHomeScreen> {
     return Column(
       key: ValueKey('home'),
       children: [
-        _sectionHeader(
-          name: 'Recently Reviewed',
-          onTap: () {
-            //TODO:
-          },
-        ),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              SizedBox(width: 16.w),
-              ..._resentReviews.map((item) {
-                return ResentReviewCard(model: item);
-              }).toList(),
-              SizedBox(width: 16.w),
-            ],
-          ),
-        ),
+        // _sectionHeader(
+        //   name: 'Recently Reviewed',
+        //   onTap: () {
+        //     //TODO:
+        //   },
+        // ),
+        // SingleChildScrollView(
+        //   scrollDirection: Axis.horizontal,
+        //   child: Row(
+        //     children: [
+        //       SizedBox(width: 16.w),
+        //       ..._resentReviews.map((item) {
+        //         return ResentReviewCard(model: item);
+        //       }).toList(),
+        //       SizedBox(width: 16.w),
+        //     ],
+        //   ),
+        // ),
+        SizedBox.shrink(),
         _sectionHeader(name: 'Popular Events', onTap: () {
           Navigator.push(
             context,

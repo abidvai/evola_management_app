@@ -3,6 +3,7 @@ import 'package:evola/view/customer/notification/controller/chat_notify_controll
 import 'package:evola/view/customer/notification/widgets/book_notification.dart';
 import 'package:evola/view/customer/notification/widgets/chat_item.dart';
 import 'package:evola/view/customer/notification/widgets/notification_item.dart';
+import 'package:evola/view/provider/message/controller/chat_details_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -13,6 +14,9 @@ class CustomerNotificationScreen extends StatelessWidget {
 
   final ChatNotifyController chatNotifyController = Get.put(
     ChatNotifyController(),
+  );
+  final ChatDetailsController chatDetailsController = Get.put(
+    ChatDetailsController(),
   );
 
   Widget _optionSelectorWidget() {
@@ -164,15 +168,17 @@ class CustomerNotificationScreen extends StatelessWidget {
                           CircularProgressIndicator()
                         else
                           ...chatNotifyController.conversationList
-                              .map((e) => ChatItem(chats: e))
+                              .map(
+                                (e) => ChatItem(
+                              chats: e,
+                            ),
+                          )
                               .toList(),
                       ],
                     ),
                   );
                 case 'Notifications':
-                  return SingleChildScrollView(
-                    child: _notificationItem(),
-                  );
+                  return SingleChildScrollView(child: _notificationItem());
                 default:
                   return Text('None bro default');
               }

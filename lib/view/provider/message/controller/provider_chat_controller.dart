@@ -11,7 +11,7 @@ import '../../../../utils.dart' as utils;
 class ProviderChatController extends GetxController {
   final ConversationService conversationService = ConversationService();
 
-  List<String> options = ['All', 'Unread'];
+  List<String> options = ['All'];
   RxString selectedOption = RxString('All');
   RxList<ConversationListModel> conversationList =
       <ConversationListModel>[].obs;

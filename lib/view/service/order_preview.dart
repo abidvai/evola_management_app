@@ -208,7 +208,6 @@ class _OrderPreviewScreenState extends State<OrderPreviewScreen> {
         .toList();
 
     print('selected from detailed screen ${widget.serviceDetailsController.selectedAdditionalIds.length}');
-    print('###################  ${selectedAdditional.length}');
 
     final additionalPrice = selectedAdditional.fold<double>(0.0, (sum, item) {
       final p = double.tryParse(item.price!);
@@ -226,7 +225,6 @@ class _OrderPreviewScreenState extends State<OrderPreviewScreen> {
         double.tryParse(widget.servicesDetailsModel.price.toString()) ?? 0.0;
     final totalPrice = mainPrice + additionalPrice;
 
-    print('######################### -- >>>> $mainPrice');
     print(totalPrice);
 
     return Scaffold(
@@ -285,24 +283,30 @@ class _OrderPreviewScreenState extends State<OrderPreviewScreen> {
                       onTap: () async {
                         final pickedTime = await showTimePicker(
                           context: context,
-                          initialTime: TimeOfDay(hour: 9, minute: 0),
+                          initialTime: const TimeOfDay(hour: 9, minute: 0),
+                          builder: (context, child) {
+                            return Localizations.override(
+                              context: context,
+                              locale: const Locale('en', 'GB'), // Forces 24-hour format
+                              child: MediaQuery(
+                                data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
+                                child: child!,
+                              ),
+                            );
+                          },
                         );
 
                         if (pickedTime != null) {
-                          final hour = pickedTime.hour.toString().padLeft(
-                            2,
-                            '0',
-                          );
-                          final minute = pickedTime.minute.toString().padLeft(
-                            2,
-                            '0',
-                          );
+                          final hour = pickedTime.hour.toString().padLeft(2, '0');
+                          final minute = pickedTime.minute.toString().padLeft(2, '0');
+
                           setState(() {
-                            _selectedTime = "$hour:$minute"; // HH:mm
+                            _selectedTime = "$hour:$minute"; // 24h format guaranteed
                           });
                         }
                       },
                     ),
+
 
                     // Location Picker
                     _bookInfoWidget(

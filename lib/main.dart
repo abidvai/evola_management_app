@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:evola/constants/credential.dart';
 import 'package:evola/view/auth/controller/customer/signIn_controller.dart';
 import 'package:evola/view/auth/controller/provider/provider_signup_controller.dart';
+import 'package:evola/view/provider/message/controller/chat_details_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:evola/routes.dart' as routes;

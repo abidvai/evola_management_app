@@ -1,10 +1,12 @@
 import 'package:evola/constants/app_colors.dart';
 import 'package:evola/env.dart';
+import 'package:evola/model/chat/chat_join_model.dart';
 import 'package:evola/model/service.dart';
 import 'package:evola/routes.dart';
 import 'package:evola/utils/time_formatter.dart';
 import 'package:evola/view/chat/select_service.dart';
 import 'package:evola/view/provider/home/model/provider_service_model.dart';
+import 'package:evola/view/provider/message/controller/chat_details_controller.dart';
 import 'package:evola/view/provider/message/controller/custom_offer_controller.dart';
 import 'package:evola/view/provider/message/model/offer_request_model.dart';
 import 'package:evola/widgets/google_map.dart';
@@ -21,15 +23,20 @@ import '../../model/chat/conversion_list_model.dart';
 import '../provider/home/controller/my_service_controller.dart';
 
 class CustomOfferScreen extends StatelessWidget {
-  final ConversationListModel chatsDetails;
+  final ConversationListModel? chats;
 
-  CustomOfferScreen({super.key, required this.chatsDetails});
+  CustomOfferScreen({super.key, this.chats});
 
   final CustomOfferController customOfferController = Get.put(
     CustomOfferController(),
   );
+
   final MyServiceController myServiceController = Get.put(
     MyServiceController(),
+  );
+
+  final ChatDetailsController chatDetailsController = Get.put(
+    ChatDetailsController(),
   );
 
   @override
@@ -86,9 +93,6 @@ class CustomOfferScreen extends StatelessWidget {
                 onLocationSelect: (location) {
                   customOfferController.selectedLocation.value = location;
 
-                  // setState(() {
-                  //   _selectedLocation = location;
-                  // });
                   Navigator.of(context).pop();
                 },
               );
@@ -541,9 +545,9 @@ class CustomOfferScreen extends StatelessWidget {
                               final service = customOfferController.selectedService.value!;
                               final data = OfferRequest(
                                 type: 'chat.message',
-                                receiver: chatsDetails.chatWith?.id ?? 0,
+                                receiver: chats?.chatWith?.id ?? chatDetailsController.chatJoinData.value!.receiver,
                                 service: service.id!,
-                                conversation: chatsDetails.id ?? 0,
+                                conversation: chats?.id ??  chatDetailsController.chatJoinData.value!.conversation,
                                 messageType: 'Offer',
                                 offerData: OfferData(
                                   description: customOfferController.descriptionController.text,

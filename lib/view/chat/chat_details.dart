@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 import 'package:evola/constants/app_colors.dart';
+import 'package:evola/model/chat/chat_join_model.dart';
 import 'package:evola/model/chat/chats_model.dart';
 import 'package:evola/model/chat/conversion_list_model.dart';
 import 'package:evola/routes.dart';
@@ -13,6 +14,7 @@ import 'package:evola/view/chat/widgets/custom_offer_withdraw.dart';
 import 'package:evola/view/chat/widgets/media_view.dart';
 import 'package:evola/view/chat/widgets/text_view.dart';
 import 'package:evola/view/provider/message/controller/chat_details_controller.dart';
+import 'package:evola/view/service/model/view_seller_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -21,9 +23,17 @@ import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ChatDetailsScreen extends StatefulWidget {
-  final ConversationListModel chatsDetails;
+  // final ChatJoinModel chatJoinModel;
+  final ConversationListModel? chats;
+  final ViewSellerDetailsModel? sellerDetailsModel;
+  final int? conversationId;
 
-  const ChatDetailsScreen({super.key, required this.chatsDetails});
+  const ChatDetailsScreen({
+    super.key,
+    this.sellerDetailsModel,
+    this.conversationId,
+    this.chats,
+  });
 
   @override
   State<ChatDetailsScreen> createState() => _ChatDetailsScreenState();
@@ -53,11 +63,14 @@ class _ChatDetailsScreenState extends State<ChatDetailsScreen> {
   void initState() {
     super.initState();
 
-    chatDetailsController = Get.put(ChatDetailsController());
-    chatDetailsController.getChats(widget.chatsDetails.id ?? 0);
+    chatDetailsController = Get.find<ChatDetailsController>();
+
+    if (widget.chats?.id != null) {
+      chatDetailsController.getChats(widget.chats!.id!);
+    }
 
     ever(chatDetailsController.messages, (_) {
-      scrollToBottom();
+      // scrollToBottom();
     });
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -106,13 +119,16 @@ class _ChatDetailsScreenState extends State<ChatDetailsScreen> {
                 ),
               ),
               SizedBox(width: 100.h),
+
+              /// --------------------------------------- Profile Name -------------------------------------------- ///
+              ///
               ClipRRect(
                 borderRadius: BorderRadius.circular(26.r),
                 child:
-                    (widget.chatsDetails.chatWith?.photo != null &&
-                        widget.chatsDetails.chatWith!.photo!.isNotEmpty)
+                    (widget.sellerDetailsModel?.photo != null &&
+                        widget.sellerDetailsModel!.photo!.isNotEmpty)
                     ? Image.network(
-                        widget.chatsDetails.chatWith!.photo!,
+                        widget.sellerDetailsModel!.photo!,
                         width: 48.h,
                         height: 48.h,
                         fit: BoxFit.cover,
@@ -124,8 +140,40 @@ class _ChatDetailsScreenState extends State<ChatDetailsScreen> {
                           );
                         },
                       )
-                    : Icon(Icons.person, color: AppColors.primary, size: 26.h),
+                    : widget.chats?.chatWith?.photo != null
+                    ? Image.network(
+                        widget.chats!.chatWith!.photo!,
+                        width: 48.w,
+                        height: 48.h,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) {
+                          return Icon(
+                            Icons.person,
+                            color: AppColors.primary,
+                            size: 24.h,
+                          );
+                        },
+                      )
+                    : Container(
+                      // margin: EdgeInsets.only(left: 1.w),
+                        padding: EdgeInsets.all(12.w),
+                        width: 50.w,
+                        height: 55.h,
+                        decoration: BoxDecoration(
+                          color: AppColors.primary,
+                          shape: BoxShape.circle
+                        ),
+                        child: SvgPicture.asset(
+                          'assets/icons/profile/account.svg',
+                          height: 45.h,
+                          width: 48.w,
+                          fit: BoxFit.cover,
+                        ),
+                      ),
               ),
+
+              /// Extra item widget
+              ///
               // Container(
               //   width: 40.w,
               //   height: 40.w,
@@ -145,20 +193,25 @@ class _ChatDetailsScreenState extends State<ChatDetailsScreen> {
           ),
         ),
         SizedBox(height: 6.h),
+
+        /// --------------------------------------- Profile Name -------------------------------------------- ///
+        ///
         Text(
-          widget.chatsDetails.chatWith?.fullName ?? '',
+          widget.sellerDetailsModel?.fullName ??
+              widget.chats?.chatWith?.fullName ??
+              '',
           style: TextStyle(
             color: AppColors.text,
             fontSize: 18.sp,
             fontWeight: FontWeight.w600,
           ),
         ),
-        Text(
-          TimeFormatter.formatTimeCreatedAt(
-            widget.chatsDetails.chatWith?.lastLogin ?? DateTime.now(),
-          ),
-          style: TextStyle(color: AppColors.hintText, fontSize: 12.sp),
-        ),
+        // Text(
+        //   TimeFormatter.formatTimeCreatedAt(
+        //     widget.chatsDetails.chatWith?.lastLogin ?? DateTime.now(),
+        //   ),
+        //   style: TextStyle(color: AppColors.hintText, fontSize: 12.sp),
+        // ),
       ],
     ),
   );
@@ -349,7 +402,7 @@ class _ChatDetailsScreenState extends State<ChatDetailsScreen> {
                         MaterialPageRoute(
                           builder: (_) {
                             return CustomOfferScreen(
-                              chatsDetails: widget.chatsDetails,
+                              chats: widget.chats,
                             );
                           },
                         ),
@@ -383,9 +436,13 @@ class _ChatDetailsScreenState extends State<ChatDetailsScreen> {
                     if (text.isNotEmpty) {
                       final data = SentMessageRequest(
                         type: 'chat.message',
-                        receiver: widget.chatsDetails.chatWith?.id ?? 0,
+                        receiver:
+                            chatDetailsController.chatJoinData.value!.receiver,
                         text: chatDetailsController.messageController.text,
-                        conversation: widget.chatsDetails.id ?? 0,
+                        conversation: chatDetailsController
+                            .chatJoinData
+                            .value!
+                            .conversation,
                         messageType: 'Text',
                       );
 
@@ -399,9 +456,10 @@ class _ChatDetailsScreenState extends State<ChatDetailsScreen> {
                     /// Image Message
                     if (imageFiles.isNotEmpty) {
                       await chatDetailsController.sentImage(
-                        widget.chatsDetails.id.toString(),
-                        widget.chatsDetails.chatWith?.id.toString() ??
-                            0.toString(),
+                          widget.chats?.id.toString() ?? chatDetailsController.chatJoinData.value!.conversation
+                            .toString(),
+                        widget.chats?.chatWith?.id.toString() ?? chatDetailsController.chatJoinData.value!.receiver
+                            .toString(),
                         'Media',
                         imageFiles,
                       );
@@ -457,13 +515,23 @@ class _ChatDetailsScreenState extends State<ChatDetailsScreen> {
                 child: Obx(() {
                   if (chatDetailsController.isLoading.value) {
                     return Center(child: CircularProgressIndicator());
+                  } else if (chatDetailsController.messages.isEmpty) {
+                    return Center(
+                      child: Text(
+                        'Say hi to start a conversation',
+                        style: TextStyle(
+                          color: AppColors.primary,
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    );
                   }
                   return ListView.builder(
                     controller: _scrollController,
                     reverse: true,
                     padding: EdgeInsets.symmetric(
-                      horizontal: 10.w,
-                      vertical: 10.h,
+                      horizontal: 20.w,
                     ),
                     itemCount: chatDetailsController.messages.length,
                     itemBuilder: (_, index) {

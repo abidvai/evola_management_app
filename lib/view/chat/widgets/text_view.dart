@@ -13,7 +13,7 @@ Widget TextView({required ChatsModel chat, required BuildContext context}) {
         Padding(
           padding: const EdgeInsets.only(
             right: 6.0,
-            bottom: 20,
+            bottom: 28,
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(16),

@@ -1,3 +1,4 @@
+import 'package:evola/main.dart';
 import 'package:evola/model/order_model/order_history_model.dart';
 import 'package:get/get.dart';
 
@@ -41,6 +42,10 @@ class OrderController extends GetxController {
     }finally {
       isLoading.value = false;
     }
+  }
+
+  Future<void> sentSellerMessage() async {
+
   }
 
   void filterOrders() {

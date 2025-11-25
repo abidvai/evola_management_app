@@ -1,10 +1,11 @@
 import 'package:evola/constants/app_colors.dart';
+import 'package:evola/model/chat/chat_join_model.dart';
 import 'package:evola/model/chat/conversion_list_model.dart';
-import 'package:evola/routes.dart';
 import 'package:evola/utils/time_formatter.dart';
 import 'package:evola/view/chat/chat_details.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get_rx/src/rx_types/rx_types.dart';
 
 class ChatItem extends StatefulWidget {
   final ConversationListModel chats;
@@ -23,7 +24,7 @@ class _ChatItemState extends State<ChatItem> {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (_) => ChatDetailsScreen(chatsDetails: widget.chats),
+            builder: (_) => ChatDetailsScreen(chats: widget.chats,),
           ),
         );
       },

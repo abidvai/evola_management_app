@@ -56,7 +56,7 @@ class _TextItemWidgetState extends State<TextItemWidget> {
                 ),
               ),
             ),
-            SizedBox(height: 8.h),
+            SizedBox(height: 5.h),
             Text(
               TimeFormatter.formatTimeCreatedAt(widget.time),
               style: TextStyle(
@@ -64,6 +64,7 @@ class _TextItemWidgetState extends State<TextItemWidget> {
                 fontSize: 12.sp,
               ),
             ),
+            SizedBox(height: 10.h,)
           ],
         ),
       ],
