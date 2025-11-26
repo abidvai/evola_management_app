@@ -1,13 +1,10 @@
 import 'package:evola/constants/app_colors.dart';
 import 'package:evola/view/customer/notification/controller/chat_notify_controller.dart';
-import 'package:evola/view/customer/notification/widgets/book_notification.dart';
 import 'package:evola/view/customer/notification/widgets/chat_item.dart';
-import 'package:evola/view/customer/notification/widgets/notification_item.dart';
 import 'package:evola/view/provider/message/controller/chat_details_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:get/get_core/src/get_main.dart';
 
 class CustomerNotificationScreen extends StatelessWidget {
   CustomerNotificationScreen({super.key});
@@ -15,9 +12,9 @@ class CustomerNotificationScreen extends StatelessWidget {
   final ChatNotifyController chatNotifyController = Get.put(
     ChatNotifyController(),
   );
-  final ChatDetailsController chatDetailsController = Get.put(
-    ChatDetailsController(),
-  );
+  // final ChatDetailsController chatDetailsController = Get.put(
+  //   ChatDetailsController(),
+  // );
 
   Widget _optionSelectorWidget() {
     return Obx(() {

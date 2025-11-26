@@ -5,7 +5,6 @@ import 'package:evola/utils/time_formatter.dart';
 import 'package:evola/view/chat/chat_details.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:get/get_rx/src/rx_types/rx_types.dart';
 
 class ChatItem extends StatefulWidget {
   final ConversationListModel chats;
@@ -19,6 +18,8 @@ class ChatItem extends StatefulWidget {
 class _ChatItemState extends State<ChatItem> {
   @override
   Widget build(BuildContext context) {
+    final isSeen = widget.chats.lastMessage?.seen;
+
     return GestureDetector(
       onTap: () {
         Navigator.push(
@@ -99,7 +100,7 @@ class _ChatItemState extends State<ChatItem> {
                     if (widget.chats.lastMessage?.service != null)
                       Row(
                         children: [
-                          Text('Offer'),
+                          Text('Offer', style: TextStyle(color: isSeen ?? false ? AppColors.hintText : AppColors.text),),
                           // Text(
                           //   TimeFormatter.formatTimeCreatedAt(
                           //     widget.chats.lastMessage?.createdAt,
@@ -111,7 +112,7 @@ class _ChatItemState extends State<ChatItem> {
                       Text(
                         'Image',
                         style: TextStyle(
-                          color: AppColors.hintText,
+                          color: isSeen ?? false ? AppColors.hintText : AppColors.text,
                           fontSize: 14.sp,
                         ),
                       ),
@@ -119,7 +120,7 @@ class _ChatItemState extends State<ChatItem> {
                       Text(
                         widget.chats.lastMessage?.text ?? '',
                         style: TextStyle(
-                          color: AppColors.hintText,
+                          color: isSeen ?? false ? AppColors.hintText : AppColors.text,
                           fontSize: 14.sp,
                         ),
                       ),

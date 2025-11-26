@@ -225,8 +225,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
 
                   /// Messages Options
                   child: PrimaryButton(text: 'Message', onTap: () {
-                    chatDetailsController.chatFirstTime(widget.sellerDetailsModel.userId ?? 0);
-                    Navigator.push(context, MaterialPageRoute(builder: (_) => ChatDetailsScreen(sellerDetailsModel: widget.sellerDetailsModel,)));
+                    Navigator.push(context, MaterialPageRoute(builder: (_) => ChatDetailsScreen(sellerDetailsModel: widget.sellerDetailsModel)));
                   }),
                 ),
 

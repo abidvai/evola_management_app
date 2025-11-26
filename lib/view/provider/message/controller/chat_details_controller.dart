@@ -5,6 +5,7 @@ import 'package:evola/model/chat/chat_join_model.dart';
 import 'package:evola/view/chat/model/offer_activity.dart';
 import 'package:evola/view/chat/model/sent_message_request.dart';
 import 'package:evola/view/customer/notification/controller/chat_notify_controller.dart';
+import 'package:evola/view/provider/message/controller/provider_chat_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../../../constants/enum/offer_status.dart';
@@ -23,6 +24,7 @@ class ChatDetailsController extends GetxController {
   final ConversationService conversationService = ConversationService();
   final ChatNotifyController chatNotifyController =
       Get.put(ChatNotifyController());
+  ProviderChatController providerChatController = Get.put(ProviderChatController());
 
   final OrderController orderHistoryController = Get.put(OrderController());
 
@@ -226,6 +228,7 @@ class ChatDetailsController extends GetxController {
 
       // Refresh conversation list
       await chatNotifyController.getConversationList();
+      await providerChatController.getConversationList();
 
       print("Message sent successfully");
     } catch (e) {

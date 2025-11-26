@@ -163,7 +163,6 @@ class _MyServicesScreenState extends State<MyServicesScreen> {
                                   myServiceController.toggleEditable(
                                     service.id!,
                                   );
-                                  print('Tapped service id: ${service.id}');
                                 },
                                 child: Padding(
                                   padding: EdgeInsets.symmetric(
@@ -220,5 +219,4 @@ class _MyServicesScreenState extends State<MyServicesScreen> {
       ),
     );
   }
-
 }

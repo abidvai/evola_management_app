@@ -147,141 +147,212 @@ class ServiceShowingCard extends StatelessWidget {
         style: TextStyle(
           fontSize: 18.sp,
           fontWeight: FontWeight.w600,
-          color: AppColors.text.withValues(alpha: 0.7),
+          color: AppColors.primary,
         ),
       ),
+
       content: SizedBox(
         width: double.maxFinite,
-        child: Obx(() {
-          final favList = favouriteController.userCreatedFavList;
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            /// SCROLLABLE AREA
+            SizedBox(
+              height: 300.h,
+              child: Obx(() {
+                final favList = favouriteController.userCreatedFavList;
 
-          return SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (favList.isEmpty)
-                  Center(
-                    child: Text(
-                      'No favourite lists yet',
-                      style: TextStyle(color: Colors.grey),
-                    ),
-                  )
-                else
-                  SizedBox(
-                    child: ListView.builder(
-                      shrinkWrap: true,
-                      padding: EdgeInsets.zero,
-                      itemCount: favList.length,
-                      itemBuilder: (context, index) {
-                        final favTitle = favList[index];
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            ListTile(
-                              title: Text(
-                                favTitle,
-                                style: TextStyle(fontSize: 18.sp),
-                              ),
-                              contentPadding: EdgeInsets.zero,
-                              onTap: () async {
+                final uniqueTitles = favouriteController.savedServiceList
+                    .map((e) => e.listing?.title ?? 'unspecified title')
+                    .toSet()
+                    .toList();
+
+                return SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (favList.isEmpty &&
+                          favouriteController.savedServiceList.isEmpty)
+                        Center(
+                          child: Text(
+                            'No favourite lists yet',
+                            style: TextStyle(color: Colors.grey),
+                          ),
+                        )
+                      else
+                        ListView.builder(
+                          reverse: true,
+                          padding: EdgeInsets.zero,
+                          shrinkWrap: true,
+                          physics: NeverScrollableScrollPhysics(),
+                          itemCount: favList.length,
+                          itemBuilder: (context, index) {
+                            final favTitle = favList[index];
+                            return Column(
+                              children: [
+                                ListTile(
+                                  title: Text(
+                                    favTitle,
+                                    style: TextStyle(
+                                      fontSize: 14.sp,
+                                      color: AppColors.primary,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  onTap: () {
+                                    favouriteController.addFavService(
+                                      model.id ?? -1,
+                                      favTitle,
+                                    );
+                                    favouriteController.toggleFav(model.id!);
+                                    Navigator.pop(context);
+                                  },
+                                ),
+                                Divider(thickness: 1.h),
+                              ],
+                            );
+                          },
+                        ),
+
+                      /// Second list
+                      if (favouriteController.savedServiceList.isNotEmpty)
+                        ListView.separated(
+                          padding: EdgeInsets.only(left: 12.w, bottom: 20.h),
+                          physics: NeverScrollableScrollPhysics(),
+                          shrinkWrap: true,
+                          itemCount:
+                          uniqueTitles.length,
+                          separatorBuilder: (_, __) => SizedBox(
+                            height: 20.h,
+                            child: Divider(thickness: 1.h),
+                          ),
+                          itemBuilder: (context, index) {
+                            final title = uniqueTitles[index];
+                            return GestureDetector(
+                              onTap: () {
                                 favouriteController.addFavService(
                                   model.id ?? -1,
-                                  favTitle,
+                                  title,
                                 );
                                 favouriteController.toggleFav(model.id!);
                                 Navigator.pop(context);
                               },
-                            ),
-                            SizedBox(height: 4.h),
-                            Divider(thickness: 1.h),
-                            SizedBox(height: 4.h),
-                          ],
-                        );
-                      },
-                    ),
-                  ),
-                SizedBox(height: 16.h),
-
-                PrimaryButton(
-                  text: 'Create new list',
-                  onTap: () {
-                    showDialog(
-                      context: context,
-                      builder: (context) {
-                        /// Add a title
-                        ///
-                        return AlertDialog(
-                          title: Text('Create new list'),
-                          content: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              InputFieldVOne(
-                                hintText: 'List title..',
-                                controller: favouriteController.saveFavTitle,
-                                border: OutlineInputBorder(
-                                  borderRadius: BorderRadius.circular(12.r),
-                                  borderSide: BorderSide(
-                                    color: Colors.black54,
-                                    width: 1,
+                              child: Padding(
+                                padding: EdgeInsets.symmetric(vertical: 8.h),
+                                child: Text(
+                                  title?? 'unspecified title',
+                                  style: TextStyle(
+                                    fontSize: 14.sp,
+                                    color: AppColors.primary,
+                                    fontWeight: FontWeight.bold,
                                   ),
                                 ),
                               ),
-                              SizedBox(height: 20.h),
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: OutlinedButton(
-                                      onPressed: () => Navigator.pop(context),
-                                      child: Text('Cancel'),
-                                    ),
-                                  ),
-                                  SizedBox(width: 10.w),
-                                  Expanded(
-                                    child: FilledButton(
-                                      onPressed: () {
-                                        final title = favouriteController
-                                            .saveFavTitle
-                                            .text
-                                            .trim();
-                                        if (title.isNotEmpty) {
-                                          favouriteController.userCreatedFavList
-                                              .add(title);
-                                          favouriteController.addFavItemLocally(
-                                            title,
-                                          );
-                                        }
-                                        favouriteController.saveFavTitle
-                                            .clear();
-                                        Navigator.pop(context);
-                                      },
-                                      style: FilledButton.styleFrom(
-                                        backgroundColor: Colors.indigo,
+                            );
+                          },
+                        ),
+                    ],
+                  ),
+                );
+              }),
+            ),
+
+            SizedBox(height: 16.h),
+
+            /// FIXED BUTTON (NOT SCROLLABLE)
+            PrimaryButton(
+              text: 'Create new list',
+              onTap: () {
+                showDialog(
+                  context: context,
+                  builder: (context) {
+                    /// Add a title
+                    ///
+                    return AlertDialog(
+                      contentPadding: EdgeInsets.all(20.h),
+                      title: Text(
+                        'Create new list',
+                        style: TextStyle(
+                          fontSize: 16.sp,
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      content: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          InputFieldVOne(
+                            hintText: 'List title..',
+                            controller: favouriteController.saveFavTitle,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12.r),
+                              borderSide: BorderSide(
+                                color: Colors.black54,
+                                width: 1,
+                              ),
+                            ),
+                          ),
+                          SizedBox(height: 20.h),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: OutlinedButton(
+                                  style: OutlinedButton.styleFrom(
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(12.r),
                                       ),
-                                      child: Text('Save'),
+                                      backgroundColor: AppColors.surface.withValues(alpha: 0.2)
+                                  ),
+                                  onPressed: () => Navigator.pop(context),
+                                  child: Text('Cancel', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.redAccent.shade100),),
+                                ),
+                              ),
+                              SizedBox(width: 10.w),
+                              Expanded(
+                                child: FilledButton(
+                                  onPressed: () {
+                                    final title = favouriteController
+                                        .saveFavTitle
+                                        .text
+                                        .trim();
+                                    if (title.isNotEmpty) {
+                                      favouriteController.userCreatedFavList
+                                          .add(title);
+                                      favouriteController.addFavItemLocally(
+                                        title,
+                                      );
+                                    }
+                                    favouriteController.saveFavTitle.clear();
+                                    Navigator.pop(context);
+                                  },
+                                  style: FilledButton.styleFrom(
+                                    backgroundColor: AppColors.primary,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12.r),
+
+                                    ),
+
+                                  ),
+                                  child: Text(
+                                    'Save',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      color: AppColors.surface,
                                     ),
                                   ),
-                                ],
+                                ),
                               ),
                             ],
                           ),
-                        );
-                      },
+                        ],
+                      ),
                     );
                   },
-                ),
-
-                SizedBox(height: 8.h),
-                Center(
-                  child: OutlinedButton(
-                    onPressed: () => Navigator.pop(context),
-                    child: Text('Cancel'),
-                  ),
-                ),
-              ],
+                );
+              },
             ),
-          );
-        }),
+          ],
+        ),
       ),
     );
   }

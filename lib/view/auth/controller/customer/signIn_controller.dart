@@ -10,7 +10,7 @@ import '../../../../utils.dart' as utils;
 
 class SignInController extends GetxController {
   final TextEditingController emailController = TextEditingController(
-    text: 'buyer@example.com',
+    text: 'seller@example.com',
   );
   final TextEditingController passwordController = TextEditingController(
     text: '012012012',

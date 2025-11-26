@@ -30,9 +30,47 @@ Widget editable(
               backgroundColor: Color(0xffFFE6E6),
               textStyle: TextStyle(color: Color(0xff580303), fontSize: 14.sp),
               onTap: () async {
-                print('remove this ${service.id} ');
+                showDialog(context: context, builder: (context) {
+                  return AlertDialog(
+                    title: Text('Are you want to delete?'),
+                    content: Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton(
+                            style: OutlinedButton.styleFrom(
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8.r),
+                                ),
+                                backgroundColor: AppColors.primary.withValues(alpha: 0.5),
+                              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h)
+                            ),
+                            onPressed: () => Navigator.pop(context),
+                            child: Text('No', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white),),
+                          ),
+                        ),
+                        SizedBox(width: 20.h,),
+                        Expanded(
+                          child: OutlinedButton(
+                            style: OutlinedButton.styleFrom(
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8.r),
+                                ),
+                                backgroundColor: Colors.redAccent.withValues(alpha: 0.4),
+                                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h)
+                            ),
+                            onPressed: () async {
+                              await myServiceController.removeService(service.id!);
+                              Navigator.pop(context);
+                            } ,
+                            child: Text('Yes', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black),),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                })
+                ;
 
-                await myServiceController.removeService(service.id!);
               },
             ),
           ),

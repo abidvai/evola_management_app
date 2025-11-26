@@ -62,12 +62,6 @@ class CustomOfferWithdraw extends StatelessWidget {
     return Column(
       children: [
         SizedBox(height: 10.h,),
-        Text(
-          'you sent custom offer to ${chatsModel.receiver?.fullName?.split(" ").last ?? ''} wait for response',
-          style: TextStyle(color: AppColors.hintText, fontSize: 12.sp),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
         SizedBox(height: 6.h),
         Container(
           width: double.infinity,
@@ -190,16 +184,7 @@ class CustomOfferWithdraw extends StatelessWidget {
                 )
               else ...[
                 if (isWithdrawn)
-                  PrimaryButton(
-                    disabled: true,
-                    text: 'Withdrawn',
-                    backgroundColor: Colors.red.shade200,
-                    textStyle: TextStyle(
-                      color: Color(0xffDB3D40),
-                      fontSize: 14.sp,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
+                  Center(child: Text('You  withdrew this offer', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14.sp, color: Colors.red),)),
 
                 // If Declined
                 if (isDeclined)

@@ -23,7 +23,6 @@ import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ChatDetailsScreen extends StatefulWidget {
-  // final ChatJoinModel chatJoinModel;
   final ConversationListModel? chats;
   final ViewSellerDetailsModel? sellerDetailsModel;
   final int? conversationId;
@@ -63,14 +62,25 @@ class _ChatDetailsScreenState extends State<ChatDetailsScreen> {
   void initState() {
     super.initState();
 
-    chatDetailsController = Get.find<ChatDetailsController>();
 
-    if (widget.chats?.id != null) {
-      chatDetailsController.getChats(widget.chats!.id!);
+
+    chatDetailsController = Get.put(ChatDetailsController());
+
+    /// If sellerDetailsModel exists, attempt to initiate chat
+    if (widget.sellerDetailsModel != null) {
+      chatDetailsController.chatFirstTime(widget.sellerDetailsModel!.userId!);
     }
 
-    ever(chatDetailsController.messages, (_) {
-      // scrollToBottom();
+    if(widget.chats?.id != null){
+      chatDetailsController.getChats(widget.chats!.id!);
+
+    }
+
+    /// Listen to updates in chatJoinData and load chat messages
+    ever(chatDetailsController.chatJoinData, (_) {
+    //     final conversationId = widget.chats?.id ?? data.conversation;
+        chatDetailsController.getChats(widget.chats?.id ?? chatDetailsController.chatJoinData.value!.conversation);
+        scrollToBottom();
     });
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -436,15 +446,22 @@ class _ChatDetailsScreenState extends State<ChatDetailsScreen> {
                     if (text.isNotEmpty) {
                       final data = SentMessageRequest(
                         type: 'chat.message',
-                        receiver:
-                            chatDetailsController.chatJoinData.value!.receiver,
+                        receiver: widget.chats?.chatWith?.id ??
+                            chatDetailsController.chatJoinData.value!.receiver ,
                         text: chatDetailsController.messageController.text,
-                        conversation: chatDetailsController
+                        conversation: widget.chats?.id ??  chatDetailsController
                             .chatJoinData
                             .value!
                             .conversation,
                         messageType: 'Text',
                       );
+
+                      ever(chatDetailsController.chatJoinData, (_) async {
+                        final newConversationId = chatDetailsController.chatJoinData.value?.conversation;
+
+                        chatDetailsController.getChats(widget.chats?.id ?? newConversationId!);
+
+                      });
 
                       chatDetailsController.sentMessage(data);
                       scrollToBottom();

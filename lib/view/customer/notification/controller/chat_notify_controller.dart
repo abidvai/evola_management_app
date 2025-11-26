@@ -1,10 +1,6 @@
-import 'package:evola/model/chat/chats_model.dart';
 import 'package:evola/model/chat/conversion_list_model.dart';
 import 'package:evola/services/conversation/conversation_service.dart';
 import 'package:get/get.dart';
-import 'package:web_socket_channel/web_socket_channel.dart';
-
-import '../../../../constants/helper/App_helper.dart';
 import '../../../../utils.dart' as utils;
 
 class ChatNotifyController extends GetxController {

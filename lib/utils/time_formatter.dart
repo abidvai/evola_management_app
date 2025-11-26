@@ -23,9 +23,9 @@ class TimeFormatter {
   }
 
   static String formatTimeCreatedAt(DateTime? date) {
-    if (date == null) return "N/A";
+    // if (date == null) return "N/A";
 
-    return DateFormat('HH:mm a').format(date);
+    return DateFormat('HH:mm a').format(date ?? DateTime.now());
   }
   //
   // static String convertTo24(String time) {

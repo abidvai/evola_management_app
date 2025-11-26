@@ -22,7 +22,6 @@ class _ProviderMessageScreenState extends State<ProviderMessageScreen> {
     ProviderChatController(),
   );
 
-  final ChatNotifyController chatNotifyController = Get.put(ChatNotifyController());
 
   @override
   void initState() {
