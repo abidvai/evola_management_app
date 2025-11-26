@@ -9,6 +9,7 @@ class Conversation(models.Model):
     members = models.ManyToManyField(settings.AUTH_USER_MODEL, blank=False, related_name="conversations")
     currently_in_inbox = models.ManyToManyField(settings.AUTH_USER_MODEL, related_name="in_inboxes", blank=True)
     created_at = models.DateField(auto_now_add=True)
+    last_message_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
         return self.conversation_id

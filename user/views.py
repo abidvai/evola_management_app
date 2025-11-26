@@ -186,6 +186,6 @@ class DeletePendingOrder(generics.DestroyAPIView):
 
 # Profile
 class ViewSeller(generics.RetrieveAPIView):
-    permission_classes = [permissions.IsAuthenticated, ]
+    # permission_classes = [permissions.IsAuthenticated, ]
     serializer_class = SellerDetailsSerializer
     queryset = get_user_model().objects.all()

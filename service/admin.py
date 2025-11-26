@@ -32,8 +32,9 @@ class BenefitTabular(admin.StackedInline):
 
 
 class ServiceAdmin(admin.ModelAdmin):
-    list_display = ["__str__", "seller", "status", ]
+    list_display = ["__str__", "seller", "status", "seller__email_address"]
     inlines = [GalleryTabular, AdditionalTabular, BenefitTabular, ]
+    list_filter = ["status", ]
 
 
 class SavedAdmin(admin.ModelAdmin):

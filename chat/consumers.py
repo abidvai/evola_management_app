@@ -44,11 +44,7 @@ class SocketConsumer(WebsocketConsumer):
 
     def create_conversation(self, user_id_1, user_id_2):
         if user_id_1 == user_id_2:
-            self.close(code=400)
-            return self.send(text_data=json.dumps({
-                "type": "chat.error",
-                "message": "You can't chat with yourself"
-            }))
+            return None
 
         conversation_id = generate_conversation_id(user_id_1, user_id_2)
         conversation, created = Conversation.objects.get_or_create(conversation_id=conversation_id)
@@ -63,8 +59,16 @@ class SocketConsumer(WebsocketConsumer):
         try:
             self.receiver = User.objects.get(id=payload.get("receiver"))
             conversation = self.create_conversation(self.user.id, self.receiver.id)
-            conversation.currently_in_inbox.add(self.user)
 
+            if conversation is None:
+                self.send(text_data=json.dumps(
+                    {
+                        "type": "chat.error",
+                        "message": "Something went wrong. Please check the receiver id again. Make sure you are not trying to message yourself"
+                    }
+                ))
+                return
+            conversation.currently_in_inbox.add(self.user)
             async_to_sync(self.channel_layer.group_send)(f"chat_{self.user.id}", {
                     "type": "chat.join",
                     "data": {
@@ -74,7 +78,7 @@ class SocketConsumer(WebsocketConsumer):
                         "users_ids_who_are_currently_inbox": [ user.id for user in conversation.currently_in_inbox.all()],
                     }
                 })
-        except User.DoesNotExist:
+        except Exception as e:
             self.send(text_data=json.dumps({
                 "type": "chat.error",
                 "message": "No such user found with the provided receiver id"

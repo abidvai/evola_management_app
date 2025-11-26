@@ -33,6 +33,7 @@ class BoostedService(Timestamp):
     start_date = models.DateTimeField(default=timezone.now)
     end_date = models.DateTimeField(null=True, blank=True)
     is_active = models.BooleanField(default=True)
+    payment_method = models.CharField(max_length=150, null=True, blank=True)
 
     def save(self, *args, **kwargs):
         if not self.end_date:

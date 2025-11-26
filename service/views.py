@@ -50,6 +50,9 @@ class UpdateServiceAndItsRelatedInformation(generics.GenericAPIView):
     def put(self, *args, **kwargs):
         service = get_object_or_404(Service, id=self.kwargs.get("pk"))
 
+        if service.status in ["Deleted", "Pending"]:
+            return Response({"message": "You don't have permission to perform this action"}, status=status.HTTP_400_BAD_REQUEST)
+
         if service.seller.pk != self.request.user.pk:
             return Response(
                 {"message": "You don't have permission to update this service"},
@@ -70,12 +73,18 @@ class ListService(generics.ListAPIView):
     serializer_class = SellerServiceSerializer
 
     def get_queryset(self):
-        return Service.objects.filter(seller=self.request.user)
+        return Service.objects.filter(seller=self.request.user).exclude(status="Deleted")
 
 
 class DeleteService(generics.DestroyAPIView):
     permission_classes = [IsSeller, IsServiceOwner, ]
     queryset = Service.objects.all()
+
+    def destroy(self, request, *args, **kwargs):
+        instance = self.get_object()
+        instance.status = "Deleted"
+        instance.save(update_fields=['status'])
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class RetrieveService(generics.RetrieveAPIView):

@@ -11,7 +11,8 @@ class Service(Timestamp):
         ("Pending", "Pending"),
         ("Approved", "Approved"),
         ("Suspended", "Suspended"),
-        ("Declined", "Declined")
+        ("Declined", "Declined"),
+        ("Deleted", "Deleted")
     )
     TYPES = (
         ("Service", "Service"),
@@ -28,10 +29,16 @@ class Service(Timestamp):
     time_from = models.TimeField()
     time_to = models.TimeField()
     cover_photo = models.ImageField(upload_to="service_covers")
-    overview_video = models.FileField(null=True, blank=True, upload_to="service_video")
+    # Not optimised, overview_video must be uploaded to cloud or handled/stored separately (:
+    overview_video = models.FileField(
+        null=True, blank=True,
+        upload_to="service_video",
+        help_text="Not optimised, overview_video must be uploaded to cloud or handled/stored separately (:"
+    )
     price = models.DecimalField(max_digits=12, decimal_places=2)
     status = models.CharField(max_length=15, choices=STATUS, default="Pending")
     service_type = models.CharField(max_length=15, choices=TYPES, default="Service")
+
 
     class Meta:
         ordering = ['-created_at']

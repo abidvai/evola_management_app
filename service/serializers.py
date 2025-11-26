@@ -560,6 +560,7 @@ class UpdateServiceSerializer(serializers.ModelSerializer):
             "benefits",
             "deleted_portfolio_photos_ids",
             "new_portfolio_photos",
+            # "status",
             "created_at",
             "updated_at",
         )
@@ -599,6 +600,11 @@ class UpdateServiceSerializer(serializers.ModelSerializer):
                 print(str(e))
 
         return value
+
+    # def validate_status(self, value):
+    #     if value and value != "Suspended":
+    #         raise serializers.ValidationError(f"You can't change status to %s" % str(value))
+    #     return value
 
     def create(self, validated_data, *args, **kwargs):
         service = self.context.get("service")

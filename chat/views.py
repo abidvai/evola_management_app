@@ -45,7 +45,7 @@ class ListConversation(generics.ListAPIView):
     serializer_class = ConversationSerializer
 
     def get_queryset(self):
-        return self.request.user.conversations.all()
+        return self.request.user.conversations.all().order_by("-last_message_at")
 
 
 class ConversationMessages(generics.RetrieveAPIView):

@@ -9,6 +9,7 @@ from order.serializers import OrderSerializer
 from service.serializers import ServiceSerializer
 from core.serializers import ServiceDetailsSerializer
 
+from boosting.models import BoostedService
 from .models import Occupation, WorkDetail, Certification
 
 
@@ -177,6 +178,7 @@ class SellerServiceSerializer(ServiceSerializer):
         service_complete_orders = orders.filter(status="Completed")
         response['completed_orders'] = service_complete_orders.count()
         response['active_orders'] = orders.filter(status="Active").count()
+        response['is_boosted'] = BoostedService.objects.filter(service=instance, is_active=True).exists()
         return response
 
 

@@ -42,8 +42,27 @@ class ListService(generics.ListAPIView):
     filterset_class  = ServiceFilter
 
     def get_queryset(self):
-        return Service.objects.filter(status="Approved").order_by("-id")
+        # return Service.objects.filter(status="Approved").order_by("-id")
+        now = timezone.now()
 
+        # Subquery: Find active boost for each service
+        active_boost = BoostedService.objects.filter(
+            service=OuterRef('pk'),
+            start_date__lte=now,
+            end_date__gte=now,
+            is_active=True
+        ).order_by('-plan__priority_score')
+
+        queryset = (
+            Service.objects.filter(status="Approved")
+            .annotate(
+                boost_priority=Subquery(active_boost.values('plan__priority_score')[:1]),
+                boost_expires=Subquery(active_boost.values('end_date')[:1]),
+            )
+            .order_by('-boost_priority', '-created_at')
+        )
+
+        return queryset
 
 class ListBoostedService(generics.ListAPIView):
     permission_classes = [permissions.AllowAny]
@@ -72,7 +91,6 @@ class ListBoostedService(generics.ListAPIView):
         )
 
         return queryset
-
 
 
 class RetrieveService(generics.RetrieveAPIView):

@@ -1,3 +1,4 @@
+from django.utils import timezone
 from django.contrib.auth import get_user_model
 
 from rest_framework import serializers
@@ -150,6 +151,12 @@ class SendMessageSerializer(serializers.ModelSerializer):
             "created_at",
         )
 
+    def update_conversation_last_message_time(self, instance):
+        conversation = instance.conversation
+        conversation.last_message_at = timezone.now()
+        conversation.save(update_fields=['last_message_at'])
+        return conversation
+
     def validate(self, attrs):
         sender = attrs.get("sender")
         receiver = attrs.get("receiver")
@@ -198,7 +205,9 @@ class SendMessageSerializer(serializers.ModelSerializer):
             try:
                 self.validated_data.pop("offer_data", None)
                 self.validated_data.pop("service", None)
-                return Message.objects.create(**self.validated_data)
+                instance = Message.objects.create(**self.validated_data)
+                self.update_conversation_last_message_time(instance)
+                return instance
 
             except Exception as e:
                 print("Error in sending message", str(e))
@@ -207,7 +216,9 @@ class SendMessageSerializer(serializers.ModelSerializer):
             try:
                 offer = self.offer_serializer.save()
                 self.validated_data['offer'] = offer
-                return Message.objects.create(**self.validated_data)
+                instance =  Message.objects.create(**self.validated_data)
+                self.update_conversation_last_message_time(instance)
+                return instance
 
             except Exception as e:
                 print("Error in sending message", str(e))
@@ -216,7 +227,9 @@ class SendMessageSerializer(serializers.ModelSerializer):
             try:
                 self.validated_data.pop("offer_data", None)
                 self.validated_data.pop("service", None)
-                return Message.objects.create(**self.validated_data)
+                instance = Message.objects.create(**self.validated_data)
+                self.update_conversation_last_message_time(instance)
+                return instance
 
             except Exception as e:
                 print("Error in sending message", str(e))
@@ -262,6 +275,10 @@ class SendImageMessageSerializer(serializers.ModelSerializer):
             validated_data['seen'] = True
 
         instance = Message.objects.create(**validated_data)
+
+        conversation = instance.conversation
+        conversation.last_message_at = timezone.now()
+        conversation.save()
 
         return instance
 
