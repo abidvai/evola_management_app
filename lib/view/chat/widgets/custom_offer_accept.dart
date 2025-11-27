@@ -63,10 +63,6 @@ class CustomOfferAccept extends StatelessWidget {
 
     return Column(
       children: [
-        Text(
-          '${chatsModel.receiver?.fullName?.split(" ").last ?? ''} sent you a custom offer.',
-          style: TextStyle(color: AppColors.hintText, fontSize: 12.sp),
-        ),
         SizedBox(height: 6.h),
         Container(
           width: double.infinity,
@@ -80,7 +76,7 @@ class CustomOfferAccept extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     SizedBox(height: 24.h),
-                    Icon(Icons.info, size: 50.w, color: Colors.red.shade200,),
+                    Icon(Icons.info, size: 50.w, color: Colors.red.shade200),
                     SizedBox(height: 18.h),
                     Text(
                       'Offer cancelled by the seller',
@@ -220,27 +216,28 @@ class CustomOfferAccept extends StatelessWidget {
                           ),
                         ),
                         SizedBox(width: 12.w),
-                        Expanded(
-                          child: PrimaryButton(
-                            disabled: isDeclined,
-                            text: isAccepted ? "Accepted" : "Accept Offer",
-                            textStyle: TextStyle(
-                              color: isDeclined
-                                  ? Colors.grey.shade300
-                                  : AppColors.surface,
-                              fontSize: 14.sp,
-                              fontWeight: FontWeight.w500,
+                        if (!isDeclined)
+                          Expanded(
+                            child: PrimaryButton(
+                              disabled: isDeclined,
+                              text: isAccepted ? "Accepted" : "Accept Offer",
+                              textStyle: TextStyle(
+                                color: isDeclined
+                                    ? Colors.grey.shade300
+                                    : AppColors.surface,
+                                fontSize: 14.sp,
+                                fontWeight: FontWeight.w500,
+                              ),
+                              onTap: () {
+                                final model = OfferActivity(
+                                  type: "chat.update_offer",
+                                  messageId: chatsModel.id!,
+                                  status: "Accepted",
+                                );
+                                chatDetailsController.setOfferActivity(model);
+                              },
                             ),
-                            onTap: () {
-                              final model = OfferActivity(
-                                type: "chat.update_offer",
-                                messageId: chatsModel.id!,
-                                status: "Accepted",
-                              );
-                              chatDetailsController.setOfferActivity(model);
-                            },
                           ),
-                        ),
                       ],
                     ),
                   ],

@@ -18,7 +18,7 @@ class ChatNotifyController extends GetxController {
       final response = await conversationService.getConversationList();
 
       if (response.data != null) {
-        conversationList.assignAll(response.data?? []);
+        conversationList.assignAll(response.data!);
       } else {
         utils.showCustomToast(text: response.error ?? '');
       }
@@ -33,5 +33,11 @@ class ChatNotifyController extends GetxController {
   void onInit() {
     super.onInit();
     getConversationList();
+  }
+
+  @override
+  void onClose() {
+    conversationList.clear();
+    super.onClose();
   }
 }

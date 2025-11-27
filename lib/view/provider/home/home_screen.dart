@@ -330,6 +330,7 @@ class ProviderHomeScreen extends StatelessWidget {
       color: Color(0xffFBFBFB),
       backgroundColor: AppColors.border,
       child: SafeArea(
+        bottom: false,
         child: Container(
           width: double.infinity,
           height: double.infinity,

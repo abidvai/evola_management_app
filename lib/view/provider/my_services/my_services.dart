@@ -111,7 +111,7 @@ class _MyServicesScreenState extends State<MyServicesScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
-        top: true,
+        bottom: false,
         child: Container(
           width: double.infinity,
           height: double.infinity,

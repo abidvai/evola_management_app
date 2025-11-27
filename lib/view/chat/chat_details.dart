@@ -2,17 +2,16 @@ import 'dart:io';
 import 'dart:math';
 import 'dart:typed_data';
 import 'package:evola/constants/app_colors.dart';
-import 'package:evola/model/chat/chat_join_model.dart';
 import 'package:evola/model/chat/chats_model.dart';
 import 'package:evola/model/chat/conversion_list_model.dart';
 import 'package:evola/routes.dart';
-import 'package:evola/utils/time_formatter.dart';
 import 'package:evola/view/chat/custom_offer.dart';
 import 'package:evola/view/chat/model/sent_message_request.dart';
 import 'package:evola/view/chat/widgets/custom_offer_accept.dart';
 import 'package:evola/view/chat/widgets/custom_offer_withdraw.dart';
 import 'package:evola/view/chat/widgets/media_view.dart';
 import 'package:evola/view/chat/widgets/text_view.dart';
+import 'package:evola/view/customer/notification/controller/chat_notify_controller.dart';
 import 'package:evola/view/provider/message/controller/chat_details_controller.dart';
 import 'package:evola/view/service/model/view_seller_model.dart';
 import 'package:flutter/material.dart';
@@ -40,6 +39,8 @@ class ChatDetailsScreen extends StatefulWidget {
 
 class _ChatDetailsScreenState extends State<ChatDetailsScreen> {
   late ChatDetailsController chatDetailsController;
+  late ChatNotifyController chatNotifyController;
+
   ScrollController _scrollController = ScrollController();
 
   List<Uint8List> images = [];
@@ -66,21 +67,23 @@ class _ChatDetailsScreenState extends State<ChatDetailsScreen> {
 
     chatDetailsController = Get.put(ChatDetailsController());
 
-    /// If sellerDetailsModel exists, attempt to initiate chat
+
+    /// If chats exists -> Load previous messages
+    if (widget.chats?.id != null) {
+      chatDetailsController.getChats(widget.chats!.id!);
+    }
+
+    /// If sellerDetailsModel exists -> Create/start chat if not created
     if (widget.sellerDetailsModel != null) {
       chatDetailsController.chatFirstTime(widget.sellerDetailsModel!.userId!);
     }
 
-    if(widget.chats?.id != null){
-      chatDetailsController.getChats(widget.chats!.id!);
-
-    }
-
-    /// Listen to updates in chatJoinData and load chat messages
-    ever(chatDetailsController.chatJoinData, (_) {
-    //     final conversationId = widget.chats?.id ?? data.conversation;
-        chatDetailsController.getChats(widget.chats?.id ?? chatDetailsController.chatJoinData.value!.conversation);
+    /// SINGLE watcher (ONLY ONCE)
+    ever(chatDetailsController.chatJoinData, (data) {
+      if (data != null) {
+        chatDetailsController.getChats(data.conversation);
         scrollToBottom();
+      }
     });
 
     WidgetsBinding.instance.addPostFrameCallback((_) {

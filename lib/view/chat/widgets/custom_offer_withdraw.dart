@@ -189,11 +189,11 @@ class CustomOfferWithdraw extends StatelessWidget {
                 // If Declined
                 if (isDeclined)
                   PrimaryButton(
-                    disabled: true,
-                    text: 'Declined',
-                    backgroundColor: Colors.red.shade200,
+                    disabled: isDeclined,
+                    text: 'Declined by buyer',
+                    backgroundColor: Color(0xffDB3D40),
                     textStyle: TextStyle(
-                      color: Color(0xffDB3D40),
+                      color:  Colors.red.shade200,
                       fontSize: 14.sp,
                       fontWeight: FontWeight.w500,
                     ),
@@ -219,39 +219,6 @@ class CustomOfferWithdraw extends StatelessWidget {
                     },
                   ),
               ],
-
-              // isWithdrawn
-              //     ? PrimaryButton(
-              //         disabled: isWithdrawn,
-              //         text: 'Withdrawn',
-              //         backgroundColor: Colors.red.shade200,
-              //         textStyle: TextStyle(
-              //           color: Color(0xffDB3D40),
-              //           fontSize: 14.sp,
-              //           fontWeight: FontWeight.w500,
-              //         ),
-              //       )
-              //     : PrimaryButton(
-              //         disabled: isWithdrawn,
-              //         text: "Withdraw Offer",
-              //         backgroundColor: Color(0xffFFE5E6),
-              //         textStyle: TextStyle(
-              //           color: Color(0xffDB3D40),
-              //           fontSize: 14.sp,
-              //           fontWeight: FontWeight.w500,
-              //         ),
-              //         onTap: () {
-              //           final model = OfferActivity(
-              //             type: "chat.update_offer",
-              //             messageId: chatsModel.id!,
-              //             status: OfferStatus.Withdrawn.name,
-              //           );
-              //           chatDetailsController.setOfferActivity(model);
-              //         },
-              //       ),
-              //
-              // if (isAccepted && !isWithdrawn && !isDeclined)
-              //   ,
             ],
           ),
         ),

@@ -153,8 +153,6 @@ class OrderScreen extends StatelessWidget {
                         ),
                       ),
                       Spacer(),
-
-
                     ],
                   ),
                 ],
@@ -171,25 +169,24 @@ class OrderScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
+        bottom: true,
         child: Container(
           width: double.infinity,
           height: double.infinity,
           color: AppColors.surface,
           child: SingleChildScrollView(
+            padding: EdgeInsets.zero,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SafeArea(
-                  bottom: false,
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 16.w),
-                    child: Text(
-                      'Order',
-                      style: TextStyle(
-                        color: AppColors.text,
-                        fontSize: 28.sp,
-                        fontWeight: FontWeight.w600,
-                      ),
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16.w),
+                  child: Text(
+                    'Order',
+                    style: TextStyle(
+                      color: AppColors.text,
+                      fontSize: 28.sp,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -286,7 +283,7 @@ class OrderScreen extends StatelessWidget {
       }
 
       return ListView.separated(
-        padding: EdgeInsets.zero,
+        padding: EdgeInsets.symmetric(horizontal: 16.w),
         physics: NeverScrollableScrollPhysics(),
         shrinkWrap: true,
         itemCount: pendingList.length,
@@ -294,7 +291,7 @@ class OrderScreen extends StatelessWidget {
         itemBuilder: (context, index) {
           final pending = pendingList[index];
           return Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16.w),
+            padding: EdgeInsets.symmetric(horizontal: 0.w),
             child: _orderItem(
               context: context,
               orderHistoryModel: pending,
@@ -430,7 +427,7 @@ class OrderScreen extends StatelessWidget {
         itemBuilder: (context, index) {
           final canceled = completeList[index];
           return Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16.w),
+            padding: EdgeInsets.symmetric(horizontal: 5.w),
             child: _orderItem(
               context: context,
               orderHistoryModel: canceled,

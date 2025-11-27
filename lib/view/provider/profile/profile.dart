@@ -164,7 +164,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
                     Center(
                       child: Container(
                         margin: EdgeInsets.only(top: 170.h),
-                        padding: EdgeInsets.all(4.w),
+                        padding: EdgeInsets.all(1.w),
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           border: Border.all(
@@ -174,7 +174,7 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
                         ),
                         child: ClipOval(
                           child: Image(
-                            height: 120.h,
+                            height: 130.h,
                             width: 130.h,
                             fit: BoxFit.cover,
                             image:
@@ -224,9 +224,19 @@ class _ProviderProfileScreenState extends State<ProviderProfileScreen> {
                   padding: EdgeInsets.symmetric(horizontal: 26.w),
 
                   /// Messages Options
-                  child: PrimaryButton(text: 'Message', onTap: () {
-                    Navigator.push(context, MaterialPageRoute(builder: (_) => ChatDetailsScreen(sellerDetailsModel: widget.sellerDetailsModel)));
-                  }),
+                  child: PrimaryButton(
+                    text: 'Message',
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => ChatDetailsScreen(
+                            sellerDetailsModel: widget.sellerDetailsModel,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
                 ),
 
                 _sectionHeader(name: '$title\'s Services', onTap: () {}),

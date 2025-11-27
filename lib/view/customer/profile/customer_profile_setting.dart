@@ -156,10 +156,10 @@ class _CustomerProfileSettingState extends State<CustomerProfileSetting> {
                     onTap: () async {
                       await AppHelper.instance.clearAllPrefValue();
                       Get.delete<ProfileController>();
-                      Get.delete<ChatNotifyController>();
+                      Get.delete<ChatNotifyController>(force: true);
                       Get.delete<FavouriteController>();
                       Get.delete<OrderController>();
-                      Get.delete<ChatDetailsController>();
+                      Get.delete<ChatDetailsController>(force: true);
                       myRoutes.go(CustomRouts.splash);
                     },
                     backgroundColor: AppColors.text,

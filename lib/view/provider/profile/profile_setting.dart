@@ -1,6 +1,7 @@
 import 'package:evola/constants/app_colors.dart';
 import 'package:evola/main.dart';
 import 'package:evola/routes.dart';
+import 'package:evola/view/customer/notification/controller/chat_notify_controller.dart';
 import 'package:evola/view/customer/profile/customer_profile_setting.dart';
 import 'package:evola/view/profile/controller/profile_controller.dart';
 import 'package:evola/view/provider/message/controller/chat_details_controller.dart';
@@ -117,9 +118,10 @@ class ProviderProfileSetting extends StatelessWidget {
                     onTap: () async {
                       await AppHelper.instance.clearAllPrefValue();
                       Get.delete<ProfileController>();
-                      Get.delete<ProviderChatController>();
+                      Get.delete<ProviderChatController>(force: true);
                       Get.delete<ProviderOrderController>();
-                      Get.delete<ChatDetailsController>();
+                      Get.delete<ChatNotifyController>();
+                      Get.delete<ChatDetailsController>(force: true);
                       channel?.sink.close();
                       myRoutes.go(CustomRouts.splash);
                     },

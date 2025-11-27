@@ -1,5 +1,4 @@
 import 'package:evola/constants/app_colors.dart';
-import 'package:evola/model/chat/chat_join_model.dart';
 import 'package:evola/model/chat/conversion_list_model.dart';
 import 'package:evola/utils/time_formatter.dart';
 import 'package:evola/view/chat/chat_details.dart';

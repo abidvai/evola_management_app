@@ -1,7 +1,6 @@
 import 'package:evola/constants/app_colors.dart';
 import 'package:evola/view/customer/notification/controller/chat_notify_controller.dart';
 import 'package:evola/view/customer/notification/widgets/chat_item.dart';
-import 'package:evola/view/provider/message/controller/chat_details_controller.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -12,9 +11,6 @@ class CustomerNotificationScreen extends StatelessWidget {
   final ChatNotifyController chatNotifyController = Get.put(
     ChatNotifyController(),
   );
-  // final ChatDetailsController chatDetailsController = Get.put(
-  //   ChatDetailsController(),
-  // );
 
   Widget _optionSelectorWidget() {
     return Obx(() {
@@ -162,7 +158,7 @@ class CustomerNotificationScreen extends StatelessWidget {
                         ),
                         SizedBox(height: 18.h),
                         if (chatNotifyController.isLoading.value)
-                          CircularProgressIndicator()
+                          Center(child: CircularProgressIndicator())
                         else
                           ...chatNotifyController.conversationList
                               .map(

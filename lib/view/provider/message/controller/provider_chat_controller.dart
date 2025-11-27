@@ -23,7 +23,7 @@ class ProviderChatController extends GetxController {
       final response = await conversationService.getConversationList();
 
       if (response.data != null) {
-        conversationList.assignAll(response.data?? []);
+        conversationList.assignAll(response.data!);
       } else {
         utils.showCustomToast(text: response.error!);
       }
@@ -39,12 +39,11 @@ class ProviderChatController extends GetxController {
     super.onInit();
     getConversationList();
 
-    /// Socket Connection
+  }
 
-    final token = await AppHelper.instance.getAccessToken();
-    final wsUrl = Uri.parse('${AppCredentials.wsDomain}/ws/chat?token=$token');
-    final channel = WebSocketChannel.connect(wsUrl);
-
-    await channel.ready;
+  @override
+  void onClose() {
+    conversationList.clear();
+    super.onClose();
   }
 }

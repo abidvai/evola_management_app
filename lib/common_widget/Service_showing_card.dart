@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../view/service/service_details_ex.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class ServiceShowingCard extends StatelessWidget {
   final ServicesModel model;
@@ -16,8 +17,7 @@ class ServiceShowingCard extends StatelessWidget {
   ServiceShowingCard({super.key, required this.model});
 
   final HomeTabController homeController = Get.find<HomeTabController>();
-  final FavouriteController favouriteController =
-      Get.find<FavouriteController>();
+  final FavouriteController favouriteController = Get.find<FavouriteController>();
 
   @override
   Widget build(BuildContext context) {
@@ -25,9 +25,7 @@ class ServiceShowingCard extends StatelessWidget {
       onTap: () {
         Navigator.of(context).push(
           MaterialPageRoute(
-            builder: (context) {
-              return ServiceDetailsEx(model: model);
-            },
+            builder: (context) => ServiceDetailsEx(model: model),
           ),
         );
       },
@@ -45,20 +43,21 @@ class ServiceShowingCard extends StatelessWidget {
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(8.r),
                     child: CachedNetworkImage(
-                        width: 164.w,
-                        height: 126.h,
+                      width: 164.w,
+                      height: 126.h,
                       fit: BoxFit.cover,
                       imageUrl: model.coverPhoto ?? '',
-                      placeholder: (context, url) => Container(decoration: BoxDecoration(color: Colors.grey.withValues(alpha: 0.3)),),
+                      placeholder: (context, url) => Container(
+                        color: Colors.grey.withOpacity(0.3),
+                      ),
                       errorWidget: (context, url, error) => Icon(Icons.error),
                     ),
                   ),
                 ),
                 Obx(() {
                   final service = homeController.serviceList.firstWhereOrNull(
-                    (e) => e.id == model.id,
+                        (e) => e.id == model.id,
                   );
-
                   final isFav = service?.savedAsFavourite ?? false;
 
                   return Container(
@@ -66,8 +65,8 @@ class ServiceShowingCard extends StatelessWidget {
                     width: 28,
                     height: 28,
                     decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.3),
-                        shape: BoxShape.circle
+                      color: Colors.white.withOpacity(0.3),
+                      shape: BoxShape.circle,
                     ),
                     child: IconButton(
                       padding: EdgeInsets.zero,
@@ -82,10 +81,10 @@ class ServiceShowingCard extends StatelessWidget {
                       icon: isFav
                           ? Icon(Icons.favorite, color: Colors.red)
                           : Icon(
-                              Icons.favorite_border_outlined,
-                              color: Colors.white,
-                              size: 22.h,
-                            ),
+                        Icons.favorite_border_outlined,
+                        color: Colors.white,
+                        size: 22.h,
+                      ),
                     ),
                   );
                 }),
@@ -150,7 +149,6 @@ class ServiceShowingCard extends StatelessWidget {
           color: AppColors.primary,
         ),
       ),
-
       content: SizedBox(
         width: double.maxFinite,
         child: Column(
@@ -158,105 +156,56 @@ class ServiceShowingCard extends StatelessWidget {
           children: [
             /// SCROLLABLE AREA
             SizedBox(
-              height: 300.h,
+              height: 200.h,
               child: Obx(() {
+                // Merge network lists + local lists
                 final favList = favouriteController.userCreatedFavList;
-
                 final uniqueTitles = favouriteController.savedServiceList
                     .map((e) => e.listing?.title ?? 'unspecified title')
                     .toSet()
                     .toList();
 
-                return SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (favList.isEmpty &&
-                          favouriteController.savedServiceList.isEmpty)
-                        Center(
-                          child: Text(
-                            'No favourite lists yet',
-                            style: TextStyle(color: Colors.grey),
-                          ),
-                        )
-                      else
-                        ListView.builder(
-                          reverse: true,
-                          padding: EdgeInsets.zero,
-                          shrinkWrap: true,
-                          physics: NeverScrollableScrollPhysics(),
-                          itemCount: favList.length,
-                          itemBuilder: (context, index) {
-                            final favTitle = favList[index];
-                            return Column(
-                              children: [
-                                ListTile(
-                                  title: Text(
-                                    favTitle,
-                                    style: TextStyle(
-                                      fontSize: 14.sp,
-                                      color: AppColors.primary,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  onTap: () {
-                                    favouriteController.addFavService(
-                                      model.id ?? -1,
-                                      favTitle,
-                                    );
-                                    favouriteController.toggleFav(model.id!);
-                                    Navigator.pop(context);
-                                  },
-                                ),
-                                Divider(thickness: 1.h),
-                              ],
-                            );
-                          },
-                        ),
+                final mergedList = [
+                  ...favList,
+                  ...uniqueTitles.where((title) => !favList.contains(title))
+                ];
 
-                      /// Second list
-                      if (favouriteController.savedServiceList.isNotEmpty)
-                        ListView.separated(
-                          padding: EdgeInsets.only(left: 12.w, bottom: 20.h),
-                          physics: NeverScrollableScrollPhysics(),
-                          shrinkWrap: true,
-                          itemCount:
-                          uniqueTitles.length,
-                          separatorBuilder: (_, __) => SizedBox(
-                            height: 20.h,
-                            child: Divider(thickness: 1.h),
-                          ),
-                          itemBuilder: (context, index) {
-                            final title = uniqueTitles[index];
-                            return GestureDetector(
-                              onTap: () {
-                                favouriteController.addFavService(
-                                  model.id ?? -1,
-                                  title,
-                                );
-                                favouriteController.toggleFav(model.id!);
-                                Navigator.pop(context);
-                              },
-                              child: Padding(
-                                padding: EdgeInsets.symmetric(vertical: 8.h),
-                                child: Text(
-                                  title?? 'unspecified title',
-                                  style: TextStyle(
-                                    fontSize: 14.sp,
-                                    color: AppColors.primary,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ),
-                            );
-                          },
+                if (mergedList.isEmpty)
+                  return Center(
+                    child: Text(
+                      'No favourite lists yet',
+                      style: TextStyle(color: Colors.grey),
+                    ),
+                  );
+
+                return ListView.separated(
+                  padding: EdgeInsets.zero,
+                  itemCount: mergedList.length,
+                  separatorBuilder: (_, __) => Divider(height: 1.h),
+                  itemBuilder: (context, index) {
+                    final title = mergedList[index];
+                    return ListTile(
+                      title: Text(
+                        title,
+                        style: TextStyle(
+                          fontSize: 14.sp,
+                          color: AppColors.primary,
+                          fontWeight: FontWeight.bold,
                         ),
-                    ],
-                  ),
+                      ),
+                      onTap: () {
+                        favouriteController.addFavService(
+                          model.id ?? -1,
+                          title,
+                        );
+                        favouriteController.toggleFav(model.id!);
+                        Navigator.pop(context);
+                      },
+                    );
+                  },
                 );
               }),
             ),
-
             SizedBox(height: 16.h),
 
             /// FIXED BUTTON (NOT SCROLLABLE)
@@ -266,8 +215,6 @@ class ServiceShowingCard extends StatelessWidget {
                 showDialog(
                   context: context,
                   builder: (context) {
-                    /// Add a title
-                    ///
                     return AlertDialog(
                       contentPadding: EdgeInsets.all(20.h),
                       title: Text(
@@ -298,29 +245,37 @@ class ServiceShowingCard extends StatelessWidget {
                               Expanded(
                                 child: OutlinedButton(
                                   style: OutlinedButton.styleFrom(
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(12.r),
-                                      ),
-                                      backgroundColor: AppColors.surface.withValues(alpha: 0.2)
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12.r),
+                                    ),
+                                    backgroundColor: AppColors.surface.withOpacity(0.2),
                                   ),
                                   onPressed: () => Navigator.pop(context),
-                                  child: Text('Cancel', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.redAccent.shade100),),
+                                  child: Text(
+                                    'Cancel',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.redAccent.shade100,
+                                    ),
+                                  ),
                                 ),
                               ),
                               SizedBox(width: 10.w),
                               Expanded(
                                 child: FilledButton(
-                                  onPressed: () {
-                                    final title = favouriteController
-                                        .saveFavTitle
-                                        .text
-                                        .trim();
+                                  onPressed: () async {
+                                    final title =
+                                    favouriteController.saveFavTitle.text.trim();
                                     if (title.isNotEmpty) {
-                                      favouriteController.userCreatedFavList
-                                          .add(title);
-                                      favouriteController.addFavItemLocally(
-                                        title,
-                                      );
+                                      // Add to reactive list
+                                      if (!favouriteController.userCreatedFavList.contains(title)) {
+                                        favouriteController.userCreatedFavList.add(title);
+                                      }
+                                      // Persist to SharedPreferences
+                                      final prefs = await SharedPreferences.getInstance();
+                                      prefs.setStringList(
+                                          'userFavLists',
+                                          favouriteController.userCreatedFavList);
                                     }
                                     favouriteController.saveFavTitle.clear();
                                     Navigator.pop(context);
@@ -329,9 +284,7 @@ class ServiceShowingCard extends StatelessWidget {
                                     backgroundColor: AppColors.primary,
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(12.r),
-
                                     ),
-
                                   ),
                                   child: Text(
                                     'Save',
@@ -357,5 +310,3 @@ class ServiceShowingCard extends StatelessWidget {
     );
   }
 }
-
-

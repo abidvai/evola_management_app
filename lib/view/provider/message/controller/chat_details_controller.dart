@@ -16,20 +16,14 @@ import '../../../../services/conversation/conversation_service.dart';
 import '../../../../utils.dart' as utils;
 import '../../../customer/order/controller/order_controller.dart';
 
-
 class ChatDetailsController extends GetxController {
-
-
   RxBool isLoading = RxBool(false);
   final ConversationService conversationService = ConversationService();
-  final ChatNotifyController chatNotifyController =
-      Get.put(ChatNotifyController());
+  final ChatNotifyController chatNotifyController = Get.put(ChatNotifyController());
   ProviderChatController providerChatController = Get.put(ProviderChatController());
-
   final OrderController orderHistoryController = Get.put(OrderController());
 
   TextEditingController messageController = TextEditingController();
-
   RxList<ChatsModel> messages = <ChatsModel>[].obs;
   Rxn<ChatJoinModel> chatJoinData = Rxn<ChatJoinModel>(null);
 
@@ -39,9 +33,8 @@ class ChatDetailsController extends GetxController {
   Future<void> getChats(int convoId) async {
     try {
       isLoading.value = true;
-
-      print('################################### $convoId');
       if (convoId == 0) return;
+
       final response = await conversationService.getChats(convoId);
       final userId = await AppHelper.instance.getUserId();
 
@@ -65,19 +58,15 @@ class ChatDetailsController extends GetxController {
   /// ----------------------------
   /// SOCKET EVENT LISTENER
   /// ----------------------------
-
   void getChatsEvent() {
     channel?.stream.listen(
           (event) async {
         try {
           final data = jsonDecode(event);
-
-          print("Socket Event Type: ${data["type"]}");
-          print("Socket Data: $data");
-
           final eventType = data["type"];
 
-          // Skip connection events
+          print("Socket Event Type: $eventType");
+
           if (eventType == "connection.open") return;
 
           switch (eventType) {
@@ -89,49 +78,46 @@ class ChatDetailsController extends GetxController {
 
             case "offer.status":
             case "offer.update":
+            case "chat.update_offer":
               await _handleOfferUpdate(data["data"]);
               break;
-            case "chat.join" :
-              final joinData = ChatJoinModel.fromJson(data['data']);
-              chatJoinData.value = joinData;
+
+            case "chat.join":
+              chatJoinData.value = ChatJoinModel.fromJson(data["data"]);
+              break;
 
             default:
               print("Unhandled socket event: $eventType");
+              break;
           }
         } catch (e) {
           print("Socket event error: $e");
         }
       },
-      onError: (error) {
-        print("Socket stream error: $error");
-      },
+      onError: (error) => print("Socket stream error: $error"),
     );
   }
 
   /// ----------------------------
-  /// Handle New Message/Offer
+  /// Handle New Message / Offer
   /// ----------------------------
   Future<void> _handleNewMessage(dynamic messageData) async {
     try {
       final userId = await AppHelper.instance.getUserId();
 
-      final newMsg = ChatsModel.fromJson(
-        messageData,
-      ).copyWith(myText: messageData["sender"]["id"] == userId);
+      final newMsg = ChatsModel.fromJson(messageData)
+          .copyWith(myText: messageData["sender"]["id"] == userId);
 
       final index = messages.indexWhere((m) => m.id == newMsg.id);
 
       if (index != -1) {
-        // Update existing message
         messages[index] = newMsg;
         print("Message updated: ${newMsg.id}");
       } else {
-        // Add new message
         messages.insert(0, newMsg);
         print("New message added: ${newMsg.id}");
       }
 
-      //  Update conversation list
       await _updateConversationList(newMsg);
     } catch (e) {
       print("Handle message error: $e");
@@ -143,110 +129,114 @@ class ChatDetailsController extends GetxController {
   /// ----------------------------
   Future<void> _handleOfferUpdate(dynamic offerData) async {
     try {
-      final messageId = offerData["message_id"] ?? offerData["messageId"];
-      final status = offerData["status"];
+      final messageId = offerData["message_id"] ??
+          offerData["messageId"] ??
+          offerData["id"];
 
-      if (messageId == null) return;
+      final status = offerData["status"] ??
+          offerData["offer"]?["status"];
+
+      if (messageId == null) {
+        print("Missing message ID in offer update!");
+        return;
+      }
 
       final index = messages.indexWhere((m) => m.id == messageId);
 
-      if (index != -1) {
-        final msg = messages[index];
-        messages[index] = msg.copyWith(
-          offer: msg.offer?.copyWith(status: status),
-        );
-
-        messages.refresh();
-        final orderIndex = orderHistoryController.filteredOrderList.indexWhere(
-          (d) => messages[index].offer?.service?.id == d.service?.id,
-        );
-        final updateOrder = orderHistoryController.filteredOrderList[orderIndex]
-            .copyWith(amount: messages[orderIndex].offer?.price);
-        orderHistoryController.filteredOrderList[orderIndex] = updateOrder;
-        orderHistoryController.filteredOrderList.refresh();
-
-        await orderHistoryController.fetchOrderHistory();
-        orderHistoryController.filteredOrderList.refresh();
-        print("Offer updated: $messageId - Status: $status");
+      if (index == -1) {
+        print("Message $messageId not found. Refetching...");
+        final convoId = offerData["conversation"] ?? offerData["conversation_id"];
+        if (convoId != null) await getChats(convoId);
+        return;
       }
+
+      final msg = messages[index];
+
+      messages[index] = msg.copyWith(
+        offer: msg.offer?.copyWith(status: status),
+      );
+      messages.refresh();
+
+      /// Update order list (if matched)
+      final orderIndex = orderHistoryController.filteredOrderList.indexWhere(
+            (d) => d.service?.id == msg.offer?.service?.id,
+      );
+
+      if (orderIndex != -1) {
+        final updatedOrder = orderHistoryController.filteredOrderList[orderIndex]
+            .copyWith(amount: msg.offer?.price);
+
+        orderHistoryController.filteredOrderList[orderIndex] = updatedOrder;
+        orderHistoryController.filteredOrderList.refresh();
+      }
+
+      await chatNotifyController.getConversationList();
+      await providerChatController.getConversationList();
+
+      print("Offer updated: $messageId → $status");
     } catch (e) {
       print("Handle offer update error: $e");
     }
   }
 
   /// ----------------------------
-  /// Update Conversation List
+  /// Update Conversation last message
   /// ----------------------------
   Future<void> _updateConversationList(ChatsModel newMsg) async {
-    String lastMsg = "";
-
-    if (newMsg.messageType == MessageType.TEXT) {
-      lastMsg = newMsg.text ?? "";
-    } else if (newMsg.messageType == MessageType.MEDIA) {
-      lastMsg = "Media";
-    } else if (newMsg.messageType == MessageType.OFFER) {
-      lastMsg = "Offer";
-    }
+    String lastMsg = newMsg.messageType == MessageType.TEXT
+        ? (newMsg.text ?? "")
+        : newMsg.messageType == MessageType.MEDIA
+        ? "Media"
+        : "Offer";
 
     final convoIndex = chatNotifyController.conversationList.indexWhere(
-      (c) => c.id == newMsg.conversation,
+          (c) => c.id == newMsg.conversation,
     );
 
     if (convoIndex != -1) {
-      chatNotifyController.conversationList[convoIndex] = chatNotifyController
-          .conversationList[convoIndex]
-          .copyWith(lastMessage: LastMessage(text: lastMsg));
+      chatNotifyController.conversationList[convoIndex] =
+          chatNotifyController.conversationList[convoIndex]
+              .copyWith(lastMessage: LastMessage(text: lastMsg));
     }
   }
 
   /// ----------------------------
-  /// SEND MESSAGE (Media + Text Supported)
+  /// SEND MESSAGE
   /// ----------------------------
   void sentMessage(SentMessageRequest data) async {
-    // Validation
-    if (data.text.isEmpty || data.text.trim().isEmpty) {
-      print(" Empty message");
-      return;
-    }
+    if (data.text.trim().isEmpty) return;
 
-    // Socket connection check
     if (channel == null) {
-      print(" Socket not connected!");
       utils.showCustomToast(text: "Connection lost. Please try again.");
       return;
     }
 
     try {
-      // Send message
       final jsonData = jsonEncode(data.toJson());
-      print(" Sending message: $jsonData");
-
       channel!.sink.add(jsonData);
 
-      // Clear input field
       messageController.clear();
 
-      // Refresh conversation list
       await chatNotifyController.getConversationList();
       await providerChatController.getConversationList();
-
-      print("Message sent successfully");
     } catch (e) {
-      print(" Error sending message: $e");
       utils.showCustomToast(text: "Failed to send message");
     }
   }
 
+  /// ----------------------------
+  /// SEND IMAGE
+  /// ----------------------------
   Future<void> sentImage(
-    String conversation,
-    String receiver,
-    String messageType,
-    List<File> media,
-  ) async {
+      String conversation,
+      String receiver,
+      String messageType,
+      List<File> media,
+      ) async {
     final token = await AppHelper.instance.getAccessToken();
     if (token == null) return;
 
-    final result = await conversationService.sentImage(
+    final ok = await conversationService.sentImage(
       conversation,
       receiver,
       messageType,
@@ -254,13 +244,12 @@ class ChatDetailsController extends GetxController {
       token,
     );
 
-    if (result == true) {
-      print('image sent');
-    } else {
-      print('image not sent!');
-    }
+    print(ok ? "image sent" : "image not sent");
   }
 
+  /// ----------------------------
+  /// ACCEPT / DECLINE OFFER
+  /// ----------------------------
   void setOfferActivity(OfferActivity orderActivity) {
     if (channel == null) {
       utils.showCustomToast(text: "Connection lost");
@@ -269,55 +258,52 @@ class ChatDetailsController extends GetxController {
 
     try {
       final jsonData = jsonEncode(orderActivity.toJson());
-      print("Sending offer activity: $jsonData");
-
       channel!.sink.add(jsonData);
 
-      // Optimistic UI update
-      final index = messages.indexWhere((m) => m.id == orderActivity.messageId);
+      final index =
+      messages.indexWhere((m) => m.id == orderActivity.messageId);
+
       if (index != -1) {
         final msg = messages[index];
         messages[index] = msg.copyWith(
           offer: msg.offer?.copyWith(
-            status: OfferStatus.values
-                .firstWhere((e) => e.name == orderActivity.status)
-                .name,
+            status: orderActivity.status,
           ),
         );
-
         messages.refresh();
-        print("Offer status updated locally");
       }
     } catch (e) {
-      print("Set offer activity error: $e");
       utils.showCustomToast(text: "Failed to update offer");
     }
   }
 
-  void chatFirstTime (int receiverId) {
-    channel?.sink.add(jsonEncode({
-      "type": "chat.join",
-      "receiver": receiverId
-    }));
+  /// ----------------------------
+  /// JOIN CHAT ROOM FOR REAL-TIME
+  /// ----------------------------
+  void chatFirstTime(int receiverId) {
+    channel?.sink.add(
+      jsonEncode({"type": "chat.join", "receiver": receiverId}),
+    );
   }
 
+  /// ----------------------------
+  /// INIT
+  /// ----------------------------
   @override
   void onInit() {
     super.onInit();
     getChatsEvent();
-    // chatFirstTime();
 
-    // Listen to chatJoinData and fetch chat history once it's available
+    /// auto join room if provided
+    final args = Get.arguments;
+    if (args != null && args['receiverId'] != null) {
+      chatFirstTime(args['receiverId']);
+    }
+
     ever(chatJoinData, (joinData) {
       if (joinData != null) {
         getChats(joinData.conversation);
       }
     });
-
-  }
-
-  @override
-  void onClose() {
-    super.onClose();
   }
 }

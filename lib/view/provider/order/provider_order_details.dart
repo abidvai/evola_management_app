@@ -191,15 +191,7 @@ class ProviderOrderDetails extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final mainServicePrice = orderList.service?.price ?? 0;
 
-    final additionalsTotal =
-        orderList.additionals
-            ?.fold<double>(0, (sum, item) => sum + (item.price ?? 0))
-            .toInt() ??
-        0;
-
-    final totalPrice = mainServicePrice + additionalsTotal;
     final timeLeft = orderList.eventDate?.difference(DateTime.now());
 
     return Scaffold(
@@ -300,20 +292,14 @@ class ProviderOrderDetails extends StatelessWidget {
                     ),
                     SizedBox(height: 18.h),
                     _priceOption(
-                      feature: 'Main Service Price',
-                      price: mainServicePrice,
-                    ),
-                    _priceOption(
-                      feature: 'Additionals Price',
-                      price: additionalsTotal,
+                      feature: 'Total',
+                      price: orderList.amount,
                     ),
                     Container(
                       width: double.infinity,
                       height: 1,
                       color: AppColors.border,
                     ),
-                    SizedBox(height: 12.h),
-                    _priceOption(feature: 'Total', price: totalPrice),
                     SizedBox(height: 200.h),
                   ],
                 ),
