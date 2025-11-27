@@ -104,11 +104,19 @@ class SearchScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            SizedBox(height: 10.h),
             SafeArea(
               bottom: false,
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.start,
                 children: [
+                  IconButton(
+                    onPressed: () {
+                      Navigator.pop(context);
+                    },
+                    icon: Icon(Icons.arrow_back),
+                  ),
+                  SizedBox(width: 40.w),
                   Text(
                     'Search here!',
                     style: TextStyle(
@@ -182,7 +190,7 @@ class SearchScreen extends StatelessWidget {
                     crossAxisCount: 2,
                     childAspectRatio: 0.8,
                     mainAxisSpacing: 2.h,
-                    crossAxisSpacing: 5.w
+                    crossAxisSpacing: 5.w,
                   ),
                   itemCount: searchController.searchServicesList.length,
                   itemBuilder: (context, index) {

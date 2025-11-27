@@ -74,7 +74,7 @@ class FavoriteScreen extends StatelessWidget {
                     children: groupedServices.entries.map((entry) {
                       final listingTitle = entry.key;
                       final services = entry.value;
-      
+
                       return ExpansionTile(
                         expandedCrossAxisAlignment: CrossAxisAlignment.start,
                         collapsedIconColor: AppColors.primary,
@@ -82,7 +82,14 @@ class FavoriteScreen extends StatelessWidget {
                         shape: RoundedRectangleBorder(),
                         collapsedShape: RoundedRectangleBorder(),
                         minTileHeight: 50.h,
-                        title: Text('$listingTitle (${services.length})', style: TextStyle(fontSize: 16.sp, color: AppColors.primary, fontWeight: FontWeight.bold)),
+                        title: Text(
+                          '$listingTitle (${services.length})',
+                          style: TextStyle(
+                            fontSize: 16.sp,
+                            color: AppColors.primary,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                         children: [
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -95,14 +102,16 @@ class FavoriteScreen extends StatelessWidget {
                                   scrollDirection: Axis.horizontal,
                                   padding: EdgeInsets.only(left: 16.h),
                                   itemBuilder: (context, index) {
-                                    return SavedServiceCard(model: services[index]);
+                                    return SavedServiceCard(
+                                      model: services[index],
+                                    );
                                   },
                                   itemCount: services.length,
                                 ),
                               ),
                               SizedBox(height: 10.h),
                             ],
-                          )
+                          ),
                         ],
                       );
                     }).toList(),

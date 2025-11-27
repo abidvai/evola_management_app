@@ -169,7 +169,7 @@ class OrderScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
-        bottom: true,
+        bottom: false,
         child: Container(
           width: double.infinity,
           height: double.infinity,
@@ -209,6 +209,7 @@ class OrderScreen extends StatelessWidget {
                       return Text('None bro default');
                   }
                 }),
+                SizedBox(height: 20.h,)
               ],
             ),
           ),

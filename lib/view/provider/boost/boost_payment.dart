@@ -19,42 +19,39 @@ class BoostPaymentSelect extends StatelessWidget {
 
   final BoostController boostController = Get.find<BoostController>();
 
-  final _header = SafeArea(
-    bottom: false,
-    child: Row(
-      children: [
-        GestureDetector(
-          onTap: () {
-            myRoutes.pop();
-          },
-          child: Container(
-            width: 40.w,
-            height: 40.w,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: AppColors.border,
-            ),
-            child: Center(
-              child: Icon(
-                Icons.arrow_back_ios_rounded,
-                size: 16.w,
-                color: AppColors.text,
-              ),
+  final _header = Row(
+    children: [
+      GestureDetector(
+        onTap: () {
+          myRoutes.pop();
+        },
+        child: Container(
+          width: 40.w,
+          height: 40.w,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: AppColors.border,
+          ),
+          child: Center(
+            child: Icon(
+              Icons.arrow_back_ios_rounded,
+              size: 16.w,
+              color: AppColors.text,
             ),
           ),
         ),
-        Spacer(flex: 1),
-        Text(
-          'Payment Method',
-          style: TextStyle(
-            color: AppColors.text,
-            fontSize: 24.sp,
-            fontWeight: FontWeight.w600,
-          ),
+      ),
+      Spacer(flex: 1),
+      Text(
+        'Payment Method',
+        style: TextStyle(
+          color: AppColors.text,
+          fontSize: 24.sp,
+          fontWeight: FontWeight.w600,
         ),
-        Spacer(flex: 2),
-      ],
-    ),
+      ),
+      Spacer(flex: 2),
+    ],
   );
 
   Widget _optionWidget(String option) {
@@ -119,40 +116,44 @@ class BoostPaymentSelect extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        color: AppColors.surface,
-        padding: EdgeInsets.symmetric(horizontal: 20.w),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _header,
-            SizedBox(height: 36.h),
-            ...boostController.paymentOptions
-                .map(_optionWidget)
-                .toList(),
-            SizedBox(height: 236.h),
-            SizedBox(height: 12.h),
-            Spacer(),
-            Obx(() {
-              return PrimaryButton(
-                loading: boostController.isLoading.value,
-                text: 'Next',
-                backgroundColor: AppColors.text,
-                textStyle: TextStyle(
-                  color: AppColors.surface,
-                  fontSize: 18.sp,
-                  fontWeight: FontWeight.w500,
-                ),
-                onTap: () async {
-                  //ToDO: select payment option
-                  boostController.getPaymentUrl(planId, serviceId);
-                },
-              );
-            }),
-            SizedBox(height: 26.h),
-          ],
+      body: SafeArea(
+        bottom: true,
+        child: Container(
+          width: double.infinity,
+          height: double.infinity,
+          color: AppColors.surface,
+          padding: EdgeInsets.symmetric(horizontal: 20.w),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(height: 16.h),
+              _header,
+              SizedBox(height: 36.h),
+              ...boostController.paymentOptions
+                  .map(_optionWidget)
+                  .toList(),
+              SizedBox(height: 236.h),
+              SizedBox(height: 12.h),
+              Spacer(),
+              Obx(() {
+                return PrimaryButton(
+                  loading: boostController.isLoading.value,
+                  text: 'Next',
+                  backgroundColor: AppColors.text,
+                  textStyle: TextStyle(
+                    color: AppColors.surface,
+                    fontSize: 18.sp,
+                    fontWeight: FontWeight.w500,
+                  ),
+                  onTap: () async {
+                    //ToDO: select payment option
+                    boostController.getPaymentUrl(planId, serviceId);
+                  },
+                );
+              }),
+              SizedBox(height: 26.h),
+            ],
+          ),
         ),
       ),
     );

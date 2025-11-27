@@ -142,7 +142,8 @@ class ProviderHomeScreen extends StatelessWidget {
                 ),
                 SizedBox(height: 10.h),
                 Text(
-                  homeController.analytics.value?.totalIncome.toString() ?? '0.0',
+                  homeController.analytics.value?.totalIncome.toString() ??
+                      '0.0',
                   style: TextStyle(
                     color: AppColors.text,
                     fontWeight: FontWeight.bold,
@@ -258,7 +259,6 @@ class ProviderHomeScreen extends StatelessWidget {
   }
 
   Widget _activeOrderWidget(HomeController homeController) {
-
     return Container(
       width: double.infinity,
       padding: EdgeInsets.all(20.w),
@@ -303,17 +303,24 @@ class ProviderHomeScreen extends StatelessWidget {
           ),
           SizedBox(height: 24.h),
           Column(
-            children:
-                homeController.analytics.value?.serviceAndActiveOrders
-                    ?.map(
-                      (e) => _activeOrderItem(
-                        image: e.coverPhoto ?? '',
-                        name: e.title ?? '',
-                        amount: e.totalOrders ?? 0,
-                      ),
-                    )
-                    .toList() ??
-                [],
+            children: [
+              if (homeController
+                  .analytics
+                  .value!
+                  .serviceAndActiveOrders!
+                  .isEmpty)
+                Text('No Active Order yet', style: TextStyle(color: AppColors.primary, fontSize: 14.sp, fontWeight: FontWeight.w600),),
+              ...homeController.analytics.value?.serviceAndActiveOrders
+                      ?.map(
+                        (e) => _activeOrderItem(
+                          image: e.coverPhoto ?? '',
+                          name: e.title ?? '',
+                          amount: e.totalOrders ?? 0,
+                        ),
+                      )
+                      .toList() ??
+                  [],
+            ],
           ),
         ],
       ),

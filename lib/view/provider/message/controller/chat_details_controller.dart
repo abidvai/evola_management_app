@@ -271,6 +271,7 @@ class ChatDetailsController extends GetxController {
           ),
         );
         messages.refresh();
+        orderHistoryController.fetchOrderHistory();
       }
     } catch (e) {
       utils.showCustomToast(text: "Failed to update offer");

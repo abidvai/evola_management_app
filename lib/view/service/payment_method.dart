@@ -118,39 +118,42 @@ class SelectPaymentMethod extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        color: AppColors.surface,
-        padding: EdgeInsets.symmetric(horizontal: 20.w),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _header,
-            SizedBox(height: 36.h),
-            ...selectPaymentController.paymentOptions
-                .map(_optionWidget)
-                .toList(),
-            SizedBox(height: 236.h),
-            SizedBox(height: 12.h),
-            Spacer(),
-            Obx(() {
-              return PrimaryButton(
-                loading: selectPaymentController.isLoading.value,
-                text: 'Next',
-                backgroundColor: AppColors.text,
-                textStyle: TextStyle(
-                  color: AppColors.surface,
-                  fontSize: 18.sp,
-                  fontWeight: FontWeight.w500,
-                ),
-                onTap: () async {
-                  await selectPaymentController.getPaymentUrl(orderId);
-                },
-              );
-            }),
-            SizedBox(height: 26.h),
-          ],
+      body: SafeArea(
+        bottom: true,
+        child: Container(
+          width: double.infinity,
+          height: double.infinity,
+          color: AppColors.surface,
+          padding: EdgeInsets.symmetric(horizontal: 20.w),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _header,
+              SizedBox(height: 36.h),
+              ...selectPaymentController.paymentOptions
+                  .map(_optionWidget)
+                  .toList(),
+              SizedBox(height: 236.h),
+              SizedBox(height: 12.h),
+              Spacer(),
+              Obx(() {
+                return PrimaryButton(
+                  loading: selectPaymentController.isLoading.value,
+                  text: 'Next',
+                  backgroundColor: AppColors.text,
+                  textStyle: TextStyle(
+                    color: AppColors.surface,
+                    fontSize: 18.sp,
+                    fontWeight: FontWeight.w500,
+                  ),
+                  onTap: () async {
+                    await selectPaymentController.getPaymentUrl(orderId);
+                  },
+                );
+              }),
+              SizedBox(height: 26.h),
+            ],
+          ),
         ),
       ),
     );

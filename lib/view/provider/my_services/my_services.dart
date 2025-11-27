@@ -188,7 +188,7 @@ class _MyServicesScreenState extends State<MyServicesScreen> {
                   child: Container(
                     width: double.infinity,
                     height: 56.h,
-                    margin: EdgeInsets.only(top: 20.w, left: 20.w, right: 20.w),
+                    margin: EdgeInsets.only(top: 20.w, left: 20.w, right: 20.w, bottom: 10.h),
                     decoration: BoxDecoration(
                       color: Color(0xffF9F4FF),
                       borderRadius: BorderRadius.circular(12.r),
