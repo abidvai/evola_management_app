@@ -231,6 +231,8 @@ PAYPAL_CLIENT_ID = os.environ.get("PAYPAL_CLIENT_ID", "")
 PAYPAL_CLIENT_SECRET = os.environ.get("PAYPAL_CLIENT_SECRET", "")
 PAYPAL_SUCCESS_URL = os.environ.get("PAYPAL_SUCCESS_URL", "")
 PAYPAL_CANCEL_URL = os.environ.get("PAYPAL_CANCEL_URL", "")
+PAYPAL_SUCCESS_URL_BOOSTING = os.environ.get("PAYPAL_SUCCESS_URL_BOOSTING", "")
+PAYPAL_CANCEL_URL_BOOSTING = os.environ.get("PAYPAL_CANCEL_URL_BOOSTING", "")
 PAYPAL_BASE_URL = os.environ.get("PAYPAL_BASE_URL", "")
 PAYPAL_WEBHOOK_ID = os.environ.get("PAYPAL_WEBHOOK_ID", "")
 
@@ -240,11 +242,20 @@ PAYPAL_WEBHOOK_ID = os.environ.get("PAYPAL_WEBHOOK_ID", "")
 #     }
 # }
 
+# CHANNEL_LAYERS = {
+#     "default": {
+#         "BACKEND": "channels_redis.core.RedisChannelLayer",
+#         "CONFIG": {
+#             "hosts": [("localhost", 6379)],
+#         },
+#     },
+# }
+
 CHANNEL_LAYERS = {
     "default": {
         "BACKEND": "channels_redis.core.RedisChannelLayer",
         "CONFIG": {
-            "hosts": [("localhost", 6379)],
+            "hosts": [("redis://localhost:6379/0")],
         },
     },
 }

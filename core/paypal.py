@@ -25,7 +25,7 @@ class PaypalClient:
         response.raise_for_status()
         return response.json()["access_token"]
 
-    def create_order(self, total_amount: float, currency_code="USD", **kwargs) -> tuple:
+    def create_order(self, total_amount: float, success_url, cancel_url, currency_code="USD", **kwargs) -> tuple:
         access_token = self.get_access_token()
         payload = {
             "intent": "CAPTURE",
@@ -37,8 +37,8 @@ class PaypalClient:
             }],
             "application_context": {
                 "brand_name": "Evola",
-                "return_url": settings.PAYPAL_SUCCESS_URL,
-                "cancel_url": settings.PAYPAL_CANCEL_URL,
+                "return_url": success_url,
+                "cancel_url": cancel_url,
                 "user_action": "PAY_NOW"
             }
         }

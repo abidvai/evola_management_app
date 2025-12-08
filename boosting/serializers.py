@@ -35,7 +35,11 @@ class BoostingCheckoutSerializer(BoostedServiceSerializer):
             settings.PAYPAL_CLIENT_ID,
             settings.PAYPAL_CLIENT_SECRET
         )
-        order_id, checkout_url = paypal.create_order(total_amount=validated_data['plan'].price)
+        order_id, checkout_url = paypal.create_order(
+            total_amount=validated_data['plan'].price,
+            success_url=settings.PAYPAL_SUCCESS_URL_BOOSTING,
+            cancel_url=settings.PAYPAL_CANCEL_URL_BOOSTING
+        )
 
         if not checkout_url or not order_id:
             return serializers.ValidationError({"message": "Can't process payment. Something went wrong"})

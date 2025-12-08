@@ -247,7 +247,11 @@ class CheckoutSerializer(serializers.Serializer):
 
         total = self.order.amount
 
-        order_id, checkout_url = paypal.create_order(total_amount=total, line_items=items)
+        order_id, checkout_url = paypal.create_order(
+            total_amount=total, line_items=items,
+            success_url=settings.PAYPAL_SUCCESS_URL,
+            cancel_url=settings.PAYPAL_CANCEL_URL
+        )
 
         if not checkout_url or not order_id:
             return serializers.ValidationError({"message": "Can't process payment. Something went wrong"})

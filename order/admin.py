@@ -15,6 +15,7 @@ class OrderAdmin(admin.ModelAdmin):
         "event_date",
         "status",
     ]
+    list_filter = ["status", ]
 
 
 class PaymentAdmin(admin.ModelAdmin):
