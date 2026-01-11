@@ -1,16 +1,33 @@
-# evola
+# Evola
 
-A new Flutter project.
+**Evola** is a **Multi-Vendor Event Management App** built with **Flutter**.  
+It allows multiple vendors to manage and showcase their events seamlessly, while users can browse, book, and interact with events in real-time.
 
-## Getting Started
+---
 
-This project is a starting point for a Flutter application.
+## Features
 
-A few resources to get you started if this is your first Flutter project:
+- Multi-vendor support
+- Event creation and management
+- User registration and authentication
+- Real-time event browsing
+- Booking and notifications
+- **Messaging system**: Buyers and sellers can communicate directly
+- **Custom offers**: Sellers can create personalized offers for buyers
+- **Deep linking support**: Directly navigate to specific events or sections
+- Responsive UI built with Flutter
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+![Screenshot](assets/screenshot/customer_home.png)
+![Screenshot](assets/screenshot/Screenshot%202025-11-18%20095034.png)
+![Screenshot](assets/screenshot/Screenshot%202025-11-18%20095053.png)
+![Screenshot](assets/screenshot/Screenshot%202025-11-18%20095158.png)
+![Screenshot](assets/screenshot/Screenshot%202025-11-18%20095212.png)
+![Screenshot](assets/screenshot/Screenshot%202025-11-18%20095248.png)
+![Screenshot](assets/screenshot/Screenshot%202025-11-18%20095322.png)
+![Screenshot](assets/screenshot/Screenshot%202025-11-18%20095344.png)
+![Screenshot](assets/screenshot/Screenshot%202025-11-18%20095401.png)
+![Screenshot](assets/screenshot/Screenshot%202025-11-18%20095412.png)
+![Screenshot](assets/screenshot/Screenshot%202025-11-18%20095435.png)
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+
+---
